@@ -1,186 +1,69 @@
 {
-  description = "My neovim configuration";
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixCats.url = "github:BirdeeHub/nixCats-nvim";
-    neovim = {
-      url = "github:nix-community/neovim-nightly-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    plugins = {
-      url = "path:nix/plugins";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+  description = "Flake exporting a configured neovim package";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+  inputs.wrappers.url = "github:nix-community/nix-wrapper-modules";
+  inputs.wrappers.inputs.nixpkgs.follows = "nixpkgs";
+  # Demo on fetching plugins from outside nixpkgs
+  inputs.plugins-lze = {
+    url = "github:BirdeeHub/lze";
+    flake = false;
   };
-  outputs = {
-    nixpkgs,
-    nixCats,
-    plugins,
-    ...
-  } @ inputs: let
-    inherit (nixCats) utils;
-    luaPath = "${./.}";
-    supportedSystems = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
-    forEachSystem = utils.eachSystem supportedSystems;
-    forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
-    extra_pkg_config = {
-      allowUnfree = true;
-    };
-    overlays = let
-      overlayFiles = builtins.attrNames (builtins.readDir ./nix/overlays);
-      loadOverlay = file: import (./nix/overlays + "/${file}");
+  # These 2 are already in nixpkgs, however this ensures you always fetch the most up to date version!
+  inputs.plugins-lzextras = {
+    url = "github:BirdeeHub/lzextras";
+    flake = false;
+  };
+  outputs =
+    {
+      self,
+      nixpkgs,
+      wrappers,
+      ...
+    }@inputs:
+    let
+      forAllSystems = nixpkgs.lib.genAttrs nixpkgs.lib.platforms.all;
+      module = nixpkgs.lib.modules.importApply ./module.nix inputs;
+      wrapper = wrappers.lib.evalModule module;
     in
-      builtins.listToAttrs (
-        map (file: {
-          name = builtins.replaceStrings [".nix"] [""] file;
-          value = loadOverlay file;
-        })
-        overlayFiles
-      );
-    dependencyOverlays =
-      [
-        plugins.overlay
-      ]
-      ++ builtins.attrValues overlays;
-    categoryDefinitions = {pkgs, ...}: let
-      cats = import ./nix/categories.nix {
-        inherit pkgs inputs;
-        lib = pkgs.lib;
+    # for demonstration purposes, we will set up all the outputs.
+    {
+      wrapperModules = {
+        neovim = module;
+        default = self.wrapperModules.neovim;
       };
-      attrOrEmpty = attr:
-        if builtins.hasAttr attr cats
-        then cats."${attr}"
-        else {};
-    in {
-      lspsAndRuntimeDeps = attrOrEmpty "lspsAndRuntimeDeps";
-      startupPlugins = attrOrEmpty "startupPlugins";
-      optionalPlugins = attrOrEmpty "optionalPlugins";
-    };
-    base_settings = {pkgs, ...}: {
-      wrapRc = true;
-      neovim-unwrapped = inputs.neovim.packages.${pkgs.stdenv.hostPlatform.system}.neovim;
-    };
-    base_categories = {pkgs, ...}: {
-      core = true;
-      langs = true; # enable every languages
-      ai = true;
-      requests = true;
-      plugins = {
-        paths = plugins.paths;
-        names = plugins.names;
+      wrappers = {
+        neovim = wrapper.config;
+        default = self.wrappers.neovim;
       };
-      overlays = pkgs.overlayMeta or {};
-    };
-    base_extra = {pkgs, ...}: {
-      nixdExtras.nixpkgs = ''import ${pkgs.path} {}'';
-    };
-
-    packageDefinitions = {
-      nvim = {...} @ misc: {
-        settings =
-          base_settings misc
-          // {
-          };
-        categories =
-          base_categories misc
-          // {
-          };
-        extra = base_extra misc // {};
+      overlays = {
+        neovim = final: prev: { neovim = self.wrappers.neovim.wrap { pkgs = final; }; };
+        default = self.overlays.neovim;
       };
-      nvim_dev = {...} @ misc: {
-        settings =
-          base_settings misc
-          // {
-          };
-        categories =
-          base_categories misc
-          // {
-            langs = true;
-            remote = true;
-            tmux = true;
-            dev = true;
-          };
-        extra = base_extra misc // {};
-      };
-    };
-    defaultPackageName = "nvim";
-  in
-    forEachSystem (system: let
-      nixCatsBuilder =
-        utils.baseBuilder luaPath {
-          inherit nixpkgs system dependencyOverlays extra_pkg_config;
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+        in
+        {
+          neovim = self.wrappers.neovim.wrap { inherit pkgs; };
+          default = self.packages.${system}.neovim;
         }
-        categoryDefinitions
-        packageDefinitions;
-      defaultPackage = nixCatsBuilder defaultPackageName;
-      pkgs = import nixpkgs {
-        inherit system;
-        config = extra_pkg_config;
-        overlays = dependencyOverlays;
-      };
-    in {
-      packages = utils.mkAllWithDefault defaultPackage;
-
-      # Expose overlay metadata
-      overlayMeta = pkgs.overlayMeta or {};
-
-      # choose your package for devShell
-      # and add whatever else you want in it.
-      devShells = {
-        default = pkgs.mkShell {
-          name = "nvim_dev";
-          packages = [(nixCatsBuilder "nvim_dev")];
-          inputsFrom = [];
-          shellHook = ''
-          '';
+      );
+      # home manager and nixos modules
+      # `wrappers.neovim.enable = true`
+      # You can set any of the options.
+      # But that is how you enable it.
+      nixosModules = {
+        default = self.nixosModules.neovim;
+        neovim = wrappers.lib.getInstallModule {
+          name = "neovim";
+          value = module;
         };
       };
-    })
-    // (let
-      # we also export a nixos module to allow reconfiguration from configuration.nix
-      nixosModule = utils.mkNixosModules {
-        moduleNamespace = [defaultPackageName];
-        inherit
-          defaultPackageName
-          dependencyOverlays
-          luaPath
-          categoryDefinitions
-          packageDefinitions
-          extra_pkg_config
-          nixpkgs
-          ;
+      homeModules = {
+        default = self.homeModules.neovim;
+        # they produce generically importable modules
+        neovim = self.nixosModules.neovim;
       };
-      # and the same for home manager
-      homeModule = utils.mkHomeModules {
-        moduleNamespace = [defaultPackageName];
-        inherit
-          defaultPackageName
-          dependencyOverlays
-          luaPath
-          categoryDefinitions
-          packageDefinitions
-          extra_pkg_config
-          nixpkgs
-          ;
-      };
-    in {
-      # these outputs will be NOT wrapped with ${system}
-
-      # this will make an overlay out of each of the packageDefinitions defined above
-      # and set the default overlay to the one named here.
-      overlays =
-        utils.makeOverlays luaPath {
-          inherit nixpkgs dependencyOverlays extra_pkg_config;
-        }
-        categoryDefinitions
-        packageDefinitions
-        defaultPackageName;
-
-      nixosModules.default = nixosModule;
-      homeModules.default = homeModule;
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
-
-      inherit utils nixosModule homeModule;
-      inherit (utils) templates;
-    });
+    };
 }

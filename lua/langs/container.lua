@@ -1,5 +1,0 @@
-lsp("dockerls")
-lsp("docker_language_server"):display(false)
-lsp("docker_compose_language_service"):display(false)
-linter("dockerfile")
-formatter("dockerfile", "dockerfmt")
