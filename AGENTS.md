@@ -1,0 +1,135 @@
+# neonix: dendritic neovim config on nix-wrapper-modules
+
+A neovim distribution built with [nix-wrapper-modules](https://github.com/nix-community/nix-wrapper-modules)
+and flake-parts. Every `.nix` file under `modules/` is a flake-parts module, auto-imported by
+import-tree. Features extend one shared wrapper by setting `flake.wrappers.neovim = { ... }`;
+the definitions merge.
+
+## Layout
+
+```
+flake.nix                 mkFlake + import-tree ./modules; passes `root` (repo path) to every module
+.tack/                    input pins (tack replaces flake.lock): pins.toml, pins.lock.json, default.nix
+modules/
+  flake/                  flake-level wiring, not the editor
+    systems.nix           supported systems, imports the wrappers flake module
+    outputs.nix           overlays, nixosModules / homeModules, packages.default
+    devshell.nix          devShell (tack, just, bat, nvim_dev), packages.neovim-dev, pre-commit hook
+  neovim/                 the editor core
+    base.nix              imports wlib.wrapperModules.neovim
+    lib.nix               `config.nvim-lib.*` helpers, `runtimePkgs` per spec, `settings.cats`
+    init/                 generates the single init.lua (see "init.lua generation")
+    opts/                 options + leader keys          (init.lua order 10)
+    nixInfo/              `nixInfo` global for nix values (order 100)
+    lze/                  lze + lzextras lazy loader     (order 200)
+  plugins/
+    core/colorscheme/     `colorscheme` option + one dir per scheme (order 300)
+      tokyonight/         default
+      catppuccin/
+lua/*.lua                 (optional) inlined at order 1000, sorted by name
+plugin/ ftplugin/ after/  (optional) copied into the config dir, sourced by neovim itself
+nvim_dev.nix              local wrapper module applied only by `nvim_dev` (packages.neovim-dev)
+.pi/skills/               project skills for pi (see "Skills")
+  add-plugin/SKILL.md     step-by-step: pin, feature dir, init.lua, verify
+test/                     sandbox cwd for nvim_dev (test/.nvim.lua is picked up there)
+scripts/                  on PATH via .envrc
+  bench/startup           build + time headless startup
+  readme-startup          write the bench summary into README.md (pre-commit hook)
+justfile                  `just render`, `just bench::startup`, `just bench::readme`
+```
+
+## Feature module pattern
+
+A feature is a directory with a `default.nix` and usually an `init.lua`:
+
+```nix
+# modules/plugins/foo/default.nix
+{
+  flake.wrappers.neovim = {config, lib, ...}: {
+    specs.foo.data = config.nvim-lib.neovimPlugins.foo;          # start plugin
+    # specs.foo = { data = ...; lazy = true; };                  # lazy, loaded via lze
+    initLua.modules.${config.nvim-lib.moduleName ./.}.order = 1000; # inline ./init.lua
+  };
+}
+```
+
+- Optional features use `config = lib.mkIf cond { ... }`. When off, define nothing:
+  no `enable = false`, just don't add the spec or the `initLua.modules` entry.
+- `config.nvim-lib.neovimPlugins.<name>`: every pin in tack's `plugins` group, built as a plugin.
+- `specs.<name>.runtimePkgs`: packages put on PATH only while that spec is enabled.
+- `settings.cats.<spec>`: enabled state of each top-level spec, read in lua through
+  `nixInfo(false, "settings", "cats", "<spec>")` or lze's `for_cat = "<spec>"`.
+
+## init.lua generation (`modules/neovim/init/default.nix`)
+
+- One init.lua, nothing `require`d from the config at startup: every source is inlined,
+  each wrapped in `do ... end` with a `-- [[ path ]]` header.
+- A `modules/<dir>/init.lua` is inlined **only** when a module declares
+  `initLua.modules."<dir>"` (`moduleName ./.` gives that key). Not declared = not added.
+  A declared key without an init.lua throws.
+- `order` = `lib.mkOrder`, lower runs first, default 1000. Current: init 0, opts 10,
+  nixInfo 100, lze 200, colorscheme 300.
+- Extra chunks: `initLua.content = lib.mkOrder <n> (config.nvim-lib.inlineLua ./x.lua);`
+- The shipped init.lua may be compiled bytecode (`settings.compile_generated_lua`);
+  `just render` prints the source.
+
+## Lazy loading (lze)
+
+`_G.lze` is lze with lzextras merged in. Lazy plugins: `specs.foo = { data = ...; lazy = true; }`
+in nix, then in init.lua:
+
+```lua
+lze.load({ "foo", for_cat = "foo", cmd = "Foo", after = function() require("foo").setup() end })
+```
+
+Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enable`
+(disabled when the plugin is not installed by nix).
+
+## Colorschemes (`modules/plugins/core/colorscheme`)
+
+- `colorscheme` option: `lib.types.enum` of the subdir names, default `"tokyonight"`.
+- `default.nix` registers `initLua.modules."plugins/core/colorscheme/<selected>"` at order 300.
+- Each scheme dir: `default.nix` with `lib.mkIf (config.colorscheme == "<dir>")` adding its spec,
+  and an `init.lua` that calls `setup` + `vim.cmd.colorscheme`.
+- New scheme: pin it, add a dir with those two files; the enum picks it up.
+
+## Pins (tack)
+
+- Pins live in `.tack/pins.toml`, locked in `.tack/pins.lock.json`. No flake.lock.
+- Plugins go in the `plugins` group, written by hand as a dotted table, then lock it:
+  ```toml
+  [inputs.plugins.foo]
+  url = "gh:owner/foo.nvim"
+  ```
+  `tack update foo`. (`tack add plugins.foo ...` creates a quoted key outside the group: don't use it.)
+
+## Workflow
+
+- Enter the devshell (direnv `use flake`). Flakes only see tracked files: `git add -A`
+  before `nix eval` / `nix build` (nvim_dev, bench and `just render` do this themselves).
+- `nvim_dev [args]`: `nix run .#neovim-dev` from `test/`, verbose log in `nvim_dev.log`
+  (`NVIM_DEV_VERBOSE`, default 9). Builds at run time, not at shell entry; edit
+  `nvim_dev.nix` (any wrapper option, e.g. `colorscheme = "catppuccin";`) and rerun.
+- Inspect config without building:
+  `nix eval .#packages.x86_64-linux.neovim.configuration.settings.cats`
+  (any option lives under `.configuration`; `.wrap { ... }` merges an extra module).
+- `just render`: print the generated init.lua.
+- `just bench::startup`: startup benchmark. The pre-commit hook updates README.md with it;
+  `SKIP_BENCH=1` skips.
+- Don't launch nvim from an agent shell; verify with `nix eval` / `nix build`.
+
+## Skills (`.pi/skills/`)
+
+- `add-plugin`: load `.pi/skills/add-plugin/SKILL.md` whenever adding a plugin, colorscheme,
+  or a plugin's runtime tool. It covers the tack pin, start vs lazy `default.nix` templates
+  (deps, `runtimePkgs`, `mkIf` for optional features), the `init.lua` templates (`setup` /
+  `lze.load` with `for_cat`), the colorscheme variant, eval/build verification and a checklist.
+- The spec name = pin name = pack dir name (`pack/*/start/<name>`), so lze and `packadd` use it.
+- Keep the skill in sync with this file: when a pattern here changes (new order slot,
+  helper, category dir), update the skill too.
+
+## Conventions
+
+- Every `default.nix` starts with a comment explaining what the module does and its order.
+- Lua: tabs, stylua defaults. Nix: alejandra style.
+- Keep modules small and self-contained; one feature per directory.
