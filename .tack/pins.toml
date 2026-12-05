@@ -32,3 +32,12 @@ type = "fetch"
 [inputs.plugins-lzextras]
 url = "gh:BirdeeHub/lzextras"
 type = "fetch"
+
+[inputs.flake-parts]
+url = "gh:hercules-ci/flake-parts"
+
+[inputs.flake-parts.follows]
+nixpkgs-lib = "nixpkgs"
+
+[inputs.import-tree]
+url = "gh:vic/import-tree"
