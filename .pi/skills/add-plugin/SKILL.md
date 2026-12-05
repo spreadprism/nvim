@@ -1,0 +1,149 @@
+---
+name: add-plugin
+description: Add a neovim plugin to this neonix config (nix-wrapper-modules + flake-parts + tack + lze). Use when the user asks to add, install, enable, or lazy-load a neovim plugin, a colorscheme, or a plugin's runtime tool (LSP server, formatter, CLI) in this repo.
+---
+
+# Add a plugin
+
+Every plugin is: a tack pin, a feature dir under `modules/plugins/`, a `default.nix`
+declaring the spec, and (usually) an `init.lua` inlined into the single generated init.lua.
+Read `AGENTS.md` at the repo root first if you have not.
+
+## 1. Pin it (tack, `plugins` group)
+
+Append a dotted table to `.tack/pins.toml`, under the `# INFO: plugins` section:
+
+```toml
+[inputs.plugins.<name>]
+url = "gh:<owner>/<repo>"
+```
+
+Then lock it: `tack update <name>`.
+
+- `<name>` is the pin name, the spec name, and the pack dir name neovim sees
+  (`pack/*/start/<name>`), so lze and `packadd` use it too. Prefer the plugin's short
+  name without `.nvim` (`tokyonight`, `catppuccin`).
+- Do **not** use `tack add plugins.<name> ...`: it writes a quoted `"plugins.<name>"` key
+  outside the group, so it is never built as a plugin. If it happened: `tack undo`.
+- The pin becomes `config.nvim-lib.neovimPlugins.<name>` automatically.
+
+## 2. Feature dir
+
+Pick a place under `modules/plugins/` (`core/` for always-on basics, otherwise a
+fitting category dir, e.g. `modules/plugins/ui/<name>/`). One feature per dir.
+
+### `default.nix`
+
+Starts with a comment saying what it does and its init.lua order.
+
+Start plugin (loaded at startup):
+
+```nix
+# <name>: <what it does>, configured from ./init.lua (order 1000).
+{
+  flake.wrappers.neovim = {config, ...}: {
+    specs.<name>.data = config.nvim-lib.neovimPlugins.<name>;
+    initLua.modules.${config.nvim-lib.moduleName ./.}.order = 1000;
+  };
+}
+```
+
+Lazy plugin (loaded by lze on an event / cmd / key / ft):
+
+```nix
+{
+  flake.wrappers.neovim = {config, ...}: {
+    specs.<name> = {
+      data = config.nvim-lib.neovimPlugins.<name>;
+      lazy = true;
+    };
+    initLua.modules.${config.nvim-lib.moduleName ./.} = {};
+  };
+}
+```
+
+Extras on the spec when needed:
+
+- `runtimePkgs = with pkgs; [ ripgrep ];`: on PATH only while the spec is enabled
+  (take `pkgs` in the module args).
+- Plugin dependencies: make `specs.<name>` a list, like `modules/neovim/lze/default.nix`:
+  `specs.<name> = with config.nvim-lib.neovimPlugins; [ <name> { name = "dep"; data = dep; } ];`
+  (each dep also needs its own pin).
+
+Optional / conditional features: wrap everything in `config = lib.mkIf <cond> { ... };`.
+When off, define **nothing**. Never write `enable = false` on the spec or on
+`initLua.modules`; not declaring the init.lua is what leaves it out.
+
+### `init.lua`
+
+Plain lua, tabs. It is inlined into init.lua inside `do ... end`, so locals stay local;
+do not `return` a module and do not `require` anything from the config.
+
+Start plugin:
+
+```lua
+require("<module>").setup({
+	-- options
+})
+```
+
+Lazy plugin (`lze` and `nixInfo` are globals by now):
+
+```lua
+lze.load({
+	"<name>",
+	cmd = "<Cmd>", -- or event = "DeferredUIEnter", ft = "lua", keys = { ... }
+	after = function()
+		require("<module>").setup({})
+	end,
+})
+```
+
+Only declare `initLua.modules.<dir>` when the `init.lua` exists: a declared key without
+an init.lua throws at eval.
+
+### Ordering
+
+`order` is `lib.mkOrder`, lower runs first, default 1000. Taken: init 0, opts 10,
+nixInfo 100, lze 200, colorscheme 300. Plugins normally stay at 1000; go lower only
+if something later depends on it at startup.
+
+## Colorscheme variant
+
+Colorschemes live in `modules/plugins/core/colorscheme/<name>/` and the `colorscheme`
+enum is built from those dir names, so no edit to the parent is needed:
+
+- `default.nix`: `config = lib.mkIf (config.colorscheme == "<name>") { specs.<name>.data = ...; };`
+  (no `initLua.modules`: `../default.nix` registers the selected scheme at order 300)
+- `init.lua`: `require("<name>").setup({...})` then `vim.cmd.colorscheme("<name>")`.
+  Match the existing schemes' transparency settings unless told otherwise.
+- To try it: set `colorscheme = "<name>";` in `nvim_dev.nix`, not in the shipped default.
+
+## 3. Verify (never launch nvim from the agent shell)
+
+```sh
+git add -A   # flakes only see tracked files
+nix eval .#packages.x86_64-linux.neovim.configuration.settings.cats      # spec present + true
+nix eval --json .#packages.x86_64-linux.neovim.configuration.initLua.modules --apply builtins.attrNames
+nix build --no-link .#neovim     # or .#neovim-dev when the change is only active via nvim_dev.nix
+```
+
+- `just render` (just tool) prints the generated init.lua: check the `-- [[ modules/.../init.lua ]]`
+  header appears once and in the expected place.
+- Check setup option names against the pinned source rather than memory. Build the plugin with
+  `nix build --impure --no-link --print-out-paths --expr 'let f = builtins.getFlake (toString ./.); in f.packages.x86_64-linux.neovim.configuration.nvim-lib.neovimPlugins.<name>'`
+  and grep its `lua/` dir for the config keys.
+- For conditional features, also eval the off state:
+  `(...neovim.configuration.extendModules { modules = [{ <option> = ...; }]; }).config.settings.cats`
+  and confirm the spec and init.lua are both gone.
+- Tell the user to try it with `nvim_dev`.
+
+## Checklist
+
+- [ ] `[inputs.plugins.<name>]` in `.tack/pins.toml`, locked with `tack update <name>`
+- [ ] `modules/plugins/<category>/<name>/default.nix` with a header comment
+- [ ] `init.lua` (tabs), declared via `initLua.modules.${moduleName ./.}` (unless colorscheme)
+- [ ] lazy: `lazy = true` in nix + `lze.load` with `for_cat`
+- [ ] no `enable = false` anywhere; off means not defined
+- [ ] `git add -A`, `nix eval` cats + modules, `nix build`
+- [ ] update `AGENTS.md` layout if a new category dir or order slot was added

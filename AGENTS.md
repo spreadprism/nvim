@@ -22,6 +22,7 @@ modules/
     opts/                 options + leader keys          (init.lua order 10)
     nixInfo/              `nixInfo` global for nix values (order 100)
     lze/                  lze + lzextras lazy loader     (order 200)
+    version/              commit hash as `nixInfo(nil, "info", "rev" | "shortRev")` (no init.lua)
   plugins/
     core/colorscheme/     `colorscheme` option + one dir per scheme (order 300)
       tokyonight/         default
