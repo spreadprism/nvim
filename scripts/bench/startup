@@ -5,7 +5,8 @@
 set -euo pipefail
 runs=${1:-10}
 cd "$(git rev-parse --show-toplevel)"
-git add -A
+# flakes only see tracked files; BENCH_NO_ADD=1 keeps the index as is (pre-commit)
+[[ -n ${BENCH_NO_ADD:-} ]] || git add -A
 nvim="$(nix build .#neovim --no-link --print-out-paths)/bin/nvim"
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT

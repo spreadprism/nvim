@@ -41,3 +41,6 @@ url = "gh:BirdeeHub/lze"
 
 [inputs.plugins.lzextras]
 url = "gh:BirdeeHub/lzextras"
+
+[inputs.plugins.tokyonight]
+url = "gh:folke/tokyonight.nvim"

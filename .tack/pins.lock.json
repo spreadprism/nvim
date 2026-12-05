@@ -5,6 +5,7 @@
     "lze": "github:BirdeeHub/lze",
     "lzextras": "github:BirdeeHub/lzextras",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
+    "tokyonight": "github:folke/tokyonight.nvim",
     "wrappers": "github:nix-community/nix-wrapper-modules"
   },
   "flake-parts": {
@@ -57,6 +58,19 @@
     "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
     "narHash": "sha256-uQzpsz0bX2OFFM/SyUbvl4N3J5nL1sd1f97MCLuWV3M=",
     "lastModified": 1796122893
+  },
+  "tokyonight": {
+    "type": "github",
+    "owner": "folke",
+    "repo": "tokyonight.nvim",
+    "rev": "d8e9ca64c0b8e574051f14bf1486ecd12b81de89",
+    "narHash": "sha256-St4visVKXjDxXBapCa8c+TomBbQps4EtkO3mDTyBUK0=",
+    "lastModified": 1795958234,
+    "archive": {
+      "hash": "sha256-zoma6bvUMQAqxnDCh/BgACR9DCAbNVQ8cj8kKFxvUww=",
+      "outHash": "sha256-jze0mwtnCvaNtIVoShI83FXDBpt2LPvCBUkkaQrLwhg="
+    },
+    "public": true
   },
   "wrappers": {
     "type": "github",

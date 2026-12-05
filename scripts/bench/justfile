@@ -8,3 +8,7 @@ list:
 
 startup:
   ./startup {{ runs }}
+
+# benchmark startup and write it into README.md (what the pre-commit hook runs)
+readme:
+  ../readme-startup {{ runs }}

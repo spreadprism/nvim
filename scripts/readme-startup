@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# usage: readme-startup [runs=10]
+# benchmark startup (scripts/bench/startup) and write the summary into the
+# "### startup time" code block of README.md, then stage README.md.
+# Run by the pre-commit hook the devshell installs; SKIP_BENCH=1 skips it.
+
+set -euo pipefail
+[[ -n ${SKIP_BENCH:-} ]] && exit 0
+
+cd "$(git rev-parse --show-toplevel)"
+readme=README.md
+grep -q '^### startup time' "$readme" || {
+  echo "readme-startup: no '### startup time' section in $readme" >&2
+  exit 1
+}
+
+# BENCH_NO_ADD: benchmark what is staged, don't stage the rest of the tree
+summary=$(BENCH_NO_ADD=1 scripts/bench/startup "${1:-10}" | tail -n 1)
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+# replace the body of the first fence after the heading
+awk -v s="$summary" '
+  /^### startup time/ { sec = 1 }
+  sec == 1 && /^```/ { print; print s; sec = 2; skip = 1; next }
+  skip && /^```/ { skip = 0 }
+  !skip { print }
+' "$readme" > "$tmp"
+cat "$tmp" > "$readme"
+
+git add "$readme"
+echo "readme-startup: $summary"
