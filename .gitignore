@@ -13,3 +13,6 @@ report-*.txt
 
 # pre-commit
 .pre-commit-config.yaml
+
+# nvim_dev verbose log
+nvim_dev.log
