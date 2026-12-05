@@ -8,11 +8,6 @@ tags
 report.txt
 report-*.txt
 
-# Devenv
-.devenv*
-devenv.local.nix
-devenv.local.yaml
-
 # direnv
 .direnv
 

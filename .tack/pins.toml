@@ -1,0 +1,34 @@
+[shorturls]
+gh = "github:{path}"
+
+[all_follow]
+nixpkgs = "nixpkgs"
+
+# inputs.<name> fields
+#   url             required, shorturl ok, ?rev=<sha> pins an exact commit
+#   type            flake (default), fetch, or fixed
+#   flake           legacy false means type = "fetch"
+#   follows         { child = "pin" } override map
+#   exclude_follow  all_follow names to skip
+#   dir             subdir holding flake.nix
+#   submodules      fetch git submodules
+#   unpack          fixed-only tarball or file
+[inputs]
+
+# INFO: packages
+[inputs.nixpkgs]
+url = "gh:NixOS/nixpkgs/nixpkgs-unstable"
+
+# INFO: utils
+[inputs.wrappers]
+url = "gh:nix-community/nix-wrapper-modules"
+
+# INFO: plugins
+# every `plugins-<name>` pin is built into a plugin by module.nix (pluginsFromPrefix)
+[inputs.plugins-lze]
+url = "gh:BirdeeHub/lze"
+type = "fetch"
+
+[inputs.plugins-lzextras]
+url = "gh:BirdeeHub/lzextras"
+type = "fetch"
