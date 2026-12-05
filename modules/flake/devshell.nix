@@ -1,11 +1,25 @@
-{
-  perSystem = {pkgs, ...}: {
+{root, ...}: {
+  perSystem = {
+    config,
+    pkgs,
+    ...
+  }: {
+    # the neovim package plus <repo>/nvim_dev.nix (a wrapper module) for local overrides,
+    # e.g. `{ colorscheme = "catppuccin"; }`. What nvim_dev runs.
+    packages.neovim-dev = let
+      devModule = root + /nvim_dev.nix;
+    in
+      if builtins.pathExists devModule
+      then config.packages.neovim.wrap devModule
+      else config.packages.neovim;
+
     devShells.default = pkgs.mkShell {
       packages = with pkgs; [
         tack
         just
         bat
-        # runs the working tree's neovim from <repo>/test, writing verbose logs to <repo>/nvim_dev.log
+        # runs the working tree's neovim (with <repo>/nvim_dev.nix applied) from <repo>/test,
+        # writing verbose logs to <repo>/nvim_dev.log
         # NVIM_DEV_VERBOSE sets the level (see :h 'verbose'), default 9: sourcing + autocommands
         (pkgs.writeShellScriptBin "nvim_dev" ''
           root=$(git rev-parse --show-toplevel)
@@ -13,7 +27,7 @@
           git -C "$root" add -A
           : > "$log" # -V appends, start each session clean
           cd "$root/test" # sandbox cwd, picks up test/.nvim.lua
-          nix run "$root#neovim" -- "-V''${NVIM_DEV_VERBOSE:-9}$log" "$@"
+          nix run "$root#neovim-dev" -- "-V''${NVIM_DEV_VERBOSE:-9}$log" "$@"
         '')
       ];
 

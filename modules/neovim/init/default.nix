@@ -1,11 +1,11 @@
 # Generates the single init.lua the wrapper runs. Nothing is `require`d at startup:
 # every source is inlined into one file at build time.
 #
-# Every `modules/**/init.lua` is picked up automatically, keyed by its directory
+# A `modules/**/init.lua` is inlined once its module declares it, keyed by its directory
 # relative to `modules/` (`neovim/lze`, `plugins/tokyonight`, ...), so names only
-# need to be unique per path. A module only declares where it runs, lower runs first:
+# need to be unique per path. Not declared means not added. Lower order runs first:
 #   initLua.modules.${config.nvim-lib.moduleName ./.}.order = 200;   # default 1000
-#   initLua.modules.${config.nvim-lib.moduleName ./.}.enable = false; # leave it out
+#   initLua.modules.${config.nvim-lib.moduleName ./.} = {};          # just add it
 # (`moduleName ./.` from modules/plugins/foo/default.nix is "plugins/foo")
 # Every `<repo>/lua/*.lua` runs at 1000 too, sorted by file name, before the modules.
 # Anything else can still go in directly, ordered like zsh's `zshrc.content`:
@@ -94,11 +94,6 @@
 
     options.initLua.modules = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule {
-        options.enable = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Inline this module's init.lua.";
-        };
         options.order = lib.mkOption {
           type = lib.types.int;
           default = 1000;
@@ -106,7 +101,7 @@
         };
       });
       default = {};
-      description = "Per module settings for the automatically found `<module>/init.lua` files.";
+      description = "`<module>/init.lua` files to inline: only declared modules are added.";
     };
 
     options.nvim-lib.moduleName = lib.mkOption {
@@ -123,18 +118,17 @@
       description = "Read a lua file as an `initLua.content` chunk, wrapped in `do ... end`.";
     };
 
-    # every found module gets an entry, so the defaults apply without declaring one
-    config.initLua.modules = builtins.mapAttrs (_: _: {}) moduleLua // {${moduleName ./.}.order = 0;};
+    config.initLua.modules.${moduleName ./.}.order = 0;
 
     config.initLua.content = lib.mkMerge (
       map inlineLua luaFiles
       ++ lib.mapAttrsToList (
-        name: path: let
-          m = config.initLua.modules.${name};
-        in
-          lib.mkIf m.enable (lib.mkOrder m.order (inlineLua path))
+        name: m:
+          if moduleLua ? ${name}
+          then lib.mkOrder m.order (inlineLua moduleLua.${name})
+          else throw "initLua.modules.${name}: no modules/${name}/init.lua"
       )
-      moduleLua
+      config.initLua.modules
     );
 
     # interpolated: a derivation would otherwise reach lua as a table

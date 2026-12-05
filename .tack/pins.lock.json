@@ -1,5 +1,6 @@
 {
   "$declared": {
+    "catppuccin": "github:catppuccin/nvim",
     "flake-parts": "github:hercules-ci/flake-parts",
     "import-tree": "github:vic/import-tree",
     "lze": "github:BirdeeHub/lze",
@@ -7,6 +8,19 @@
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
     "tokyonight": "github:folke/tokyonight.nvim",
     "wrappers": "github:nix-community/nix-wrapper-modules"
+  },
+  "catppuccin": {
+    "type": "github",
+    "owner": "catppuccin",
+    "repo": "nvim",
+    "rev": "edefef779ab08ce1a4a404713e3012b0d202bd35",
+    "narHash": "sha256-EVTNyE0tkPAAgp55sHjxEGtY25sSqSs9nmI4liPJxm4=",
+    "lastModified": 1786257754,
+    "archive": {
+      "hash": "sha256-kqZ04zTZ05BTFoFf2XevnhJ7e8R2ubfTeY+KYbjaVOE=",
+      "outHash": "sha256-cB+qUf46yWg9uGN3t4JgCFluSzSlgFlBn9xc2kn4LXI="
+    },
+    "public": true
   },
   "flake-parts": {
     "type": "github",

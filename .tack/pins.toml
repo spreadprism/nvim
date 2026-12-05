@@ -44,3 +44,6 @@ url = "gh:BirdeeHub/lzextras"
 
 [inputs.plugins.tokyonight]
 url = "gh:folke/tokyonight.nvim"
+
+[inputs.plugins.catppuccin]
+url = "gh:catppuccin/nvim"
