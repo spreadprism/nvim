@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# usage: bench_startup [runs=10]
+# build neovim, start it `runs` times headless and report the average startup time
+
+set -euo pipefail
+runs=${1:-10}
+cd "$(git rev-parse --show-toplevel)"
+git add -A
+nvim="$(nix build .#neovim --no-link --print-out-paths)/bin/nvim"
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+# drop env leaked from a parent neovim (e.g. running inside a :terminal),
+# otherwise its VIMINIT / VIMRUNTIME are used instead of ours
+clean=(env -u VIMINIT -u VIMRUNTIME -u VIM -u MYVIMRC -u NVIM \
+  -u NVIM_SYSTEM_RPLUGIN_MANIFEST -u NVIM_WRAPPER_PATH_NIX)
+times=()
+for i in $(seq "$runs"); do
+  : > "$log" # --startuptime appends
+  "${clean[@]}" "$nvim" --headless --startuptime "$log" +qa
+  # last line: "<elapsed ms>  <self ms>: --- NVIM STARTED ---"
+  ms=$(awk '/NVIM STARTED/ { print $1 }' "$log")
+  printf 'run %2d: %8.3f ms\n' "$i" "$ms"
+  times+=("$ms")
+done
+printf '%s\n' "${times[@]}" | awk '
+  { sum += $1; if (NR == 1 || $1 < min) min = $1; if ($1 > max) max = $1 }
+  END { printf "\n%d runs  avg %.3f ms  min %.3f ms  max %.3f ms\n", NR, sum / NR, min, max }'

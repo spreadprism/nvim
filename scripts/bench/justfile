@@ -1,0 +1,10 @@
+set quiet := true
+
+runs := "10"
+
+[private]
+list:
+  just --list
+
+startup:
+  ./startup {{ runs }}
