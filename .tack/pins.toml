@@ -3,6 +3,7 @@ gh = "github:{path}"
 
 [all_follow]
 nixpkgs = "nixpkgs"
+nixpkgs-lib = "nixpkgs"
 
 # inputs.<name> fields
 #   url             required, shorturl ok, ?rev=<sha> pins an exact commit
@@ -17,27 +18,26 @@ nixpkgs = "nixpkgs"
 
 # INFO: packages
 [inputs.nixpkgs]
-url = "gh:NixOS/nixpkgs/nixpkgs-unstable"
+# channel tarball: locked by its resolved redirect url
+url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz"
 
-# INFO: utils
+# INFO: nix
 [inputs.wrappers]
 url = "gh:nix-community/nix-wrapper-modules"
-
-# INFO: plugins
-# every `plugins-<name>` pin is built into a plugin by module.nix (pluginsFromPrefix)
-[inputs.plugins-lze]
-url = "gh:BirdeeHub/lze"
-type = "fetch"
-
-[inputs.plugins-lzextras]
-url = "gh:BirdeeHub/lzextras"
-type = "fetch"
 
 [inputs.flake-parts]
 url = "gh:hercules-ci/flake-parts"
 
-[inputs.flake-parts.follows]
-nixpkgs-lib = "nixpkgs"
-
 [inputs.import-tree]
 url = "gh:vic/import-tree"
+
+# INFO: plugins
+# every pin in the `plugins` group is built into a neovim plugin (modules/neovim/lib.nix)
+[groups.plugins]
+type = "fetch"
+
+[inputs.plugins.lze]
+url = "gh:BirdeeHub/lze"
+
+[inputs.plugins.lzextras]
+url = "gh:BirdeeHub/lzextras"

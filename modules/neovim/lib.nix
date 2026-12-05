@@ -1,5 +1,5 @@
 # Shared helpers for feature modules:
-#   - `config.nvim-lib.neovimPlugins.<name>`: plugins built from `plugins-<name>` tack pins
+#   - `config.nvim-lib.neovimPlugins.<name>`: plugins built from pins in the tack `plugins` group
 #   - `runtimePkgs` on every spec: packages put on PATH while the spec is enabled
 #   - `settings.cats.<spec>`: which top level specs are enabled (read by lze's `for_cat`)
 {inputs, ...}: {
@@ -10,27 +10,21 @@
     options,
     ...
   }: {
-    options.nvim-lib.pluginsFromPrefix = lib.mkOption {
+    # build every pin of a tack group into a plugin, keyed by pin name
+    options.nvim-lib.pluginsFromGroup = lib.mkOption {
       type = lib.types.raw;
       readOnly = true;
-      default = prefix: inputs:
-        lib.pipe inputs [
-          builtins.attrNames
-          (builtins.filter (lib.hasPrefix prefix))
-          (map (input: let
-            name = lib.removePrefix prefix input;
-          in {
-            inherit name;
-            value = config.nvim-lib.mkPlugin name inputs.${input};
-          }))
-          builtins.listToAttrs
+      default = group: inputs:
+        lib.pipe inputs._meta [
+          (lib.filterAttrs (_: meta: meta.group or null == group))
+          (builtins.mapAttrs (name: _: config.nvim-lib.mkPlugin name inputs.${name}))
         ];
     };
 
     options.nvim-lib.neovimPlugins = lib.mkOption {
       readOnly = true;
       type = lib.types.attrsOf wlib.types.stringable;
-      default = config.nvim-lib.pluginsFromPrefix "plugins-" inputs;
+      default = config.nvim-lib.pluginsFromGroup "plugins" inputs;
     };
 
     config.specMods = {...}: {

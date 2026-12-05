@@ -2,9 +2,9 @@
   "$declared": {
     "flake-parts": "github:hercules-ci/flake-parts",
     "import-tree": "github:vic/import-tree",
-    "nixpkgs": "github:NixOS/nixpkgs/nixpkgs-unstable",
-    "plugins-lze": "github:BirdeeHub/lze",
-    "plugins-lzextras": "github:BirdeeHub/lzextras",
+    "lze": "github:BirdeeHub/lze",
+    "lzextras": "github:BirdeeHub/lzextras",
+    "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
     "wrappers": "github:nix-community/nix-wrapper-modules"
   },
   "flake-parts": {
@@ -25,29 +25,38 @@
     "lastModified": 1788467110,
     "public": true
   },
-  "nixpkgs": {
-    "type": "github",
-    "owner": "NixOS",
-    "repo": "nixpkgs",
-    "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
-    "narHash": "sha256-yWdn0ZJynCd2MH6Phnh4CBRNBgvkEQt07eGAvPh0yQ8=",
-    "lastModified": 1796122893
-  },
-  "plugins-lze": {
+  "lze": {
     "type": "github",
     "owner": "BirdeeHub",
     "repo": "lze",
     "rev": "d9bb5dde127ef87e6d2769acfecf7870e5d88eef",
     "narHash": "sha256-gGG3Zmy1QJp4G8TyOKs0MARJxI6Giga+PLKULNt2S/o=",
-    "lastModified": 1796339278
+    "lastModified": 1796339278,
+    "archive": {
+      "hash": "sha256-qNqLnIHhTeCjuBQ3eyJ5MINkp4JmeAM7v19IHBbwFN4=",
+      "outHash": "sha256-epLG6E6fJrgzYoEP737hU64Ikc9QaTGX/dkVgYJpnec="
+    },
+    "public": true
   },
-  "plugins-lzextras": {
+  "lzextras": {
     "type": "github",
     "owner": "BirdeeHub",
     "repo": "lzextras",
     "rev": "6b0087fc86d5af48c96c6debfdc5905b129fbda4",
     "narHash": "sha256-eZf8u8U6wE6Kk+RfY0AFvG5J+CmDJFCLqlqsNeDAqG8=",
-    "lastModified": 1796339260
+    "lastModified": 1796339260,
+    "archive": {
+      "hash": "sha256-q3/6cCptP/B8VX5hgWsdCfiCTobouU4SVYgow7Gy6w4=",
+      "outHash": "sha256-/tWYQ7V16cdJsOGmQLHcenDcKTPNHqYdoiuPZ2+QZco="
+    },
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "tarball",
+    "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1133931.0239e8531fa8/nixexprs.tar.xz?lastModified=1796122893&rev=0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+    "rev": "0239e8531fa85b5e6c75eb4bac462c20a9aae230",
+    "narHash": "sha256-uQzpsz0bX2OFFM/SyUbvl4N3J5nL1sd1f97MCLuWV3M=",
+    "lastModified": 1796122893
   },
   "wrappers": {
     "type": "github",
