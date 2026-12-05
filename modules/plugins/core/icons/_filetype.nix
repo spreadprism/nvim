@@ -1,0 +1,4 @@
+{
+  codecompanion = "copilot";
+  dotenv = "env";
+}

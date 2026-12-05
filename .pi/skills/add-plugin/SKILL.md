@@ -117,7 +117,7 @@ an init.lua throws at eval.
 ### Ordering
 
 `order` is `lib.mkOrder`, lower runs first, default 1000. Taken: init 0, opts 10,
-nixInfo 100, lze 200, colorscheme 300. Plugins normally stay at 1000; go lower only
+nixInfo 100, lze 200, which-key 210, keymaps 220, icons 250, colorscheme 300. Plugins normally stay at 1000; go lower only
 if something later depends on it at startup.
 
 ## Colorscheme variant

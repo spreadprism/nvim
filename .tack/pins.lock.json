@@ -1,6 +1,7 @@
 {
   "$declared": {
     "catppuccin": "github:catppuccin/nvim",
+    "devicon": "github:nvim-tree/nvim-web-devicons",
     "flake-parts": "github:hercules-ci/flake-parts",
     "fyler": "github:FylerOrg/fyler.nvim",
     "import-tree": "github:vic/import-tree",
@@ -23,6 +24,19 @@
     "archive": {
       "hash": "sha256-kqZ04zTZ05BTFoFf2XevnhJ7e8R2ubfTeY+KYbjaVOE=",
       "outHash": "sha256-cB+qUf46yWg9uGN3t4JgCFluSzSlgFlBn9xc2kn4LXI="
+    },
+    "public": true
+  },
+  "devicon": {
+    "type": "github",
+    "owner": "nvim-tree",
+    "repo": "nvim-web-devicons",
+    "rev": "55ded669f2adc8bbf486a2f1a4c27e25d67f0e5e",
+    "narHash": "sha256-Pc6jvaRPp5D3f9ZoY4u/O917wyShmzVsL+dyUmGGs9A=",
+    "lastModified": 1796338544,
+    "archive": {
+      "hash": "sha256-3lefHmeXu+fcAzZmZjgSF2mmKQK976kZk3zQ73W8VlQ=",
+      "outHash": "sha256-Y3G5I6sHnMWfE7fILVYHDFqE8z9fLV8d/gyTPyLHUPc="
     },
     "public": true
   },

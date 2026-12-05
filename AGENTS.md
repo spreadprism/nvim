@@ -26,6 +26,9 @@ modules/
   plugins/
     core/keymaps/         general keymaps via `wk.add` (order 220)
       which-key/          keymap hints popup, sets the `wk` global, first plugin set up (order 210)
+    core/icons/           `icons` option + one dir per provider (order 250); custom icons are
+                          nix data (./_*.nix) read in lua as `nixInfo.info.icons.<table>`
+      devicon/            default, nvim-web-devicons, start plugin
     core/colorscheme/     `colorscheme` option + one dir per scheme (order 300)
       tokyonight/         default
       catppuccin/
@@ -74,7 +77,8 @@ A feature is a directory with a `default.nix` and usually an `init.lua`:
   `initLua.modules."<dir>"` (`moduleName ./.` gives that key). Not declared = not added.
   A declared key without an init.lua throws.
 - `order` = `lib.mkOrder`, lower runs first, default 1000. Current: init 0, opts 10,
-  nixInfo 100, lze 200, which-key 210, keymaps 220, colorscheme 300, everything else 1000.
+  nixInfo 100, lze 200, which-key 210, keymaps 220, icons 250, colorscheme 300,
+  everything else 1000.
 - Extra chunks: `initLua.content = lib.mkOrder <n> (config.nvim-lib.inlineLua ./x.lua);`
 - The shipped init.lua may be compiled bytecode (`settings.compile_generated_lua`);
   `just render` prints the source.
