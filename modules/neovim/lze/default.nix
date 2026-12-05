@@ -1,10 +1,9 @@
 # lze + lzextras: the lazy loader every feature module registers its specs with.
+# ./init.lua exposes it as the `lze` global. A lazy plugin module looks like:
+#   default.nix: specs.foo = { data = config.nvim-lib.neovimPlugins.foo; lazy = true; };
+#   init.lua:    lze.load({ "foo", for_cat = "foo", cmd = "Foo", after = function() ... end })
 {
-  flake.wrappers.neovim = {
-    config,
-    lib,
-    ...
-  }: {
+  flake.wrappers.neovim = {config, ...}: {
     specs.lze = with config.nvim-lib.neovimPlugins; [
       lze
       {
@@ -13,7 +12,7 @@
       }
     ];
 
-    # handlers must be registered before any spec is loaded (after nixInfo, which needs lze)
-    initLua.content = lib.mkOrder 200 (config.nvim-lib.inlineLua ./lze.lua);
+    # after nixInfo (the handlers read it), before any module calls lze.load
+    initLua.modules.${config.nvim-lib.moduleName ./.}.order = 200;
   };
 }

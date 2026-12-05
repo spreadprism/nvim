@@ -1,10 +1,6 @@
-# `nixInfo` global: must exist before anything else in init.lua reads it.
+# `nixInfo` global (./init.lua): must exist before anything else in init.lua reads it.
 {
-  flake.wrappers.neovim = {
-    config,
-    lib,
-    ...
-  }: {
-    initLua.content = lib.mkOrder 100 (config.nvim-lib.inlineLua ./base.lua);
+  flake.wrappers.neovim = {config, ...}: {
+    initLua.modules.${config.nvim-lib.moduleName ./.}.order = 100;
   };
 }

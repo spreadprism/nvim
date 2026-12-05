@@ -1,5 +1,12 @@
+-- [[ lze ]]
+-- Global lazy loader: lze with the lzextras helpers (lze.lsp, lze.keymap, lze.debug, ...)
+--   lze.load({ "plugin", for_cat = "spec", cmd = "Cmd", after = function() ... end })
+---@module 'lzextras'
+---@type lzextras | lze
+_G.lze = setmetatable(require("lze"), getmetatable(require("lzextras")))
+
 -- [[ lze handlers ]]
-nixInfo.lze.register_handlers({
+lze.register_handlers({
 	{
 		-- `auto_enable = true | "name" | { "names" }`
 		-- disables the spec if the plugin(s) were not installed by nix

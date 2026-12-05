@@ -14,9 +14,6 @@ do
 		_G.nixInfo = require(vim.g.nix_info_plugin_name)
 	end
 	nixInfo.isNix = vim.g.nix_info_plugin_name ~= nil
-	---@module 'lzextras'
-	---@type lzextras | lze
-	nixInfo.lze = setmetatable(require("lze"), getmetatable(require("lzextras")))
 	function nixInfo.get_nix_plugin_path(name)
 		return nixInfo(nil, "plugins", "lazy", name) or nixInfo(nil, "plugins", "start", name)
 	end
