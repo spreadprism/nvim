@@ -9,10 +9,11 @@
     imports = [wlib.wrapperModules.neovim];
 
     # Only ship the lua runtime dirs, not the nix modules.
+    # Interpolated: toSource returns an attrset (outPath), which would reach lua as a table.
     settings.config_directory = let
       root = ../..;
       inherit (lib) fileset;
-    in
+    in "${
       fileset.toSource {
         inherit root;
         fileset = fileset.unions (
@@ -24,6 +25,7 @@
             "after"
           ]
         );
-      };
+      }
+    }";
   };
 }
