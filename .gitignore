@@ -1,18 +1,4 @@
-result
-test
-.direnv
-tmp.lua
-tags
-.env.local
-.agents
-report.txt
-report-*.txt
-
 # direnv
 .direnv
-
-# pre-commit
-.pre-commit-config.yaml
-
 # nvim_dev verbose log
 nvim_dev.log
