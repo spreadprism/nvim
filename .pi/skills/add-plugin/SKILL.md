@@ -99,6 +99,18 @@ lze.load({
 })
 ```
 
+Keymaps: always through which-key, never `vim.keymap.set` (see AGENTS.md):
+
+```lua
+wk.add({
+	{ "<leader>f", group = "find" },
+	{ "<leader>ff", "<cmd>Foo<cr>", mode = "n", desc = "Find foo" },
+})
+```
+
+For a lazy plugin, put the keys in `lze.load`'s `keys` field (lze creates the stub mapping)
+and register the description with `wk.add` alongside it.
+
 Only declare `initLua.modules.<dir>` when the `init.lua` exists: a declared key without
 an init.lua throws at eval.
 
@@ -145,5 +157,6 @@ nix build --no-link .#neovim     # or .#neovim-dev when the change is only activ
 - [ ] `init.lua` (tabs), declared via `initLua.modules.${moduleName ./.}` (unless colorscheme)
 - [ ] lazy: `lazy = true` in nix + `lze.load` with `for_cat`
 - [ ] no `enable = false` anywhere; off means not defined
+- [ ] every keymap through `wk.add` with a `desc` (no `vim.keymap.set`)
 - [ ] `git add -A`, `nix eval` cats + modules, `nix build`
 - [ ] update `AGENTS.md` layout if a new category dir or order slot was added

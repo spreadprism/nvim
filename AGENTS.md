@@ -24,9 +24,14 @@ modules/
     lze/                  lze + lzextras lazy loader     (order 200)
     version/              commit hash as `nixInfo(nil, "info", "rev" | "shortRev")` (no init.lua)
   plugins/
+    core/keymaps/         general keymaps via `wk.add` (order 220)
+      which-key/          keymap hints popup, sets the `wk` global, first plugin set up (order 210)
     core/colorscheme/     `colorscheme` option + one dir per scheme (order 300)
       tokyonight/         default
       catppuccin/
+    core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)
+      fyler/              default, start plugin (hijacks directory buffers)
+      oil/                + oil-git, start plugins
 lua/*.lua                 (optional) inlined at order 1000, sorted by name
 plugin/ ftplugin/ after/  (optional) copied into the config dir, sourced by neovim itself
 nvim_dev.nix              local wrapper module applied only by `nvim_dev` (packages.neovim-dev)
@@ -69,7 +74,7 @@ A feature is a directory with a `default.nix` and usually an `init.lua`:
   `initLua.modules."<dir>"` (`moduleName ./.` gives that key). Not declared = not added.
   A declared key without an init.lua throws.
 - `order` = `lib.mkOrder`, lower runs first, default 1000. Current: init 0, opts 10,
-  nixInfo 100, lze 200, colorscheme 300.
+  nixInfo 100, lze 200, which-key 210, keymaps 220, colorscheme 300, everything else 1000.
 - Extra chunks: `initLua.content = lib.mkOrder <n> (config.nvim-lib.inlineLua ./x.lua);`
 - The shipped init.lua may be compiled bytecode (`settings.compile_generated_lua`);
   `just render` prints the source.
@@ -93,6 +98,11 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
 - Each scheme dir: `default.nix` with `lib.mkIf (config.colorscheme == "<dir>")` adding its spec,
   and an `init.lua` that calls `setup` + `vim.cmd.colorscheme`.
 - New scheme: pin it, add a dir with those two files; the enum picks it up.
+- `modules/plugins/core/filesystem` follows the same pattern with the `filesystem` option
+  (default `"fyler"`, init.lua at order 1000). Shared keymaps live in `filesystem/init.lua`;
+  each explorer implements features by setting `info.filesystem_<feature>` to an ex command
+  (`%s` = directory): `filesystem_dir_buffer` (`-`), `filesystem_dir_cwd` (`_`).
+  A feature not set by the explorer gets no keymap.
 
 ## Pins (tack)
 
@@ -130,6 +140,13 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
   helper, category dir), update the skill too.
 
 ## Conventions
+
+- **Every keymap MUST go through which-key**: `wk.add({ { lhs, rhs, mode = ..., desc = ... } })`.
+  Never `vim.keymap.set` / `nvim_set_keymap` / `nvim_buf_set_keymap` directly. Always give a
+  `desc`; use `group` entries for prefixes and `buffer = <buf>` for buffer-local maps. `wk`
+  is a global from `plugins/core/keymaps/which-key` (order 210), so modules using it must
+  run after it (any order > 210). Plugin-internal keymap tables (e.g. oil's `keymaps` setup
+  option) are fine: they are not global mappings.
 
 - Every `default.nix` starts with a comment explaining what the module does and its order.
 - Lua: tabs, stylua defaults. Nix: alejandra style.

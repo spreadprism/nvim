@@ -2,11 +2,15 @@
   "$declared": {
     "catppuccin": "github:catppuccin/nvim",
     "flake-parts": "github:hercules-ci/flake-parts",
+    "fyler": "github:FylerOrg/fyler.nvim",
     "import-tree": "github:vic/import-tree",
     "lze": "github:BirdeeHub/lze",
     "lzextras": "github:BirdeeHub/lzextras",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
+    "oil": "github:stevearc/oil.nvim",
+    "oil-git": "github:spreadprism/oil-git.nvim",
     "tokyonight": "github:folke/tokyonight.nvim",
+    "which-key": "github:folke/which-key.nvim",
     "wrappers": "github:nix-community/nix-wrapper-modules"
   },
   "catppuccin": {
@@ -29,6 +33,19 @@
     "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
     "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
     "lastModified": 1796169493,
+    "public": true
+  },
+  "fyler": {
+    "type": "github",
+    "owner": "FylerOrg",
+    "repo": "fyler.nvim",
+    "rev": "87f817cba80970bea5f75c6af119b8ecd748d4f2",
+    "narHash": "sha256-ayMNvMmBOgo5jsrPAwgFHHMLEMvA7vLN13VebRnIgOM=",
+    "lastModified": 1795855684,
+    "archive": {
+      "hash": "sha256-6oxDJmofCfe7ugly1u8rFaYyW6+f00LX7LhAh8RkafQ=",
+      "outHash": "sha256-58IldCx4EUcHhpLbu/tqKlWQ/ggYOnZ1wnj3NBOxoCI="
+    },
     "public": true
   },
   "import-tree": {
@@ -73,6 +90,32 @@
     "narHash": "sha256-uQzpsz0bX2OFFM/SyUbvl4N3J5nL1sd1f97MCLuWV3M=",
     "lastModified": 1796122893
   },
+  "oil": {
+    "type": "github",
+    "owner": "stevearc",
+    "repo": "oil.nvim",
+    "rev": "b01b38ee78db96404c139f6c8f50a44be55fe66e",
+    "narHash": "sha256-iKjzaHRbSZ2bJPHqGjCtZ8K7xAAa/MNJAwTdjunm4Ck=",
+    "lastModified": 1796224341,
+    "archive": {
+      "hash": "sha256-WjKjqa7EYn2SWsOLPfDfrFK9QmF0yvNgcGiybu4ue7U=",
+      "outHash": "sha256-mI8Xixx9hvyKxAZuM8egCgxx6/bV8f9nfnAyf7U11s8="
+    },
+    "public": true
+  },
+  "oil-git": {
+    "type": "github",
+    "owner": "spreadprism",
+    "repo": "oil-git.nvim",
+    "rev": "a276c3800305d89df13bebdf29d2ca2baf6171b3",
+    "narHash": "sha256-ADAnNNh+W9gLFvsJzUBnJgYYKgdhW5q9N1vld3q7mgI=",
+    "lastModified": 1785504345,
+    "archive": {
+      "hash": "sha256-di6UrRahukLs5tGJqR/GvM4/emZ7owjYBlkCvAMirNs=",
+      "outHash": "sha256-7BfPixPiqHOg3mwGbVB7fDqZTOtfcIWatPPLs6ZPy2s="
+    },
+    "public": true
+  },
   "tokyonight": {
     "type": "github",
     "owner": "folke",
@@ -83,6 +126,19 @@
     "archive": {
       "hash": "sha256-zoma6bvUMQAqxnDCh/BgACR9DCAbNVQ8cj8kKFxvUww=",
       "outHash": "sha256-jze0mwtnCvaNtIVoShI83FXDBpt2LPvCBUkkaQrLwhg="
+    },
+    "public": true
+  },
+  "which-key": {
+    "type": "github",
+    "owner": "folke",
+    "repo": "which-key.nvim",
+    "rev": "3aab2147e74890957785941f0c1ad87d0a44c15a",
+    "narHash": "sha256-rKaYnXM4gRkkF/+xIFm2oCZwtAU6CeTdRWU93N+Jmbc=",
+    "lastModified": 1761664528,
+    "archive": {
+      "hash": "sha256-1NbWXs9pm1fY8IUZVjw6wJo05SXlWVbZ61kCMns/agc=",
+      "outHash": "sha256-1D5MkepJBx8c2Gf2w9uuECF5WYrC5t90uzCrp2JkWEg="
     },
     "public": true
   },

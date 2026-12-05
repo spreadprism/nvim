@@ -47,3 +47,15 @@ url = "gh:folke/tokyonight.nvim"
 
 [inputs.plugins.catppuccin]
 url = "gh:catppuccin/nvim"
+
+[inputs.plugins.fyler]
+url = "gh:FylerOrg/fyler.nvim"
+
+[inputs.plugins.oil]
+url = "gh:stevearc/oil.nvim"
+
+[inputs.plugins.oil-git]
+url = "gh:spreadprism/oil-git.nvim"
+
+[inputs.plugins.which-key]
+url = "gh:folke/which-key.nvim"

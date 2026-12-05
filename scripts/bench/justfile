@@ -6,6 +6,7 @@ runs := "10"
 list:
   just --list
 
+# build neovim, start it headless `runs` times and print the average startup time
 startup:
   ./startup {{ runs }}
 
