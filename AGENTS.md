@@ -34,6 +34,8 @@ modules/
     core/colorscheme/     `colorscheme` option + one dir per scheme (order 250)
       tokyonight/         default
       catppuccin/
+    core/editing/blink/   blink.cmp (./cmp), blink.indent, blink.pairs: from nixpkgs (rust libs), not pins;
+                          their nixpkgs `pname` is the lua module name, used as the spec name
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
                           `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
     core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)

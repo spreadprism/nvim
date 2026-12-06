@@ -12,6 +12,9 @@
     };
     # highlight groups from the colorscheme (plugins/core/ui/colorscheme/tokyonight)
     info.tokyonight.plugins.which-key = true;
+    # no background behind the popup: tokyonight paints `WhichKeyNormal` with its sidebar
+    # color, while every other float is transparent (plugins/core/ui/colorscheme)
+    on_highlights.WhichKeyNormal.link = "NormalFloat";
     initLua.modules.${config.nvim-lib.moduleName ./.}.order = 210;
   };
 }

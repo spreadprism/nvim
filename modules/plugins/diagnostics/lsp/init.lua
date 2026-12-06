@@ -25,6 +25,12 @@ vim.api.nvim_create_autocmd("User", {
 	pattern = "DeferredUIEnter",
 	once = true,
 	callback = function()
+		-- completion capabilities: blink.cmp adds them to `vim.lsp.config("*")` when it loads
+		-- (its plugin/ file), which has to happen before the first server starts
+		if nixInfo(false, "settings", "cats", "blink.cmp") then
+			require("blink.cmp")
+		end
+
 		-- lsp configuration
 		vim.lsp.config("*", {
 			root_markers = { ".nvim.lua", ".git" },
