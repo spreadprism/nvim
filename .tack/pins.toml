@@ -62,3 +62,6 @@ url = "gh:folke/which-key.nvim"
 
 [inputs.plugins.devicon]
 url = "gh:nvim-tree/nvim-web-devicons"
+
+[inputs.plugins.heirline]
+url = "gh:rebelot/heirline.nvim"

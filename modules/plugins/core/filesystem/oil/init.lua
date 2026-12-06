@@ -58,3 +58,16 @@ require("oil-git").setup({
 		OilGitConflict = { fg = "#f7768e" },
 	},
 })
+
+wk.add({
+	-- `:Oil` alone opens the buffer's directory (the parent, from an oil buffer)
+	{ "-", "<cmd>Oil<cr>", mode = "n", desc = "Open filesystem" },
+	{
+		"_",
+		function()
+			require("oil").open(vim.fn.getcwd())
+		end,
+		mode = "n",
+		desc = "Open current working directory",
+	},
+})

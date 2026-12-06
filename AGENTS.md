@@ -14,6 +14,7 @@ modules/
   flake/                  flake-level wiring, not the editor
     systems.nix           supported systems, imports the wrappers flake module
     outputs.nix           overlays, nixosModules / homeModules, packages.default
+    luarc.nix             packages.luarc: .luarc.json for lua-language-server (`just luarc`)
     devshell.nix          devShell (tack, just, bat, nvim_dev), packages.neovim-dev, pre-commit hook
   neovim/                 the editor core
     base.nix              imports wlib.wrapperModules.neovim
@@ -33,8 +34,8 @@ modules/
       tokyonight/         default
       catppuccin/
     core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)
-      fyler/              default, start plugin (hijacks directory buffers)
-      oil/                + oil-git, start plugins
+      fyler/              start plugin (hijacks directory buffers)
+      oil/                default, + oil-git, start plugins
 lua/*.lua                 (optional) inlined at order 1000, sorted by name
 plugin/ ftplugin/ after/  (optional) copied into the config dir, sourced by neovim itself
 nvim_dev.nix              local wrapper module applied only by `nvim_dev` (packages.neovim-dev)
@@ -103,10 +104,9 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
   and an `init.lua` that calls `setup` + `vim.cmd.colorscheme`.
 - New scheme: pin it, add a dir with those two files; the enum picks it up.
 - `modules/plugins/core/filesystem` follows the same pattern with the `filesystem` option
-  (default `"fyler"`, init.lua at order 1000). Shared keymaps live in `filesystem/init.lua`;
-  each explorer implements features by setting `info.filesystem_<feature>` to an ex command
-  (`%s` = directory): `filesystem_dir_buffer` (`-`), `filesystem_dir_cwd` (`_`).
-  A feature not set by the explorer gets no keymap.
+  (default `"oil"`, init.lua at order 1000). There is no shared init.lua: each explorer's
+  `init.lua` sets up its plugin and adds the same keymaps itself with `wk.add`
+  (`-` directory of the current buffer, `_` current working directory).
 
 ## Pins (tack)
 
@@ -129,6 +129,8 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
   `nix eval .#packages.x86_64-linux.neovim.configuration.settings.cats`
   (any option lives under `.configuration`; `.wrap { ... }` merges an extra module).
 - `just render`: print the generated init.lua.
+- `just luarc`: link `.luarc.json` (gitignored) to `packages.luarc`, so lua-language-server
+  knows the neovim runtime and every pinned plugin. Rerun after adding / updating a pin.
 - `just bench::startup`: startup benchmark. The pre-commit hook updates README.md with it;
   `SKIP_BENCH=1` skips.
 - Don't launch nvim from an agent shell; verify with `nix eval` / `nix build`.

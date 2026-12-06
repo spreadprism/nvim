@@ -1,0 +1,32 @@
+# heirline: statusline / winbar / statuscolumn framework, a lazy plugin loaded by lze on UIEnter.
+# One dir per bar: ./<bar>/components/*.lua each set `heirline.components.<name>`, and
+# ./<bar>/init.lua builds `heirline.bars.<bar>` from them. Every lua file in this dir
+# (recursively) except ./init.lua is inlined in one chunk at order 900:
+#   ./globals.lua          first, creates the `heirline` global (`.components`, `.bars`)
+#   **/components/*.lua    then every component, of any bar
+#   everything else        then the bars (./<bar>/init.lua)
+# (sorted by path inside each group). ./init.lua runs last (order 1000) and hands
+# `heirline.bars` to heirline's setup.
+{
+  flake.wrappers.neovim = {
+    config,
+    lib,
+    ...
+  }: let
+    luaFiles = lib.pipe (lib.filesystem.listFilesRecursive ./.) [
+      (builtins.filter (p: lib.hasSuffix ".lua" (toString p) && p != ./init.lua && p != ./globals.lua))
+      (builtins.sort (a: b: toString a < toString b))
+    ];
+    isComponent = p: baseNameOf (dirOf p) == "components";
+    parts = lib.partition isComponent luaFiles;
+  in {
+    specs.heirline = {
+      data = config.nvim-lib.neovimPlugins.heirline;
+      lazy = true;
+    };
+    initLua.content = lib.mkOrder 900 (
+      lib.concatMapStrings config.nvim-lib.inlineLua ([./globals.lua] ++ parts.right ++ parts.wrong)
+    );
+    initLua.modules.${config.nvim-lib.moduleName ./.}.order = 1000;
+  };
+}

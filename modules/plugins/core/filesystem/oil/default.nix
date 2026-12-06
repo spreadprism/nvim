@@ -1,5 +1,6 @@
-# oil file explorer + oil-git status signs: start plugins, so `nvim <dir>` opens in oil (./init.lua).
-# Only built when `filesystem = "oil"` (see ../default.nix).
+# oil file explorer + oil-git status signs: start plugins, so `nvim <dir>` opens in oil.
+# ./init.lua sets both up and adds the `-` / `_` keymaps.
+# Only built when `filesystem = "oil"` (the default, see ../default.nix).
 {
   flake.wrappers.neovim = {
     config,
@@ -14,12 +15,6 @@
           data = oil-git;
         }
       ];
-      # filesystem features (../default.nix); `:Oil` alone already opens the buffer's dir,
-      # and handles oil:// buffers (goes to the parent)
-      info = {
-        filesystem_dir_buffer = "Oil";
-        filesystem_dir_cwd = "Oil %s";
-      };
     };
   };
 }

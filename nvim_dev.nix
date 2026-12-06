@@ -2,4 +2,5 @@
 # (packages.neovim-dev, modules/flake/devshell.nix). Not part of the shipped config.
 {
   colorscheme = "tokyonight";
+  filesystem = "fyler";
 }

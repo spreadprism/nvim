@@ -4,6 +4,7 @@
     "devicon": "github:nvim-tree/nvim-web-devicons",
     "flake-parts": "github:hercules-ci/flake-parts",
     "fyler": "github:FylerOrg/fyler.nvim",
+    "heirline": "github:rebelot/heirline.nvim",
     "import-tree": "github:vic/import-tree",
     "lze": "github:BirdeeHub/lze",
     "lzextras": "github:BirdeeHub/lzextras",
@@ -59,6 +60,19 @@
     "archive": {
       "hash": "sha256-6oxDJmofCfe7ugly1u8rFaYyW6+f00LX7LhAh8RkafQ=",
       "outHash": "sha256-58IldCx4EUcHhpLbu/tqKlWQ/ggYOnZ1wnj3NBOxoCI="
+    },
+    "public": true
+  },
+  "heirline": {
+    "type": "github",
+    "owner": "rebelot",
+    "repo": "heirline.nvim",
+    "rev": "fae936abb5e0345b85c3a03ecf38525b0828b992",
+    "narHash": "sha256-kHoaeULWI+NrLp0am0DSKRKeA1vZIg4pt5NxZuFUDvY=",
+    "lastModified": 1747961315,
+    "archive": {
+      "hash": "sha256-lC4ypgITJx5awusgMXi8rfKe7eFWQxqW1cMm4xEhdjg=",
+      "outHash": "sha256-5KEib9hZSkJp/2wi72sblCm6/jjvigJDGMa75+ww0U8="
     },
     "public": true
   },

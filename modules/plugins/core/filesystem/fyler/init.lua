@@ -1,3 +1,141 @@
+---@module 'fyler'
+
+-- type of the entry under the cursor ("directory", "file", "link", ...), nil on a line
+-- that isn't an entry
+---@param instance fyler.Finder
+---@return string?
+local function cursor_type(instance)
+	local entry = require("fyler.finder").parse_cursor_line(instance)
+	return entry and entry.type
+end
+
+---@type fyler.Mapping
+local enter = {
+	action = function(instance)
+		if cursor_type(instance) == "directory" then
+			instance:visit({ cursor = true })
+		else
+			instance:select({ close = true })
+		end
+	end,
+	opts = { desc = "Enter directory / open file" },
+}
+
+-- fyler's `nvim_web_devicons` provider, with a second space after the icon (fyler adds one)
+---@param fs_type string
+---@param fs_path string
+---@param state { expanded: boolean }?
+---@return string icon, string? hl
+local function icon(fs_type, fs_path, state)
+	if fs_type == "directory" then
+		-- nf-md-folder_open / nf-md-folder
+		return (state and state.expanded and "\u{f0770}" or "\u{f024b}") .. " ", "FylerDirectoryIcon"
+	end
+	local glyph, hl = require("nvim-web-devicons").get_icon(vim.fs.basename(fs_path))
+	return (glyph or "") .. " ", hl
+end
+
 -- set up at startup: `use_as_default_explorer` (default true) replaces netrw, so
 -- `nvim <dir>` / `:e <dir>` open in fyler; the BufEnter hook must exist before that buffer
-require("fyler").setup({})
+require("fyler").setup({
+	-- no icon provider by default; `icon` reads the `icons = "devicon"` module
+	integrations = { icon = icon },
+	auto_confirm_simple_mutation = true,
+	-- keyed by extension name (a list of names is not accepted)
+	extensions = {
+		git = { enabled = true },
+		-- ours, registered by ./git_ignored.lua
+		git_ignored = { enabled = true },
+		watcher = { enabled = true },
+	},
+	hooks = {
+		-- git status colors, same as oil-git's (../oil/init.lua). Runs at setup and on every
+		-- colorscheme change, before the git extension sets its own defaults.
+		on_highlight = function(highlights)
+			highlights.FylerGitStaged = { fg = "#9ece6a" }
+			highlights.FylerGitModified = { fg = "#e0af68" }
+			highlights.FylerGitRenamed = { fg = "#cba6f7" }
+			highlights.FylerGitUntracked = { fg = "#7aa2f7" }
+			highlights.FylerGitIgnored = { fg = "#565F89" }
+			highlights.FylerGitDeleted = { fg = "#f7768e" }
+			highlights.FylerGitConflict = { fg = "#f7768e" }
+		end,
+	},
+	ui = {
+		indent_guides = true,
+		hidden_items = {
+			switches = {},
+		},
+	},
+	-- keymaps inside the fyler buffer; the defaults not listed here are kept
+	mappings = {
+		n = {
+			["<CR>"] = enter,
+			["<Tab>"] = {
+				action = function(instance)
+					-- `select` toggles a directory, but would open a file
+					if cursor_type(instance) == "directory" then
+						instance:select()
+					end
+				end,
+				opts = { desc = "Open / close directory" },
+			},
+			["<S-Tab>"] = {
+				action = function(instance)
+					-- `state.meta` holds the expanded state per directory; the root stays open
+					local state = instance.state
+					for key in pairs(state.meta) do
+						state.meta[key] = false
+					end
+					state:toggle(state.pseudo_root_path, true)
+					instance:refresh({ recursive = true })
+				end,
+				opts = { desc = "Close all directories" },
+			},
+			["-"] = {
+				action = "visit",
+				args = { parent = true },
+				opts = { desc = "Go to parent directory" },
+			},
+			["_"] = {
+				action = function(instance)
+					-- global cwd: fyler `:tcd`s to its root, so the tab's cwd follows the tree
+					instance:visit({ path = vim.fs.normalize(vim.fn.getcwd(-1, -1)) })
+				end,
+				opts = { desc = "Go to current working directory" },
+			},
+		},
+	},
+	-- the kind presets win over `mappings` and both bind <CR> by default
+	kind_presets = {
+		replace = { mappings = { n = { ["<CR>"] = enter } } },
+		floating = { mappings = { n = { ["<CR>"] = enter } } },
+	},
+})
+
+---@param dir string
+local function open(dir)
+	vim.cmd(("Fyler root_path=%s"):format(vim.fn.fnameescape(dir)))
+end
+
+-- from any other buffer
+wk.add({
+	{
+		"-",
+		function()
+			local name = vim.api.nvim_buf_get_name(0)
+			-- unnamed or non-file buffers (terminal, ...) fall back to the cwd
+			open((name == "" or vim.bo.buftype ~= "") and vim.fn.getcwd(-1, -1) or vim.fn.fnamemodify(name, ":p:h"))
+		end,
+		mode = "n",
+		desc = "Open filesystem",
+	},
+	{
+		"_",
+		function()
+			open(vim.fn.getcwd(-1, -1))
+		end,
+		mode = "n",
+		desc = "Open current working directory",
+	},
+})
