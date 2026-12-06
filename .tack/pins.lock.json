@@ -5,6 +5,7 @@
     "fyler": "github:FylerOrg/fyler.nvim",
     "heirline": "github:rebelot/heirline.nvim",
     "import-tree": "github:vic/import-tree",
+    "lazydev": "github:folke/lazydev.nvim",
     "lze": "github:BirdeeHub/lze",
     "lzextras": "github:BirdeeHub/lzextras",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
@@ -71,6 +72,19 @@
     "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110,
+    "public": true
+  },
+  "lazydev": {
+    "type": "github",
+    "owner": "folke",
+    "repo": "lazydev.nvim",
+    "rev": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
+    "narHash": "sha256-Tsg1wNdySi6nK00sq1qDBRkRRlpdMCXVToDJ1SiqnPQ=",
+    "lastModified": 1773496496,
+    "archive": {
+      "hash": "sha256-SYWs4uENNVj052RL++QztayV+t4RFcDwhG/3LQU9cUk=",
+      "outHash": "sha256-FFwtzQoHk+NCdrZh8Pgk6c+lYLppZ536rCpqLaqk5eI="
+    },
     "public": true
   },
   "lze": {

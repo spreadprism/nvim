@@ -4,5 +4,5 @@
 
 ### startup time
 ```sh
-10 runs  avg 19.674 ms  min 12.801 ms  max 24.763 ms
+10 runs  avg 20.128 ms  min 13.262 ms  max 25.795 ms
 ```

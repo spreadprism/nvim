@@ -79,6 +79,9 @@ Extras on the spec when needed:
   `specs.<name> = with config.nvim-lib.neovimPlugins; [ <name> { name = "dep"; data = dep; } ];`
   (each dep also needs its own pin).
 
+- lazydev: the plugin is a LuaLS library triggered by `require("<name>")` automatically. If it
+  sets a global (like `wk`, `lze`), add `lazydev.words = [ "<global>" ];` on the spec (a spec
+  with `data` becomes `specs.<name> = { data = ...; lazydev.words = [ ... ]; };`).
 - Colorscheme highlights: if tokyonight ships a group for the plugin (a file in its
   `lua/tokyonight/groups/`, e.g. `gitsigns`, `telescope`, `mini_files`), add
   `info.tokyonight.plugins.<group> = true;` next to the spec. They are opt-in.

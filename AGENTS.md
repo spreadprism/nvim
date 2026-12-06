@@ -36,6 +36,8 @@ modules/
     core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)
       fyler/              lazy (lze: `:Fyler`, require, directory buffer), eager on `nvim <dir>`
       oil/                default, + oil-git, start plugins
+    dev/lazydev/          lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by
+                          its pin name + `specs.<name>.lazydev.{mods,words,files}`
     dev/profile/          profile.nvim, only with `profiler = true` (nvim_dev.nix); startup hook
                           at order 1, `<leader>=p` toggle at 1000
 lua/*.lua                 (optional) inlined at order 1000, sorted by name
@@ -172,6 +174,10 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
   is a global from `plugins/core/keymaps/which-key` (order 210), so modules using it must
   run after it (any order > 210). Plugin-internal keymap tables (e.g. oil's `keymaps` setup
   option) are fine: they are not global mappings.
+
+- Plugins are lazydev libraries automatically (`require("<pin name>")`). A plugin that sets a
+  global, or is used without a `require`, adds trigger words on its spec:
+  `specs.foo.lazydev.words = [ "foo_global" ];` (also `mods`, `files`; `enable = false` opts out).
 
 - Every `default.nix` starts with a comment explaining what the module does and its order.
 - Lua: tabs, stylua defaults. Nix: alejandra style.

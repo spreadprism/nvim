@@ -5,10 +5,15 @@
 {
   flake.wrappers.neovim = {config, ...}: {
     specs.lze = with config.nvim-lib.neovimPlugins; [
-      lze
+      {
+        data = lze;
+        # the `lze` global (./init.lua) is lze + lzextras
+        lazydev.words = ["lze"];
+      }
       {
         name = "lzextras";
         data = lzextras;
+        lazydev.words = ["lze"];
       }
     ];
 
