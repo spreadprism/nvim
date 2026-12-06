@@ -67,6 +67,8 @@ lze.load({
 				git = { enabled = true },
 				-- ours, registered by ./git_ignored.lua
 				git_ignored = { enabled = true },
+				-- ours, registered by ./symlink.lua
+				symlink = { enabled = true },
 				watcher = { enabled = true },
 			},
 			hooks = {
@@ -117,6 +119,12 @@ lze.load({
 						action = "visit",
 						args = { parent = true },
 						opts = { desc = "Go to parent directory" },
+					},
+					-- like oil's `actions.close`: back to the buffer fyler was opened from (an empty
+					-- one if there is none) instead of the global <C-q> (`:q`) closing the window
+					["<C-q>"] = {
+						action = "close",
+						opts = { desc = "Close finder" },
 					},
 					["_"] = {
 						action = function(instance)
