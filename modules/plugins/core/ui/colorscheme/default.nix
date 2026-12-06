@@ -1,5 +1,7 @@
 # Which colorscheme module is active: one of the scheme dirs next to this file.
-# Each scheme gates its spec and init.lua on this name, so only the picked one is built:
+# Each scheme gates its spec on this name, so only the picked one is built; its init.lua is
+# registered here at order 250 (before the icons at 300 and everything that defines highlights:
+# a colorscheme starts with `hi clear`):
 #   flake.wrappers.neovim.colorscheme = "tokyonight";
 {
   flake.wrappers.neovim = {
@@ -22,7 +24,7 @@
       '';
     };
     config = {
-      initLua.modules."${config.nvim-lib.moduleName ./.}/${config.colorscheme}".order = 300;
+      initLua.modules."${config.nvim-lib.moduleName ./.}/${config.colorscheme}".order = 250;
     };
   };
 }

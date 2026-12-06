@@ -32,36 +32,18 @@ url = "gh:hercules-ci/flake-parts"
 url = "gh:vic/import-tree"
 
 # INFO: plugins
-# every pin in the `plugins` group is built into a neovim plugin (modules/neovim/lib.nix)
 [groups.plugins]
 type = "fetch"
 
-[inputs.plugins.lze]
-url = "gh:BirdeeHub/lze"
-
-[inputs.plugins.lzextras]
-url = "gh:BirdeeHub/lzextras"
-
-[inputs.plugins.tokyonight]
-url = "gh:folke/tokyonight.nvim"
-
-[inputs.plugins.catppuccin]
-url = "gh:catppuccin/nvim"
-
-[inputs.plugins.fyler]
-url = "gh:FylerOrg/fyler.nvim"
-
-[inputs.plugins.oil]
-url = "gh:stevearc/oil.nvim"
-
-[inputs.plugins.oil-git]
-url = "gh:spreadprism/oil-git.nvim"
-
-[inputs.plugins.which-key]
-url = "gh:folke/which-key.nvim"
-
-[inputs.plugins.devicon]
-url = "gh:nvim-tree/nvim-web-devicons"
-
-[inputs.plugins.heirline]
-url = "gh:rebelot/heirline.nvim"
+[inputs.plugins]
+lze.url = "gh:BirdeeHub/lze"
+lzextras.url = "gh:BirdeeHub/lzextras"
+tokyonight.url = "gh:folke/tokyonight.nvim"
+catppuccin.url = "gh:catppuccin/nvim"
+fyler.url = "gh:FylerOrg/fyler.nvim"
+oil.url = "gh:stevearc/oil.nvim"
+oil-git.url = "gh:spreadprism/oil-git.nvim"
+which-key.url = "gh:folke/which-key.nvim"
+nvim-web-devicons.url = "gh:nvim-tree/nvim-web-devicons"
+heirline.url = "gh:rebelot/heirline.nvim"
+profile.url = "gh:stevearc/profile.nvim"

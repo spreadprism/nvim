@@ -27,15 +27,17 @@ modules/
   plugins/
     core/keymaps/         general keymaps via `wk.add` (order 220)
       which-key/          keymap hints popup, sets the `wk` global, first plugin set up (order 210)
-    core/icons/           `icons` option + one dir per provider (order 250); custom icons are
+    core/icons/           `icons` option + one dir per provider (order 300); custom icons are
                           nix data (./_*.nix) read in lua as `nixInfo.info.icons.<table>`
-      devicon/            default, nvim-web-devicons, start plugin
-    core/colorscheme/     `colorscheme` option + one dir per scheme (order 300)
+      devicon/            default, nvim-web-devicons, lazy (lze `on_require`)
+    core/colorscheme/     `colorscheme` option + one dir per scheme (order 250)
       tokyonight/         default
       catppuccin/
     core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)
       fyler/              start plugin (hijacks directory buffers)
       oil/                default, + oil-git, start plugins
+    dev/profile/          profile.nvim, only with `profiler = true` (nvim_dev.nix); startup hook
+                          at order 1, `<leader>=p` toggle at 1000
 lua/*.lua                 (optional) inlined at order 1000, sorted by name
 plugin/ ftplugin/ after/  (optional) copied into the config dir, sourced by neovim itself
 nvim_dev.nix              local wrapper module applied only by `nvim_dev` (packages.neovim-dev)
@@ -78,7 +80,7 @@ A feature is a directory with a `default.nix` and usually an `init.lua`:
   `initLua.modules."<dir>"` (`moduleName ./.` gives that key). Not declared = not added.
   A declared key without an init.lua throws.
 - `order` = `lib.mkOrder`, lower runs first, default 1000. Current: init 0, opts 10,
-  nixInfo 100, lze 200, which-key 210, keymaps 220, icons 250, colorscheme 300,
+  nixInfo 100, lze 200, which-key 210, keymaps 220, colorscheme 250, icons 300,
   everything else 1000.
 - Extra chunks: `initLua.content = lib.mkOrder <n> (config.nvim-lib.inlineLua ./x.lua);`
 - The shipped init.lua may be compiled bytecode (`settings.compile_generated_lua`);
@@ -99,7 +101,7 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
 ## Colorschemes (`modules/plugins/core/colorscheme`)
 
 - `colorscheme` option: `lib.types.enum` of the subdir names, default `"tokyonight"`.
-- `default.nix` registers `initLua.modules."plugins/core/colorscheme/<selected>"` at order 300.
+- `default.nix` registers `initLua.modules."plugins/core/colorscheme/<selected>"` at order 250.
 - Each scheme dir: `default.nix` with `lib.mkIf (config.colorscheme == "<dir>")` adding its spec,
   and an `init.lua` that calls `setup` + `vim.cmd.colorscheme`.
 - New scheme: pin it, add a dir with those two files; the enum picks it up.
@@ -111,12 +113,21 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
 ## Pins (tack)
 
 - Pins live in `.tack/pins.toml`, locked in `.tack/pins.lock.json`. No flake.lock.
-- Plugins go in the `plugins` group, written by hand as a dotted table, then lock it:
+- Plugins go in the `plugins` group: one `<name>.url` line added by hand under the single
+  `[inputs.plugins]` table, then lock it:
   ```toml
-  [inputs.plugins.foo]
-  url = "gh:owner/foo.nvim"
+  [inputs.plugins]
+  foo.url = "gh:owner/foo.nvim"
   ```
+  The table must stay last in the file: a line added under a later table would belong to that one.
   `tack update foo`. (`tack add plugins.foo ...` creates a quoted key outside the group: don't use it.)
+- **A plugin pin MUST be named after its lua module**: `<name>.url` under `[inputs.plugins]` where
+  `require("<name>")` is the plugin's top-level module (`lua/<name>/` or `lua/<name>.lua` in its
+  repo), not the repo name. `nvim-tree/nvim-web-devicons` is `plugins.nvim-web-devicons`,
+  `folke/tokyonight.nvim` is `plugins.tokyonight`. The name will be used to generate the
+  `require` for lze (`on_require`) and lazydev, so a pin named anything else breaks them.
+  Check the pinned source instead of guessing. A plugin with several top-level modules is
+  named after the one its `setup` lives in.
 
 ## Workflow
 
@@ -125,12 +136,16 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
 - `nvim_dev [args]`: `nix run .#neovim-dev` from `test/`, verbose log in `nvim_dev.log`
   (`NVIM_DEV_VERBOSE`, default 9). Builds at run time, not at shell entry; edit
   `nvim_dev.nix` (any wrapper option, e.g. `colorscheme = "catppuccin";`) and rerun.
+- `nvim_dev_profile [args]`: `nvim_dev` with `NVIM_PROFILE=start`, recording from startup;
+  `<leader>=p` stops and exports the trace. Needs `profiler = true;` in `nvim_dev.nix`.
 - Inspect config without building:
   `nix eval .#packages.x86_64-linux.neovim.configuration.settings.cats`
   (any option lives under `.configuration`; `.wrap { ... }` merges an extra module).
 - `just render`: print the generated init.lua.
 - `just luarc`: link `.luarc.json` (gitignored) to `packages.luarc`, so lua-language-server
   knows the neovim runtime and every pinned plugin. Rerun after adding / updating a pin.
+- `just profile::startup`: `nvim_dev_profile` until UIEnter, then writes the trace to
+  `<repo>/profile.json` (gitignored) and quits. Needs `profiler = true;` in `nvim_dev.nix`.
 - `just bench::startup`: startup benchmark. The pre-commit hook updates README.md with it;
   `SKIP_BENCH=1` skips.
 - Don't launch nvim from an agent shell; verify with `nix eval` / `nix build`.
@@ -141,7 +156,8 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
   or a plugin's runtime tool. It covers the tack pin, start vs lazy `default.nix` templates
   (deps, `runtimePkgs`, `mkIf` for optional features), the `init.lua` templates (`setup` /
   `lze.load` with `for_cat`), the colorscheme variant, eval/build verification and a checklist.
-- The spec name = pin name = pack dir name (`pack/*/start/<name>`), so lze and `packadd` use it.
+- The spec name = pin name = lua module name = pack dir name (`pack/*/start/<name>`), so lze,
+  `packadd` and `require` all use the same name (see "Pins (tack)").
 - Keep the skill in sync with this file: when a pattern here changes (new order slot,
   helper, category dir), update the skill too.
 

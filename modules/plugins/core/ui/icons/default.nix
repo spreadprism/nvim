@@ -1,7 +1,8 @@
 # Which icon provider module is active: one of the provider dirs next to this file.
 # Each provider gates its spec on this name, so only the picked one is built;
-# its init.lua is registered here at order 250 (after which-key / keymaps, before the
-# colorscheme and the plugins that draw icons):
+# its init.lua is registered here at order 300 (after the colorscheme at 250, which clears
+# every highlight and would make the provider define its groups twice; before the plugins
+# that draw icons):
 #   flake.wrappers.neovim.icons = "devicon";
 #
 # Custom icons are plain nix data (./_*.nix, `_` so import-tree skips them) passed to lua
@@ -42,7 +43,7 @@
         filetype = import ./_filetype.nix;
         pattern = import ./_pattern.nix;
       };
-      initLua.modules."${config.nvim-lib.moduleName ./.}/${config.icons}".order = 250;
+      initLua.modules."${config.nvim-lib.moduleName ./.}/${config.icons}".order = 300;
     };
   };
 }

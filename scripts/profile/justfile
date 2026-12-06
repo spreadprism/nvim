@@ -1,0 +1,9 @@
+set quiet := true
+
+[private]
+list:
+  just --list
+
+# profile nvim_dev's startup until UIEnter and write the trace to <repo>/profile.json (needs `profiler = true;` in nvim_dev.nix)
+startup:
+  ./startup

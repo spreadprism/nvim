@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# usage: profile_startup [out=<repo>/profile.json]
+# profile the startup of nvim_dev: runs `nvim_dev_profile` (recording from the top of init.lua,
+# modules/plugins/dev/profile), stops the recording on UIEnter, writes the trace and quits.
+# Needs `profiler = true;` in <repo>/nvim_dev.nix. View the trace in https://ui.perfetto.dev
+
+set -euo pipefail
+root=$(git rev-parse --show-toplevel)
+out=$(realpath -m "${1:-$root/profile.json}") # absolute: nvim_dev runs from <repo>/test
+rm -f "$out"
+
+# -c runs after init.lua, before UIEnter; one line, `-c` splits on newlines. Scheduled so the
+# UIEnter handlers (lze's `event = "UIEnter"` plugins, ...) are part of the trace.
+# `cquit` exits with code 1 when profile.nvim isn't there.
+stop="vim.api.nvim_create_autocmd('UIEnter', { once = true, callback = function() vim.schedule(function()"
+stop+=" local ok, profile = pcall(require, 'profile');"
+stop+=" if not ok then vim.cmd.cquit() end;"
+stop+=" profile.stop(vim.env.PROFILE_OUT); vim.cmd('qall!') end) end })"
+
+if ! PROFILE_OUT=$out nvim_dev_profile -c "lua $stop"; then
+	echo "nvim_dev_profile failed (is \`profiler = true;\` set in nvim_dev.nix?)" >&2
+	exit 1
+fi
+[[ -s $out ]] || {
+	echo "no trace written to $out" >&2
+	exit 1
+}
+echo "wrote $out ($(du -h "$out" | cut -f1))"

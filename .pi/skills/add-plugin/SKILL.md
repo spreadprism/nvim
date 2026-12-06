@@ -11,18 +11,27 @@ Read `AGENTS.md` at the repo root first if you have not.
 
 ## 1. Pin it (tack, `plugins` group)
 
-Append a dotted table to `.tack/pins.toml`, under the `# INFO: plugins` section:
+Add one line to the `[inputs.plugins]` table of `.tack/pins.toml` (the last table of the
+file, so appending at the end works). Don't open a new `[inputs.plugins.<name>]` table:
 
 ```toml
-[inputs.plugins.<name>]
-url = "gh:<owner>/<repo>"
+[inputs.plugins]
+# ...
+<name>.url = "gh:<owner>/<repo>"
 ```
+
+A pin needing more than `url` gets more dotted keys on its own lines (`<name>.dir = "..."`).
 
 Then lock it: `tack update <name>`.
 
-- `<name>` is the pin name, the spec name, and the pack dir name neovim sees
-  (`pack/*/start/<name>`), so lze and `packadd` use it too. Prefer the plugin's short
-  name without `.nvim` (`tokyonight`, `catppuccin`).
+- `<name>` **MUST be the plugin's top-level lua module**, the string you pass to `require`
+  (`lua/<name>/` or `lua/<name>.lua` in its repo), not the repo name:
+  `nvim-tree/nvim-web-devicons` is `nvim-web-devicons`, `folke/tokyonight.nvim` is `tokyonight`.
+  It is also the spec name and the pack dir name neovim sees (`pack/*/start/<name>`), and it
+  will be used to generate the `require` for lze (`on_require`) and lazydev.
+- Don't guess it: look at the repo's `lua/` dir (or lock the pin under a temporary name, build
+  it with the command in "Verify" and `ls <out>/lua`). With several top-level modules, use the
+  one its `setup` lives in.
 - Do **not** use `tack add plugins.<name> ...`: it writes a quoted `"plugins.<name>"` key
   outside the group, so it is never built as a plugin. If it happened: `tack undo`.
 - The pin becomes `config.nvim-lib.neovimPlugins.<name>` automatically.
@@ -117,7 +126,7 @@ an init.lua throws at eval.
 ### Ordering
 
 `order` is `lib.mkOrder`, lower runs first, default 1000. Taken: init 0, opts 10,
-nixInfo 100, lze 200, which-key 210, keymaps 220, icons 250, colorscheme 300. Plugins normally stay at 1000; go lower only
+nixInfo 100, lze 200, which-key 210, keymaps 220, colorscheme 250, icons 300. Plugins normally stay at 1000; go lower only
 if something later depends on it at startup.
 
 ## Colorscheme variant
@@ -126,7 +135,7 @@ Colorschemes live in `modules/plugins/core/colorscheme/<name>/` and the `colorsc
 enum is built from those dir names, so no edit to the parent is needed:
 
 - `default.nix`: `config = lib.mkIf (config.colorscheme == "<name>") { specs.<name>.data = ...; };`
-  (no `initLua.modules`: `../default.nix` registers the selected scheme at order 300)
+  (no `initLua.modules`: `../default.nix` registers the selected scheme at order 250)
 - `init.lua`: `require("<name>").setup({...})` then `vim.cmd.colorscheme("<name>")`.
   Match the existing schemes' transparency settings unless told otherwise.
 - To try it: set `colorscheme = "<name>";` in `nvim_dev.nix`, not in the shipped default.
@@ -152,7 +161,7 @@ nix build --no-link .#neovim     # or .#neovim-dev when the change is only activ
 
 ## Checklist
 
-- [ ] `[inputs.plugins.<name>]` in `.tack/pins.toml`, locked with `tack update <name>`
+- [ ] `<name>.url` under `[inputs.plugins]` in `.tack/pins.toml`, `<name>` = the `require` name, locked with `tack update <name>`
 - [ ] `modules/plugins/<category>/<name>/default.nix` with a header comment
 - [ ] `init.lua` (tabs), declared via `initLua.modules.${moduleName ./.}` (unless colorscheme)
 - [ ] lazy: `lazy = true` in nix + `lze.load` with `for_cat`

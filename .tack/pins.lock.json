@@ -1,7 +1,6 @@
 {
   "$declared": {
     "catppuccin": "github:catppuccin/nvim",
-    "devicon": "github:nvim-tree/nvim-web-devicons",
     "flake-parts": "github:hercules-ci/flake-parts",
     "fyler": "github:FylerOrg/fyler.nvim",
     "heirline": "github:rebelot/heirline.nvim",
@@ -9,8 +8,10 @@
     "lze": "github:BirdeeHub/lze",
     "lzextras": "github:BirdeeHub/lzextras",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
+    "nvim-web-devicons": "github:nvim-tree/nvim-web-devicons",
     "oil": "github:stevearc/oil.nvim",
     "oil-git": "github:spreadprism/oil-git.nvim",
+    "profile": "github:stevearc/profile.nvim",
     "tokyonight": "github:folke/tokyonight.nvim",
     "which-key": "github:folke/which-key.nvim",
     "wrappers": "github:nix-community/nix-wrapper-modules"
@@ -25,19 +26,6 @@
     "archive": {
       "hash": "sha256-kqZ04zTZ05BTFoFf2XevnhJ7e8R2ubfTeY+KYbjaVOE=",
       "outHash": "sha256-cB+qUf46yWg9uGN3t4JgCFluSzSlgFlBn9xc2kn4LXI="
-    },
-    "public": true
-  },
-  "devicon": {
-    "type": "github",
-    "owner": "nvim-tree",
-    "repo": "nvim-web-devicons",
-    "rev": "55ded669f2adc8bbf486a2f1a4c27e25d67f0e5e",
-    "narHash": "sha256-Pc6jvaRPp5D3f9ZoY4u/O917wyShmzVsL+dyUmGGs9A=",
-    "lastModified": 1796338544,
-    "archive": {
-      "hash": "sha256-3lefHmeXu+fcAzZmZjgSF2mmKQK976kZk3zQ73W8VlQ=",
-      "outHash": "sha256-Y3G5I6sHnMWfE7fILVYHDFqE8z9fLV8d/gyTPyLHUPc="
     },
     "public": true
   },
@@ -118,6 +106,19 @@
     "narHash": "sha256-uQzpsz0bX2OFFM/SyUbvl4N3J5nL1sd1f97MCLuWV3M=",
     "lastModified": 1796122893
   },
+  "nvim-web-devicons": {
+    "type": "github",
+    "owner": "nvim-tree",
+    "repo": "nvim-web-devicons",
+    "rev": "55ded669f2adc8bbf486a2f1a4c27e25d67f0e5e",
+    "narHash": "sha256-Pc6jvaRPp5D3f9ZoY4u/O917wyShmzVsL+dyUmGGs9A=",
+    "lastModified": 1796338544,
+    "archive": {
+      "hash": "sha256-3lefHmeXu+fcAzZmZjgSF2mmKQK976kZk3zQ73W8VlQ=",
+      "outHash": "sha256-Y3G5I6sHnMWfE7fILVYHDFqE8z9fLV8d/gyTPyLHUPc="
+    },
+    "public": true
+  },
   "oil": {
     "type": "github",
     "owner": "stevearc",
@@ -141,6 +142,19 @@
     "archive": {
       "hash": "sha256-di6UrRahukLs5tGJqR/GvM4/emZ7owjYBlkCvAMirNs=",
       "outHash": "sha256-7BfPixPiqHOg3mwGbVB7fDqZTOtfcIWatPPLs6ZPy2s="
+    },
+    "public": true
+  },
+  "profile": {
+    "type": "github",
+    "owner": "stevearc",
+    "repo": "profile.nvim",
+    "rev": "30433d7513f0d14665c1cfcea501c90f8a63e003",
+    "narHash": "sha256-2Mk6VbC+K/WhTWF+yHyDhQKJhTi2rpo8VJsnO7ofHXs=",
+    "lastModified": 1741191467,
+    "archive": {
+      "hash": "sha256-bQJDi15UeYa1oPDtzHGx1qidKFssg+MVFYT5THCVemo=",
+      "outHash": "sha256-klr2/QkNUj0Fffm9WWdyjnDyF9sSC5CdPlTbxvq6uv8="
     },
     "public": true
   },

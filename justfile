@@ -1,6 +1,7 @@
 set quiet := true
 
 mod bench "scripts/bench"
+mod profile "scripts/profile"
 
 # list available recipes
 [private]
