@@ -116,8 +116,25 @@ lze.load({
 						opts = { desc = "Close all directories" },
 					},
 					["-"] = {
-						action = "visit",
-						args = { parent = true },
+						-- like oil: up one directory, the cursor on the one we came from
+						action = function(instance)
+							local from = instance.state.pseudo_root_path
+							instance:visit({ parent = true })
+							-- visit's refresh is still running: this one is queued after it, and its
+							-- `_view.lnum` is where fyler puts the cursor once the tree is drawn
+							instance:refresh({
+								callback = function()
+									local key = require("fyler.lib.path").to_key(from)
+									local id = require("fyler.state").store_path_id[key]
+									---@diagnostic disable-next-line: invisible
+									local line = id and instance._id_to_line and instance._id_to_line[id]
+									if line then
+										---@diagnostic disable-next-line: invisible
+										instance._view.lnum = line
+									end
+								end,
+							})
+						end,
 						opts = { desc = "Go to parent directory" },
 					},
 					-- like oil's `actions.close`: back to the buffer fyler was opened from (an empty
