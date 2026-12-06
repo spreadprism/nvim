@@ -4,7 +4,7 @@
 #                  whole startup (every module required later is instrumented)
 #   ./init.lua     order 1000: `<leader>=p` starts / stops a recording and exports it
 #   ./finish.lua   order 100000, the last chunk: "init.lua end" marker in the trace
-# Trace markers (instant events on the thread track): "init.lua end", "UIEnter".
+# Trace markers (instant events on the thread track): "init.lua end", "UIEnter", "DeferredUIEnter".
 {
   flake.wrappers.neovim = {
     config,

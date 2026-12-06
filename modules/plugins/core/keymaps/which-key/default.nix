@@ -1,9 +1,12 @@
-# which-key: keymap hints popup. A start plugin set up right after the loader (order 210),
-# before the colorscheme (250) and every other plugin, so their mappings are picked up.
+# which-key: keymap hints popup, and what creates every keymap of this config (`wk.add`).
+# Lazy: lze loads it on DeferredUIEnter. ./init.lua (order 210, before every module that maps
+# keys) defines the `wk` global right away: `wk.add` stores its calls until which-key is set
+# up, then they are all applied. Keymaps therefore only exist from DeferredUIEnter on.
 {
   flake.wrappers.neovim = {config, ...}: {
     specs.which-key = {
       data = config.nvim-lib.neovimPlugins.which-key;
+      lazy = true;
       # the `wk` global (./init.lua)
       lazydev.words = ["wk"];
     };

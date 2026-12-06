@@ -48,10 +48,8 @@ end
 -- a `require("fyler")`, or the first directory buffer (the autocmd below).
 lze.load({
 	"fyler",
-	for_cat = "fyler",
 	lazy = not dir_arg,
 	cmd = "Fyler",
-	on_require = "fyler",
 	after = function()
 		pcall(vim.api.nvim_del_augroup_by_name, "fyler_lazy_dir")
 		-- lets the other files of this dir register extensions before setup (./git_ignored.lua)
@@ -70,19 +68,6 @@ lze.load({
 				-- ours, registered by ./symlink.lua
 				symlink = { enabled = true },
 				watcher = { enabled = true },
-			},
-			hooks = {
-				-- git status colors, same as oil-git's (../oil/init.lua). Runs at setup and on every
-				-- colorscheme change, before the git extension sets its own defaults.
-				on_highlight = function(highlights)
-					highlights.FylerGitStaged = { fg = "#9ece6a" }
-					highlights.FylerGitModified = { fg = "#e0af68" }
-					highlights.FylerGitRenamed = { fg = "#cba6f7" }
-					highlights.FylerGitUntracked = { fg = "#7aa2f7" }
-					highlights.FylerGitIgnored = { fg = "#565F89" }
-					highlights.FylerGitDeleted = { fg = "#f7768e" }
-					highlights.FylerGitConflict = { fg = "#f7768e" }
-				end,
 			},
 			ui = {
 				indent_guides = true,

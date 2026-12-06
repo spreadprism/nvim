@@ -26,17 +26,25 @@ modules/
     version/              commit hash as `nixInfo(nil, "info", "rev" | "shortRev")` (no init.lua)
   plugins/
     core/keymaps/         general keymaps via `wk.add` (order 220)
-      which-key/          keymap hints popup, sets the `wk` global, first plugin set up (order 210)
+      which-key/          keymap hints popup, lazy (DeferredUIEnter); `wk` global at order 210
+                          queues `wk.add` calls until then
     core/icons/           `icons` option + one dir per provider (order 300); custom icons are
                           nix data (./_*.nix) read in lua as `nixInfo.info.icons.<table>`
       devicon/            default, nvim-web-devicons, lazy (lze `on_require`)
     core/colorscheme/     `colorscheme` option + one dir per scheme (order 250)
       tokyonight/         default
       catppuccin/
+    core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
+                          `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
     core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)
       fyler/              lazy (lze: `:Fyler`, require, directory buffer), eager on `nvim <dir>`
       oil/                default, + oil-git, start plugins
-    dev/lazydev/          lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by
+    diagnostics/lsp/      `lsp.servers.<name>` option: builds the config dir's `lsp/<name>.lua` (from
+                          nvim-lspconfig) + `after/lsp/<name>.lua` (nix overrides); init.lua only
+                          calls `vim.lsp.enable`; nvim-lspconfig only installed if a config requires it
+    ft/                   per filetype: `ft/<ft>/init.lua` is the body of a `FileType <ft>`
+                          autocmd (`local args = ...`, order 1000); plugins for it in `ft/<ft>/<plugin>/`
+      lua/lazydev/        lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by
                           its pin name + `specs.<name>.lazydev.{mods,words,files}`
     dev/profile/          profile.nvim, only with `profiler = true` (nvim_dev.nix); startup hook
                           at order 1, `<leader>=p` toggle at 1000
@@ -94,11 +102,15 @@ A feature is a directory with a `default.nix` and usually an `init.lua`:
 in nix, then in init.lua:
 
 ```lua
-lze.load({ "foo", for_cat = "foo", cmd = "Foo", after = function() require("foo").setup() end })
+lze.load({ "foo", cmd = "Foo", after = function() require("foo").setup() end })
 ```
 
-Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enable`
-(disabled when the plugin is not installed by nix).
+Every spec gets two defaults from its name (`vim.g.lze.injects`, `modules/neovim/lze/init.lua`),
+so don't write them: `for_cat = "<name>"` (enabled iff the nix spec is enabled) and
+`on_require = "<name>"` (loaded on `require("<name>")`; pin name = lua module name). Set them
+only to use another value. `on_require` makes every spec lazy: one that must load at
+`lze.load` time sets `lazy = false`. Other custom handler: `auto_enable` (disabled when the
+plugin is not installed by nix).
 
 ## Colorschemes (`modules/plugins/core/colorscheme`)
 
@@ -107,6 +119,9 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
 - Each scheme dir: `default.nix` with `lib.mkIf (config.colorscheme == "<dir>")` adding its spec,
   and an `init.lua` that calls `setup` + `vim.cmd.colorscheme`.
 - New scheme: pin it, add a dir with those two files; the enum picks it up.
+- Color / highlight overrides, any module, any scheme: `on_colors.<name> = "#rrggbb";` (the
+  scheme's palette names) and `on_highlights.<Group> = { fg = "blue"; bold = true; };`
+  (`fg`/`bg`/`sp` may name a palette color). Each scheme's init.lua applies them via nixInfo.
 - tokyonight plugin highlights are opt-in (no `plugins.all`): a plugin module that has a
   tokyonight group (a file in tokyonight's `lua/tokyonight/groups/`) sets
   `info.tokyonight.plugins.<group> = true;` in its `default.nix`, read in lua through `nixInfo`.
@@ -160,7 +175,7 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
 - `add-plugin`: load `.pi/skills/add-plugin/SKILL.md` whenever adding a plugin, colorscheme,
   or a plugin's runtime tool. It covers the tack pin, start vs lazy `default.nix` templates
   (deps, `runtimePkgs`, `mkIf` for optional features), the `init.lua` templates (`setup` /
-  `lze.load` with `for_cat`), the colorscheme variant, eval/build verification and a checklist.
+  `lze.load`), the colorscheme variant, eval/build verification and a checklist.
 - The spec name = pin name = lua module name = pack dir name (`pack/*/start/<name>`), so lze,
   `packadd` and `require` all use the same name (see "Pins (tack)").
 - Keep the skill in sync with this file: when a pattern here changes (new order slot,
@@ -172,8 +187,15 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
   Never `vim.keymap.set` / `nvim_set_keymap` / `nvim_buf_set_keymap` directly. Always give a
   `desc`; use `group` entries for prefixes and `buffer = <buf>` for buffer-local maps. `wk`
   is a global from `plugins/core/keymaps/which-key` (order 210), so modules using it must
-  run after it (any order > 210). Plugin-internal keymap tables (e.g. oil's `keymaps` setup
+  run after it (any order > 210). which-key itself is lazy: `wk.add` calls are stored and
+  applied on DeferredUIEnter, so no keymap exists before that. Plugin-internal keymap tables (e.g. oil's `keymaps` setup
   option) are fine: they are not global mappings.
+
+- LSP: no runtime `vim.lsp.config`. A language module declares
+  `lsp.servers.<name> = { package = pkgs.foo-ls; config = { settings = ...; }; };`
+  (`<name>` = nvim-lspconfig's `lsp/<name>.lua`; lua code via `lib.generators.mkLuaInline`).
+- Generated runtime files go in the config dir with `configFiles."<rel path>" = <path>;`
+  (`modules/neovim/init`).
 
 - Plugins are lazydev libraries automatically (`require("<pin name>")`). A plugin that sets a
   global, or is used without a `require`, adds trigger words on its spec:

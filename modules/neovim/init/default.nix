@@ -8,6 +8,7 @@
 #   initLua.modules.${config.nvim-lib.moduleName ./.} = {};          # just add it
 # (`moduleName ./.` from modules/plugins/foo/default.nix is "plugins/foo")
 # Every `<repo>/lua/*.lua` runs at 1000 too, sorted by file name, before the modules.
+# Runtime files (`lsp/`, `after/ftplugin/`, ...) can be generated with `configFiles`.
 # Anything else can still go in directly, ordered like zsh's `zshrc.content`:
 #   initLua.content = lib.mkOrder 200 (config.nvim-lib.inlineLua ./foo.lua);
 {root, ...}: {
@@ -61,6 +62,11 @@
       } ''
         mkdir -p $out
         cp -r ${runtimeDirs}/. $out/ 2>/dev/null || true
+        chmod -R u+w $out
+        ${lib.concatStrings (lib.mapAttrsToList (dest: src: ''
+            install -Dm444 ${lib.escapeShellArg "${src}"} "$out"/${lib.escapeShellArg dest}
+          '')
+          config.configFiles)}
         ${
           if compile == false
           then ''cp "$initPath" $out/init.lua''
@@ -109,6 +115,16 @@
       readOnly = true;
       default = moduleName;
       description = "Key of a module dir in `initLua.modules`: `moduleName ./.` is its path relative to `modules/`.";
+    };
+
+    options.configFiles = lib.mkOption {
+      type = lib.types.attrsOf lib.types.path;
+      default = {};
+      example = lib.literalExpression ''{ "lsp/lua_ls.lua" = ./lua_ls.lua; }'';
+      description = ''
+        Files of the config dir (on the runtimepath, `after/` included), by path relative to it.
+        For generated content: `pkgs.writeText "name" "..."`.
+      '';
     };
 
     options.nvim-lib.inlineLua = lib.mkOption {

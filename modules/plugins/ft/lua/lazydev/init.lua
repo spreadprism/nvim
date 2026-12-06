@@ -2,7 +2,6 @@
 -- the workspace once a lua buffer requires it (or matches its words / file names).
 lze.load({
 	"lazydev",
-	for_cat = "lazydev",
 	ft = "lua",
 	after = function()
 		require("lazydev").setup({

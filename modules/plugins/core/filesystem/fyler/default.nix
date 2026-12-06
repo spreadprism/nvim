@@ -18,6 +18,17 @@
     ];
   in {
     config = lib.mkIf (config.filesystem == "fyler") {
+      # git status colors, same as oil-git's (../oil/init.lua), set by the colorscheme
+      # (plugins/core/ui/colorscheme): fyler only defines its own as defaults, so these win
+      on_highlights = {
+        FylerGitStaged.fg = "#9ece6a";
+        FylerGitModified.fg = "#e0af68";
+        FylerGitRenamed.fg = "#cba6f7";
+        FylerGitUntracked.fg = "#7aa2f7";
+        FylerGitIgnored.fg = "#565F89";
+        FylerGitDeleted.fg = "#f7768e";
+        FylerGitConflict.fg = "#f7768e";
+      };
       specs.fyler = {
         data = config.nvim-lib.neovimPlugins.fyler;
         lazy = true;

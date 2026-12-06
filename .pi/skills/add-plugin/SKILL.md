@@ -79,6 +79,9 @@ Extras on the spec when needed:
   `specs.<name> = with config.nvim-lib.neovimPlugins; [ <name> { name = "dep"; data = dep; } ];`
   (each dep also needs its own pin).
 
+- Language server (no plugin needed): in the language's `ft/<ft>/default.nix`,
+  `lsp.servers.<name> = { package = pkgs.<server>; config = { ... }; };` with `<name>` from
+  nvim-lspconfig's `lsp/` dir (see `modules/plugins/diagnostics/lsp/default.nix`).
 - lazydev: the plugin is a LuaLS library triggered by `require("<name>")` automatically. If it
   sets a global (like `wk`, `lze`), add `lazydev.words = [ "<global>" ];` on the spec (a spec
   with `data` becomes `specs.<name> = { data = ...; lazydev.words = [ ... ]; };`).
@@ -104,6 +107,8 @@ require("<module>").setup({
 ```
 
 Lazy plugin (`lze` and `nixInfo` are globals by now):
+`for_cat` and `on_require` default to the spec name, don't write them. The spec is therefore
+always lazy (loaded at least on `require("<name>")`); `lazy = false` loads it right away.
 
 ```lua
 lze.load({
@@ -171,7 +176,7 @@ nix build --no-link .#neovim     # or .#neovim-dev when the change is only activ
 - [ ] `<name>.url` under `[inputs.plugins]` in `.tack/pins.toml`, `<name>` = the `require` name, locked with `tack update <name>`
 - [ ] `modules/plugins/<category>/<name>/default.nix` with a header comment
 - [ ] `init.lua` (tabs), declared via `initLua.modules.${moduleName ./.}` (unless colorscheme)
-- [ ] lazy: `lazy = true` in nix + `lze.load` with `for_cat`
+- [ ] lazy: `lazy = true` in nix + `lze.load` (no `for_cat` / `on_require`: both default to the name)
 - [ ] no `enable = false` anywhere; off means not defined
 - [ ] every keymap through `wk.add` with a `desc` (no `vim.keymap.set`)
 - [ ] `git add -A`, `nix eval` cats + modules, `nix build`

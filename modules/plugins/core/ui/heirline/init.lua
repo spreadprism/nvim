@@ -1,6 +1,5 @@
 lze.load({
 	"heirline",
-	for_cat = "heirline",
 	event = "UIEnter",
 	before = function()
 		-- one global statusline instead of one per window

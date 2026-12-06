@@ -3,8 +3,6 @@
 -- actually drawn. The require that triggers the load gets the module after `after` has run.
 lze.load({
 	"nvim-web-devicons",
-	for_cat = "nvim-web-devicons",
-	on_require = "nvim-web-devicons",
 	after = function()
 		local devicons = require("nvim-web-devicons")
 		-- custom icons, from ../_*.nix (see ../default.nix)

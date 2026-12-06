@@ -1,9 +1,3 @@
---- runs an ex command, ignoring errors (e.g. `tabn 5` with fewer tabs)
-local function cmd(c)
-	return function()
-		pcall(vim.api.nvim_command, c)
-	end
-end
 
 wk.add({
 	{ ";;", "<Esc>", mode = { "i", "v" }, desc = "Escape" },
@@ -27,17 +21,12 @@ wk.add({
 	{ "<M-Tab>", "<cmd>tab split<cr>", desc = "New tab with current buffer" },
 })
 
+local function cmd(c)
+	return function()
+		pcall(vim.api.nvim_command, c)
+	end
+end
+
 for i = 1, 9 do
 	wk.add({ { "<M-S-" .. i .. ">", cmd("tabn " .. i), desc = "Go to tab " .. i } })
 end
-
--- Dev: lua-only helpers
-vim.api.nvim_create_autocmd("FileType", {
-	pattern = "lua",
-	callback = function(args)
-		wk.add({
-			{ "<leader>=", group = "dev", buffer = args.buf },
-			{ "<leader>=s", "<cmd>source %<cr>", desc = "Source current file", buffer = args.buf },
-		})
-	end,
-})

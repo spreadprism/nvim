@@ -6,6 +6,7 @@
     "heirline": "github:rebelot/heirline.nvim",
     "import-tree": "github:vic/import-tree",
     "lazydev": "github:folke/lazydev.nvim",
+    "lspconfig": "github:neovim/nvim-lspconfig",
     "lze": "github:BirdeeHub/lze",
     "lzextras": "github:BirdeeHub/lzextras",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
@@ -84,6 +85,19 @@
     "archive": {
       "hash": "sha256-SYWs4uENNVj052RL++QztayV+t4RFcDwhG/3LQU9cUk=",
       "outHash": "sha256-FFwtzQoHk+NCdrZh8Pgk6c+lYLppZ536rCpqLaqk5eI="
+    },
+    "public": true
+  },
+  "lspconfig": {
+    "type": "github",
+    "owner": "neovim",
+    "repo": "nvim-lspconfig",
+    "rev": "06aa01dd2fbc5ae0b0da17789c04d1a2c793e731",
+    "narHash": "sha256-kI1hlhaOBm4iLaEnjLZIFJjDydjIMV4wlFRAvYaHK6A=",
+    "lastModified": 1796239265,
+    "archive": {
+      "hash": "sha256-NgFC9HuwMYFquhfj6NGvHjiLVzHnlgve9CNq7RExdfs=",
+      "outHash": "sha256-vo+4dck9TLxlaL5QIns3YxCzNV0uIKZcBMbzypEyMtQ="
     },
     "public": true
   },
