@@ -3,6 +3,8 @@
 {
   flake.wrappers.neovim = {config, ...}: {
     specs.which-key.data = config.nvim-lib.neovimPlugins.which-key;
+    # highlight groups from the colorscheme (plugins/core/ui/colorscheme/tokyonight)
+    info.tokyonight.plugins.which-key = true;
     initLua.modules.${config.nvim-lib.moduleName ./.}.order = 210;
   };
 }

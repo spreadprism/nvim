@@ -79,6 +79,10 @@ Extras on the spec when needed:
   `specs.<name> = with config.nvim-lib.neovimPlugins; [ <name> { name = "dep"; data = dep; } ];`
   (each dep also needs its own pin).
 
+- Colorscheme highlights: if tokyonight ships a group for the plugin (a file in its
+  `lua/tokyonight/groups/`, e.g. `gitsigns`, `telescope`, `mini_files`), add
+  `info.tokyonight.plugins.<group> = true;` next to the spec. They are opt-in.
+
 Optional / conditional features: wrap everything in `config = lib.mkIf <cond> { ... };`.
 When off, define **nothing**. Never write `enable = false` on the spec or on
 `initLua.modules`; not declaring the init.lua is what leaves it out.

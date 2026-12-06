@@ -105,6 +105,9 @@ Custom handlers: `for_cat` (enabled iff the nix spec is enabled) and `auto_enabl
 - Each scheme dir: `default.nix` with `lib.mkIf (config.colorscheme == "<dir>")` adding its spec,
   and an `init.lua` that calls `setup` + `vim.cmd.colorscheme`.
 - New scheme: pin it, add a dir with those two files; the enum picks it up.
+- tokyonight plugin highlights are opt-in (no `plugins.all`): a plugin module that has a
+  tokyonight group (a file in tokyonight's `lua/tokyonight/groups/`) sets
+  `info.tokyonight.plugins.<group> = true;` in its `default.nix`, read in lua through `nixInfo`.
 - `modules/plugins/core/filesystem` follows the same pattern with the `filesystem` option
   (default `"oil"`, init.lua at order 1000). There is no shared init.lua: each explorer's
   `init.lua` sets up its plugin and adds the same keymaps itself with `wk.add`
