@@ -34,7 +34,7 @@ modules/
       tokyonight/         default
       catppuccin/
     core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)
-      fyler/              start plugin (hijacks directory buffers)
+      fyler/              lazy (lze: `:Fyler`, require, directory buffer), eager on `nvim <dir>`
       oil/                default, + oil-git, start plugins
     dev/profile/          profile.nvim, only with `profiler = true` (nvim_dev.nix); startup hook
                           at order 1, `<leader>=p` toggle at 1000

@@ -35,83 +35,128 @@ local function icon(fs_type, fs_path, state)
 	return (glyph or "") .. " ", hl
 end
 
--- set up at startup: `use_as_default_explorer` (default true) replaces netrw, so
--- `nvim <dir>` / `:e <dir>` open in fyler; the BufEnter hook must exist before that buffer
-require("fyler").setup({
-	-- no icon provider by default; `icon` reads the `icons = "devicon"` module
-	integrations = { icon = icon },
-	auto_confirm_simple_mutation = true,
-	-- keyed by extension name (a list of names is not accepted)
-	extensions = {
-		git = { enabled = true },
-		-- ours, registered by ./git_ignored.lua
-		git_ignored = { enabled = true },
-		watcher = { enabled = true },
-	},
-	hooks = {
-		-- git status colors, same as oil-git's (../oil/init.lua). Runs at setup and on every
-		-- colorscheme change, before the git extension sets its own defaults.
-		on_highlight = function(highlights)
-			highlights.FylerGitStaged = { fg = "#9ece6a" }
-			highlights.FylerGitModified = { fg = "#e0af68" }
-			highlights.FylerGitRenamed = { fg = "#cba6f7" }
-			highlights.FylerGitUntracked = { fg = "#7aa2f7" }
-			highlights.FylerGitIgnored = { fg = "#565F89" }
-			highlights.FylerGitDeleted = { fg = "#f7768e" }
-			highlights.FylerGitConflict = { fg = "#f7768e" }
-		end,
-	},
-	ui = {
-		indent_guides = true,
-		hidden_items = {
-			switches = {},
-		},
-	},
-	-- keymaps inside the fyler buffer; the defaults not listed here are kept
-	mappings = {
-		n = {
-			["<CR>"] = enter,
-			["<Tab>"] = {
-				action = function(instance)
-					-- `select` toggles a directory, but would open a file
-					if cursor_type(instance) == "directory" then
-						instance:select()
-					end
+-- neovim was started on a directory (`nvim .`): fyler has to draw it right away
+local dir_arg = false
+for _, arg in ipairs(vim.fn.argv()) do
+	if vim.fn.isdirectory(arg) == 1 then
+		dir_arg = true
+		break
+	end
+end
+
+-- Lazy unless started on a directory. Loaded by `:Fyler` (the `-` / `_` keymaps below),
+-- a `require("fyler")`, or the first directory buffer (the autocmd below).
+lze.load({
+	"fyler",
+	for_cat = "fyler",
+	lazy = not dir_arg,
+	cmd = "Fyler",
+	on_require = "fyler",
+	after = function()
+		pcall(vim.api.nvim_del_augroup_by_name, "fyler_lazy_dir")
+		-- lets the other files of this dir register extensions before setup (./git_ignored.lua)
+		vim.api.nvim_exec_autocmds("User", { pattern = "FylerSetupPre", modeline = false })
+		-- `use_as_default_explorer` (default true) replaces netrw: directory buffers
+		-- (`nvim <dir>`, `:e <dir>`) open in fyler
+		require("fyler").setup({
+			-- no icon provider by default; `icon` reads the `icons = "devicon"` module
+			integrations = { icon = icon },
+			auto_confirm_simple_mutation = true,
+			-- keyed by extension name (a list of names is not accepted)
+			extensions = {
+				git = { enabled = true },
+				-- ours, registered by ./git_ignored.lua
+				git_ignored = { enabled = true },
+				watcher = { enabled = true },
+			},
+			hooks = {
+				-- git status colors, same as oil-git's (../oil/init.lua). Runs at setup and on every
+				-- colorscheme change, before the git extension sets its own defaults.
+				on_highlight = function(highlights)
+					highlights.FylerGitStaged = { fg = "#9ece6a" }
+					highlights.FylerGitModified = { fg = "#e0af68" }
+					highlights.FylerGitRenamed = { fg = "#cba6f7" }
+					highlights.FylerGitUntracked = { fg = "#7aa2f7" }
+					highlights.FylerGitIgnored = { fg = "#565F89" }
+					highlights.FylerGitDeleted = { fg = "#f7768e" }
+					highlights.FylerGitConflict = { fg = "#f7768e" }
 				end,
-				opts = { desc = "Open / close directory" },
 			},
-			["<S-Tab>"] = {
-				action = function(instance)
-					-- `state.meta` holds the expanded state per directory; the root stays open
-					local state = instance.state
-					for key in pairs(state.meta) do
-						state.meta[key] = false
-					end
-					state:toggle(state.pseudo_root_path, true)
-					instance:refresh({ recursive = true })
-				end,
-				opts = { desc = "Close all directories" },
+			ui = {
+				indent_guides = true,
+				hidden_items = {
+					switches = {},
+				},
 			},
-			["-"] = {
-				action = "visit",
-				args = { parent = true },
-				opts = { desc = "Go to parent directory" },
+			-- keymaps inside the fyler buffer; the defaults not listed here are kept
+			mappings = {
+				n = {
+					["<CR>"] = enter,
+					["<Tab>"] = {
+						action = function(instance)
+							-- `select` toggles a directory, but would open a file
+							if cursor_type(instance) == "directory" then
+								instance:select()
+							end
+						end,
+						opts = { desc = "Open / close directory" },
+					},
+					["<S-Tab>"] = {
+						action = function(instance)
+							-- `state.meta` holds the expanded state per directory; the root stays open
+							local state = instance.state
+							for key in pairs(state.meta) do
+								state.meta[key] = false
+							end
+							state:toggle(state.pseudo_root_path, true)
+							instance:refresh({ recursive = true })
+						end,
+						opts = { desc = "Close all directories" },
+					},
+					["-"] = {
+						action = "visit",
+						args = { parent = true },
+						opts = { desc = "Go to parent directory" },
+					},
+					["_"] = {
+						action = function(instance)
+							-- global cwd: fyler `:tcd`s to its root, so the tab's cwd follows the tree
+							instance:visit({ path = vim.fs.normalize(vim.fn.getcwd(-1, -1)) })
+						end,
+						opts = { desc = "Go to current working directory" },
+					},
+				},
 			},
-			["_"] = {
-				action = function(instance)
-					-- global cwd: fyler `:tcd`s to its root, so the tab's cwd follows the tree
-					instance:visit({ path = vim.fs.normalize(vim.fn.getcwd(-1, -1)) })
-				end,
-				opts = { desc = "Go to current working directory" },
+			-- the kind presets win over `mappings` and both bind <CR> by default
+			kind_presets = {
+				replace = { mappings = { n = { ["<CR>"] = enter } } },
+				floating = { mappings = { n = { ["<CR>"] = enter } } },
 			},
-		},
-	},
-	-- the kind presets win over `mappings` and both bind <CR> by default
-	kind_presets = {
-		replace = { mappings = { n = { ["<CR>"] = enter } } },
-		floating = { mappings = { n = { ["<CR>"] = enter } } },
-	},
+		})
+	end,
 })
+
+-- Until fyler is loaded, nothing of it watches directory buffers: load it on the first one
+-- (`:e <dir>`), then hand the buffer to fyler's own BufEnter hook.
+if not dir_arg then
+	local group = vim.api.nvim_create_augroup("fyler_lazy_dir", { clear = true })
+	-- netrw would open the directory first: drop its hook, like fyler's setup does
+	vim.api.nvim_create_autocmd("VimEnter", {
+		group = group,
+		once = true,
+		command = "silent! autocmd! FileExplorer *",
+	})
+	vim.api.nvim_create_autocmd("BufEnter", {
+		group = group,
+		callback = function(ev)
+			if vim.fn.isdirectory(vim.api.nvim_buf_get_name(ev.buf)) == 0 then
+				return
+			end
+			lze.trigger_load("fyler") -- `after` deletes this group
+			vim.api.nvim_exec_autocmds("BufEnter", { group = "FylerFinder", buffer = ev.buf, modeline = false })
+		end,
+	})
+end
 
 ---@param dir string
 local function open(dir)
