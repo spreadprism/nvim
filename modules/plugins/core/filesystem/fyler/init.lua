@@ -128,6 +128,18 @@ lze.load({
 						action = "close",
 						opts = { desc = "Close finder" },
 					},
+					-- like oil's `actions.cd`: the directory shown becomes the (global) cwd.
+					-- Replaces fyler's default `.` (enter the directory under the cursor, <CR> here).
+					["."] = {
+						action = function(instance)
+							local root = instance.state.pseudo_root_path
+							vim.cmd.cd({ args = { vim.fn.fnameescape(root) }, mods = { silent = true } })
+							vim.notify("cwd: " .. vim.fn.fnamemodify(root, ":~"))
+							-- the winbar's breadcrumb starts at the cwd
+							vim.cmd.redrawstatus({ bang = true })
+						end,
+						opts = { desc = "Set cwd to this directory" },
+					},
 					["_"] = {
 						action = function(instance)
 							-- global cwd: fyler `:tcd`s to its root, so the tab's cwd follows the tree

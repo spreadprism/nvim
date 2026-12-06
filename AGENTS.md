@@ -153,8 +153,9 @@ plugin is not installed by nix).
 
 - Enter the devshell (direnv `use flake`). Flakes only see tracked files: `git add -A`
   before `nix eval` / `nix build` (nvim_dev, bench and `just render` do this themselves).
-- `nvim_dev [args]`: `nix run .#neovim-dev` from `test/`, verbose log in `nvim_dev.log`
-  (`NVIM_DEV_VERBOSE`, default 9). Builds at run time, not at shell entry; edit
+- `nvim_dev [args]`: `nix run .#neovim-dev` from `test/`. `NVIM_DEV_VERBOSE=9 nvim_dev` writes a
+  verbose log to `nvim_dev.log` (off by default: with `cmdheight=0` it blanks the statusline). Builds at run time, not at
+  shell entry; edit
   `nvim_dev.nix` (any wrapper option, e.g. `colorscheme = "catppuccin";`) and rerun.
 - `nvim_dev_profile [args]`: `nvim_dev` with `NVIM_PROFILE=start`, recording from startup;
   `<leader>=p` stops and exports the trace. Needs `profiler = true;` in `nvim_dev.nix`.

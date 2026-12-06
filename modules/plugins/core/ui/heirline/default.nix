@@ -4,7 +4,7 @@
 # (recursively) except ./init.lua is inlined in one chunk at order 900:
 #   ./globals.lua          first, creates the `heirline` global (`.components`, `.bars`)
 #   **/components/*.lua    then every component, of any bar
-#   everything else        then the bars (./<bar>/init.lua)
+#   everything else        then ./events.lua and the bars (./<bar>/init.lua)
 # (sorted by path inside each group). ./init.lua runs last (order 1000) and hands
 # `heirline.bars` to heirline's setup.
 {
@@ -20,6 +20,12 @@
     isComponent = p: baseNameOf (dirOf p) == "components";
     parts = lib.partition isComponent luaFiles;
   in {
+    # no background behind the winbar (tokyonight links it to StatusLine, which has one),
+    # applied by the colorscheme (plugins/core/ui/colorscheme)
+    on_highlights = {
+      WinBar.bg = "NONE";
+      WinBarNC.bg = "NONE";
+    };
     specs.heirline = {
       data = config.nvim-lib.neovimPlugins.heirline;
       lazy = true;

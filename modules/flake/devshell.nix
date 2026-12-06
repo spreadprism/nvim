@@ -14,19 +14,24 @@
       else config.packages.neovim;
 
     devShells.default = let
-      # runs the working tree's neovim (with <repo>/nvim_dev.nix applied) from <repo>/test,
-      # writing verbose logs to <repo>/nvim_dev.log
-      # NVIM_DEV_VERBOSE sets the level (see :h 'verbose'), default 9: sourcing + autocommands
+      # runs the working tree's neovim (with <repo>/nvim_dev.nix applied) from <repo>/test.
+      # NVIM_DEV_VERBOSE=<level> (see :h 'verbose', 9 = sourcing + autocommands) writes a verbose
+      # log to <repo>/nvim_dev.log. Off by default: with `cmdheight=0` every logged autocommand
+      # blanks the statusline row until the next forced redraw.
       nvim_dev = pkgs.writeShellScriptBin "nvim_dev" ''
         root=$(git rev-parse --show-toplevel)
         log="$root/nvim_dev.log"
         git -C "$root" add -A
-        : > "$log" # -V appends, start each session clean
+        verbose=()
+        if [ "''${NVIM_DEV_VERBOSE:-0}" -gt 0 ]; then
+          : > "$log" # -V appends, start each session clean
+          verbose=("-V$NVIM_DEV_VERBOSE$log")
+        fi
         cd "$root/test" # sandbox cwd, picks up test/.nvim.lua
         # drop env leaked from a parent neovim (e.g. run from its :terminal),
         # otherwise its VIMINIT / VIMRUNTIME are used instead of ours
         unset VIMINIT VIMRUNTIME VIM MYVIMRC NVIM NVIM_SYSTEM_RPLUGIN_MANIFEST NVIM_WRAPPER_PATH_NIX
-        nix run "$root#neovim-dev" -- "-V''${NVIM_DEV_VERBOSE:-9}$log" "$@"
+        nix run "$root#neovim-dev" -- "''${verbose[@]}" "$@"
       '';
       # nvim_dev recording a profile from the start (modules/plugins/dev/profile): stop and
       # export it with <leader>=p. Needs `profiler = true` in <repo>/nvim_dev.nix.
