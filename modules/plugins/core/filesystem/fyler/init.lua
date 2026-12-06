@@ -60,6 +60,10 @@ lze.load({
 			-- no icon provider by default; `icon` reads the `icons = "devicon"` module
 			integrations = { icon = icon },
 			auto_confirm_simple_mutation = true,
+			-- fyler turns line numbers off for its window, these are applied after its defaults
+			win_opts = {
+				number = true,
+			},
 			-- keyed by extension name (a list of names is not accepted)
 			extensions = {
 				git = { enabled = true },
