@@ -7,8 +7,8 @@
 #
 # Custom icons are plain nix data (./_*.nix, `_` so import-tree skips them) passed to lua
 # as `nixInfo.info.icons.<table>`, extendable from any module (`info.icons.extension.foo = {...}`):
-#   extension  icon per file extension          { icon, color, name }
-#   filename   icon per exact file name         { icon, color, name }
+#   extension  icon per file extension          { icon, color }
+#   filename   icon per exact file name         { icon, color }
 #   filetype   filetype -> icon name of an existing icon
 #   pattern    [ lua pattern, extension ] pairs, first match wins (checked for every file)
 {
@@ -38,7 +38,7 @@
         filename =
           import ./_filename.nix
           // {
-            ".envrc" = extension.env // {name = "envrc";};
+            ".envrc" = extension.env;
           };
         filetype = import ./_filetype.nix;
         pattern = import ./_pattern.nix;

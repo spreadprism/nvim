@@ -29,6 +29,20 @@ lze.load({
 			return get_icon(name, ext or get_ext(name), opts)
 		end
 
+		-- devicons names an icon's highlight group after its `name` ("DevIcon" .. name), group
+		-- names are case insensitive, and the first icon to define a group wins, in `pairs`
+		-- order. A custom icon sharing a name with a default one (justfile / .justfile's
+		-- "Justfile") randomly got the default color: give every custom icon its own group.
+		---@param tbl table<string, { icon: string, color: string, name?: string }>?
+		---@param prefix string
+		local function unique_names(tbl, prefix)
+			for key, icon in pairs(tbl or {}) do
+				icon.name = prefix .. key:gsub("[^%w_.@-]", "_")
+			end
+		end
+		unique_names(icons.filename, "File_")
+		unique_names(icons.extension, "Ext_")
+
 		devicons.setup({
 			default = true,
 			strict = true,
