@@ -51,7 +51,7 @@ modules/
                           (expanded into empty buffers on BufEnter, from ./templates/files)
     core/editing/conform/ `format.formatters.<name>` option (conform name: package, filetypes,
                           priority, config), format on save; lazy (DeferredUIEnter)
-    core/treesitter/      `treesitter.grammars` option (+ `allGrammars`): parsers + queries of nixpkgs'
+    core/treesitter/      `treesitter.allGrammars` (default: all ~320) or `treesitter.grammars`: parsers + queries of nixpkgs'
                           nvim-treesitter joined into one start plugin (`treesitter-grammars`);
                           highlighting on FileType; nvim-treesitter lazy (its plugin/ files only)
       context/ endwise/ textobjects/   treesitter-context, endwise, textobjects (swap / move

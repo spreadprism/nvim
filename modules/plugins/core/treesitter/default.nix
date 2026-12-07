@@ -1,7 +1,8 @@
 # Treesitter: parsers + queries from nixpkgs' nvim-treesitter, highlighting started on FileType
-# (./init.lua, order 1000). Grammars are declared in nix, like the LSP servers:
+# (./init.lua, order 1000). Every grammar nixpkgs has (~320) by default:
+#   treesitter.allGrammars = true;            # default
+# Turned off, only the declared ones, like the LSP servers:
 #   treesitter.grammars = [ "go" "gomod" ];   # nvim-treesitter names, merged from every module
-#   treesitter.allGrammars = true;            # every grammar nixpkgs has (~320)
 # A language module (`ft/<ft>/default.nix`) adds its own; the ones below are not tied to a
 # language module. The `requires` of each (parsers and queries, e.g. typescript -> ecma) are
 # added too.
@@ -28,7 +29,8 @@
 
     names =
       if cfg.allGrammars
-      then builtins.attrNames ts.grammarPlugins
+      # query-only languages (ecma, html_tags, ...) too
+      then lib.unique (builtins.attrNames ts.grammarPlugins ++ builtins.attrNames ts.queries)
       else lib.unique cfg.grammars;
 
     # names + everything they require, transitively (a query-only name like `ecma` included)
@@ -58,8 +60,8 @@
       };
       allGrammars = mkOption {
         type = types.bool;
-        default = false;
-        description = "Every grammar of nixpkgs' nvim-treesitter, instead of `grammars`.";
+        default = true;
+        description = "Every grammar of nixpkgs' nvim-treesitter; false: only `grammars`.";
       };
     };
 
