@@ -31,22 +31,29 @@ end
 ---@param linters table<string, lint.Linter|fun():lint.Linter>
 local function apply_overrides(linters)
 	for name, override in pairs(info.linters or {}) do
-		local base = linters[name]
+		-- checked before indexing `linters[name]`: that `require`s nvim-lint's definition, and
+		-- some run processes when loaded (golangcilint: `go env`, ~50ms)
 		if type(override) == "function" then
 			linters[name] = override
-		elseif type(base) == "function" then
+			goto continue
+		end
+		local base = linters[name]
+		if type(base) == "function" then
 			linters[name] = function()
 				return vim.tbl_deep_extend("force", base(), override)
 			end
 		else
 			linters[name] = vim.tbl_deep_extend("force", base or {}, override)
 		end
+		::continue::
 	end
 end
 
+-- Loaded on the first write: lze then re-fires BufWritePost for the `lint_on_save` group
+-- created in `after`, so that write is linted too.
 lze.load({
 	"lint",
-	event = "DeferredUIEnter",
+	event = "BufWritePost",
 	after = function()
 		local lint = require("lint")
 		local by_ft = vim.deepcopy(info.by_ft or {})

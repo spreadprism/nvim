@@ -8,13 +8,18 @@
   }: {
     lsp.servers.yamlls = {
       package = pkgs.yaml-language-server;
-      config.settings.yaml = {
+      config = {
         # the catalog comes from SchemaStore.nvim, not fetched by the server
-        schemaStore = {
+        settings.yaml.schemaStore = {
           enable = false;
           url = "";
         };
-        schemas = lib.generators.mkLuaInline ''require("schemastore").yaml.schemas()'';
+        # read when the server starts, not when the config is (at `vim.lsp.enable`)
+        before_init = lib.generators.mkLuaInline ''
+          function(_, config)
+            config.settings.yaml.schemas = require("schemastore").yaml.schemas()
+          end
+        '';
       };
     };
   };

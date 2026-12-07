@@ -1,4 +1,4 @@
-# conform: formatting, lazy: lze loads it on DeferredUIEnter (or `:ConformInfo`), then it
+# conform: formatting, lazy: lze loads it on the first BufWritePre (or `:ConformInfo`), then it
 # formats every buffer on write (./init.lua, order 1000). Formatters are declared in nix, like
 # the LSP servers (plugins/diagnostics/lsp): a language module adds its own,
 #   format.formatters.stylua = {

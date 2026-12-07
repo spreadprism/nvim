@@ -8,10 +8,15 @@
   }: {
     lsp.servers.jsonls = {
       package = pkgs.vscode-langservers-extracted;
-      config.settings.json = {
-        # evaluated when the server starts: loads schemastore (lze `on_require`)
-        schemas = lib.generators.mkLuaInline ''require("schemastore").json.schemas()'';
-        validate.enable = false;
+      config = {
+        settings.json.validate.enable = false;
+        # the catalog is read when the server starts, not when the config is (at
+        # `vim.lsp.enable`); `require` loads schemastore (lze `on_require`)
+        before_init = lib.generators.mkLuaInline ''
+          function(_, config)
+            config.settings.json.schemas = require("schemastore").json.schemas()
+          end
+        '';
       };
     };
     format.formatters.prettierd = {

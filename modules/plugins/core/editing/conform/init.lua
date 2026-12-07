@@ -1,7 +1,9 @@
 -- Formatting. The formatters and their filetypes come from nix (`format.formatters`, ./default.nix).
 lze.load({
 	"conform",
-	event = "DeferredUIEnter",
+	-- the first write loads it; lze re-fires BufWritePre for conform's new `Conform` group, so
+	-- that write is formatted too
+	event = "BufWritePre",
 	cmd = "ConformInfo",
 	after = function()
 		local format = nixInfo({}, "info", "format")

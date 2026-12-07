@@ -152,18 +152,21 @@ local function choice_ghost_text()
 	})
 end
 
+-- First insert, or the first `require("luasnip")` (blink.cmp's snippets source, a template).
 lze.load({
 	"luasnip",
-	event = "DeferredUIEnter",
+	event = "InsertEnter",
 	after = function()
 		local ls = require("luasnip")
 		ls.setup({
 			history = true,
 			update_events = { "InsertLeave" },
 		})
-		-- one file per filetype in ./snippets (`all.lua`: every filetype)
-		require("luasnip.loaders.from_lua").load({
+		-- one file per filetype in ./snippets (`all.lua`: every filetype), each read when a buffer
+		-- of its filetype first needs it. The dir is in the nix store: nothing to watch.
+		require("luasnip.loaders.from_lua").lazy_load({
 			paths = { nixInfo(nil, "info", "luasnip", "snippets") },
+			fs_event_providers = { autocmd = false, libuv = false },
 		})
 		-- markdown-like prompt buffers
 		for _, ft in ipairs({ "crust_input", "opencode", "pi-chat-prompt" }) do

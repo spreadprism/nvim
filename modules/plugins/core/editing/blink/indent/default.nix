@@ -1,4 +1,4 @@
-# blink.indent: indent scope guide, lazy: lze loads it on BufEnter. Configured from ./init.lua.
+# blink.indent: indent scope guide, lazy: lze loads it on DeferredUIEnter. Configured from ./init.lua.
 {
   flake.wrappers.neovim = {pkgs, ...}: {
     specs."blink.indent" = {

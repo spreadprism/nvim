@@ -1,4 +1,4 @@
-# nvim-lint: linters run on write, from the project root, lazy: lze loads it on DeferredUIEnter
+# nvim-lint: linters run on write, from the project root, lazy: lze loads it on the first write
 # (./init.lua, order 1000). Linters are declared in nix, like the LSP servers
 # (plugins/diagnostics/lsp) and the formatters (plugins/core/editing/conform):
 #   lint.linters.selene = {

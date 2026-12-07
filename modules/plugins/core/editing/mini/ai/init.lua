@@ -6,7 +6,7 @@
 lze.load({
 	{
 		"mini.ai",
-		event = "UIEnter",
+		event = "DeferredUIEnter",
 		before = function()
 			-- registered by plugins/core/treesitter/textobjects: its queries on the runtimepath
 			lze.trigger_load("nvim-treesitter-textobjects")

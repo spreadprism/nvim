@@ -1,6 +1,7 @@
 lze.load({
 	"blink.indent",
-	event = "BufEnter",
+	-- after the first frame: it draws from a decoration provider, i.e. on the next redraw
+	event = "DeferredUIEnter",
 	after = function()
 		require("blink.indent").setup({
 			blocked = {

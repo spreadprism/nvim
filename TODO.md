@@ -15,20 +15,21 @@ smart-paste, quicker.
   picker.
 - [x] **conform** (`formatting.lua`) → `modules/plugins/core/editing/conform/`, formatters
   from nix (`format.formatters.<name>`, like `lsp.servers`); lua: stylua.
-- [ ] Formatters of the old `langs/*.lua` (hcl, typescript, rust, json, container, python,
-  nix, go, proto): port with their `ft/<ft>/` modules.
+- [x] `langs/*.lua` → `modules/plugins/ft/<ft>/`: lsp + formatter + linter + grammars for
+  dockerfile (+ compose detection), go, terraform/hcl, helm (+ detection), java, json (+
+  schemastore), just, lua, luau, markdown, nix, proto, python, rust, typescript, yaml.
+- [ ] `langs/*.lua` leftovers, not lsp / formatter / linter: neotest (go, lua), dap (go, rust,
+  python), rustaceanvim (`<localleader>c` open Cargo.toml), venv-selector + dap-python,
+  render-markdown, yaml-companion + helm-ls.nvim, nvim-jdtls (java-debug bundle). commit-lsp:
+  not wanted.
 - [x] **nvim-lint** (`linting.lua`) → `modules/plugins/diagnostics/lint/`, linters from nix
   (`lint.linters.<name>`); none declared yet, so the plugin isn't installed.
-- [ ] Linters of the old `langs/*.lua` (tf: tflint, typescript: eslint_d, rust: clippy,
-  go: golangcilint; json / dockerfile / markdown had none): port with their `ft/<ft>/` modules.
 - [ ] The `ast_grep` LSP of `linting.lua` → `lsp.servers.ast_grep` (with its rules dir).
 - [x] **mini.ai** (`mini.lua`) → `modules/plugins/core/editing/mini/ai/`, with
   nvim-treesitter-textobjects' queries (no nvim-treesitter).
 - [x] Treesitter (`core/treesitter.lua`) → `modules/plugins/core/treesitter/` (grammars from
   nix: `treesitter.grammars`, like `lsp.servers`), context, endwise, textobjects keymaps;
   python's string prefix highlight → `ft/python/init.lua`.
-- [ ] Treesitter grammars of the old `langs/*.lua` (the old config had all of them): add
-  `treesitter.grammars` with each `ft/<ft>/` module (or `treesitter.allGrammars = true`).
 - [x] **mini.move** (`mini.lua`) → `modules/plugins/core/editing/mini/move/`.
 - [x] **mini.surround** (`surround.lua`) → `modules/plugins/core/editing/mini/surround/`.
 - [x] **treesj** (`editing.lua`) → `modules/plugins/core/editing/treesj/`.

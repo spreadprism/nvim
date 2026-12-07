@@ -1,4 +1,4 @@
-# blink.pairs: auto pairs, lazy: lze loads it on DeferredUIEnter. Configured from ./init.lua.
+# blink.pairs: auto pairs, lazy: lze loads it on InsertEnter. Configured from ./init.lua.
 {
   flake.wrappers.neovim = {pkgs, ...}: {
     specs."blink.pairs" = {

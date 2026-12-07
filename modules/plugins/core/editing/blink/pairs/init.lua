@@ -1,6 +1,7 @@
 lze.load({
 	"blink.pairs",
-	event = "DeferredUIEnter",
+	-- only does something in insert mode
+	event = "InsertEnter",
 	after = function()
 		require("blink.pairs").setup({
 			-- no rainbow pairs

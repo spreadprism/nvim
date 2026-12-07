@@ -1,7 +1,8 @@
 -- Diagnostics: error / warning / info counts of the whole workspace (every buffer).
 -- Counted once per DiagnosticChanged, never on redraw.
 local symbols = nixInfo({}, "info", "symbols")
-local severity = vim.diagnostic.severity
+-- `vim.diagnostic.severity`'s values: reading that table would load vim.diagnostic at startup
+local severity = { ERROR = 1, WARN = 2, INFO = 3 }
 
 ---@type table<integer, integer> by severity
 local counts = {}
