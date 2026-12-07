@@ -14,7 +14,6 @@ smart-paste, quicker.
   python), rustaceanvim (`<localleader>c` open Cargo.toml), venv-selector + dap-python,
   render-markdown, yaml-companion + helm-ls.nvim, nvim-jdtls (java-debug bundle). commit-lsp:
   not wanted.
-- [ ] The `ast_grep` LSP of `linting.lua` → `lsp.servers.ast_grep` (with its rules dir).
 
 ## `lsp.lua` leftovers
 

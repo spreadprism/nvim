@@ -143,8 +143,13 @@ wk.add({
 })
 ```
 
-For a lazy plugin, put the keys in `lze.load`'s `keys` field (lze creates the stub mapping)
-and register the description with `wk.add` alongside it.
+For a lazy plugin, map with `wk.add` to a function that `require`s the plugin (lze's
+`on_require` loads it) or to `<cmd>Foo<cr>` of a `cmd` in its spec. lze's `keys` handler is
+removed here (see AGENTS.md "Lazy loading").
+
+`lze.load` only queues during startup (one batched registration at the end of init.lua): never
+`require` a lazy plugin or call `lze.trigger_load` at the top level of an init.lua, only inside
+autocmds, keymaps or hooks.
 
 Only declare `initLua.modules.<dir>` when the `init.lua` exists: a declared key without
 an init.lua throws at eval.

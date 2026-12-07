@@ -1,5 +1,5 @@
 -- Treesitter swaps and moves (selection is mini.ai's: plugins/core/editing/mini/ai). The moves
--- and f / F / t / T repeat with `;` (forward) and `,` (backward).
+-- repeat with `;` (forward) and `,` (backward). f / F / t / T are hop's (plugins/navigation/hop).
 -- Only in buffers with a parser and `textobjects` queries.
 
 -- loaded by the first keymap (`require`) or by mini.ai
@@ -12,14 +12,6 @@ local function call(module, fn, ...)
 	local args = { ... }
 	return function()
 		require("nvim-treesitter-textobjects." .. module)[fn](unpack(args))
-	end
-end
-
--- f / F / t / T through the plugin, so `;` / `,` repeat them too (expr mappings)
----@param key "f"|"F"|"t"|"T"
-local function builtin(key)
-	return function()
-		return require("nvim-treesitter-textobjects.repeatable_move")["builtin_" .. key .. "_expr"]()
 	end
 end
 
@@ -37,8 +29,4 @@ wk.add({
 	-- repeat
 	{ ";", call("repeatable_move", "repeat_last_move_next"), mode = nxo, desc = "Repeat last move forward" },
 	{ ",", call("repeatable_move", "repeat_last_move_previous"), mode = nxo, desc = "Repeat last move backward" },
-	{ "f", builtin("f"), mode = nxo, expr = true, desc = "Find char forward" },
-	{ "F", builtin("F"), mode = nxo, expr = true, desc = "Find char backward" },
-	{ "t", builtin("t"), mode = nxo, expr = true, desc = "Till char forward" },
-	{ "T", builtin("T"), mode = nxo, expr = true, desc = "Till char backward" },
 })

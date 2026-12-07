@@ -12,7 +12,9 @@
 # startup. They come before $VIMRUNTIME's, so a grammar neovim bundles (lua, vim, vimdoc, c,
 # query, markdown) listed here uses nvim-treesitter's parser and queries, which match.
 #
-# nvim-treesitter itself (main branch) is lazy: loaded on the first FileType, for its
+# The grammars are not plugins: parsers and queries both come from nixpkgs' nvim-treesitter,
+# built and tested together (a parser and its queries must match). The nvim-treesitter plugin
+# itself is the pin (main branch), lazy: loaded on the first FileType, for its
 # `plugin/` files only (filetype -> parser names like sh -> bash, the query predicates its
 # queries use). Its installer commands (`:TSInstall`, ...) are useless here: nix installs.
 # Sub-modules: ./context, ./endwise, ./textobjects.
@@ -24,6 +26,7 @@
     ...
   }: let
     inherit (lib) types mkOption;
+    # nixpkgs' nvim-treesitter: only its grammars (parsers + matching queries) are used
     ts = pkgs.vimPlugins.nvim-treesitter;
     cfg = config.treesitter;
 
@@ -94,7 +97,7 @@
         lazydev.enable = false;
       };
       specs.nvim-treesitter = {
-        data = ts;
+        data = config.nvim-lib.neovimPlugins.nvim-treesitter;
         lazy = true;
       };
       # tokyonight's treesitter highlight groups (`@...`) are on by default

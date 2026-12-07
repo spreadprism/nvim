@@ -1,13 +1,10 @@
 -- Search and replace. <M-r> searches the project, or the directory a file explorer shows;
 -- <M-R> the current file. In visual mode both start from the selection.
 
--- directory shown by the file explorer of the current buffer, nil elsewhere
+-- directory shown by fyler when it is the current buffer, nil elsewhere
 ---@return string?
 local function explorer_dir()
-	local ft = vim.bo.filetype
-	if ft == "oil" then
-		return require("oil").get_current_dir()
-	elseif ft == "fyler_finder" then
+	if vim.bo.filetype == "fyler_finder" then
 		return require("fyler").getcwd()
 	end
 end

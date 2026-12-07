@@ -123,7 +123,7 @@ lze.load({
 			sources = {
 				default = vim.list_extend({ "lazydev" }, default),
 				per_filetype = {
-					oil = { "path", "buffer", "snippets" },
+					fyler_finder = { "path", "buffer", "snippets" },
 				},
 				providers = {
 					lazydev = {

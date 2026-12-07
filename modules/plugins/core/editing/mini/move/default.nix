@@ -1,14 +1,9 @@
 # mini.move: move the selection / current line with <M-h/j/k/l> (mini's default mappings),
-# lazy: lze loads it on DeferredUIEnter. From nixpkgs like the blink plugins: its `pname` is the
-# lua module name, used as the spec name. Configured from ./init.lua (order 1000).
+# lazy: lze loads it on DeferredUIEnter. Configured from ./init.lua (order 1000).
 {
-  flake.wrappers.neovim = {
-    config,
-    pkgs,
-    ...
-  }: {
+  flake.wrappers.neovim = {config, ...}: {
     specs."mini.move" = {
-      data = pkgs.vimPlugins.mini-move;
+      data = config.nvim-lib.neovimPlugins."mini.move";
       lazy = true;
     };
     initLua.modules.${config.nvim-lib.moduleName ./.} = {};

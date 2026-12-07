@@ -1,7 +1,7 @@
 -- File templates: LuaSnip skeletons expanded into empty files on BufEnter.
 --
 -- BufEnter + an emptiness check is used rather than BufNewFile: BufNewFile only fires for
--- files that do not exist on disk, so files created through oil (which writes them out
+-- files that do not exist on disk, so files created through fyler (which writes them out
 -- before you open them) would never be templated.
 --
 -- There is no per-buffer "already checked" bookkeeping: any empty buffer that matches a

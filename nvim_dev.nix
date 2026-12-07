@@ -3,5 +3,4 @@
 {
   profiler = true;
   colorscheme = "tokyonight";
-  filesystem = "fyler";
 }

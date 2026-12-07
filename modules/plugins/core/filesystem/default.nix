@@ -1,33 +1,38 @@
-# Which file explorer module is active: one of the explorer dirs next to this file.
-# Each explorer gates its spec on this name, so only the picked one is built;
-# its init.lua is registered here at order 1000:
-#   flake.wrappers.neovim.filesystem = "oil";
-#
-# Every explorer's init.lua sets up the plugin and adds the same keymaps with `wk.add`:
-#   -   open the directory of the current buffer
-#   _   open the current working directory
+# File explorer: fyler, a lazy plugin set up from ./init.lua (order 1000). lze loads it on `:Fyler` (the `-` / `_` keymaps), a `require("fyler")` or
+# the first directory buffer; started on a directory (`nvim <dir>`) it is loaded right away.
+# Every other lua file in this dir (./autocmd.lua, ./git_ignored.lua, ./scroll_top.lua, ...) is inlined at
+# order 999, sorted by name, so they all run before ./init.lua. They must not `require` fyler
+# at the top level (it is not loaded yet) and must not depend on each other.
 {
   flake.wrappers.neovim = {
     config,
     lib,
     ...
   }: let
-    # every subdir here is an explorer module, named after its dir
-    explorers = lib.pipe (builtins.readDir ./.) [
-      (lib.filterAttrs (_: t: t == "directory"))
+    extraLua = lib.pipe (builtins.readDir ./.) [
+      (lib.filterAttrs (n: t: t == "regular" && lib.hasSuffix ".lua" n && n != "init.lua"))
       builtins.attrNames
+      (map (n: ./. + "/${n}"))
     ];
   in {
-    options.filesystem = lib.mkOption {
-      type = lib.types.enum explorers;
-      default = "fyler";
-      description = ''
-        Name of the active file explorer module (a dir under plugins/core/filesystem).
-        Only the selected explorer builds its plugin and init.lua.
-      '';
-    };
     config = {
-      initLua.modules."${config.nvim-lib.moduleName ./.}/${config.filesystem}" = {};
+      # git status colors (oil-git's, from the old oil setup), set by the colorscheme
+      # (plugins/core/ui/colorscheme): fyler only defines its own as defaults, so these win
+      on_highlights = {
+        FylerGitStaged.fg = "#9ece6a";
+        FylerGitModified.fg = "#e0af68";
+        FylerGitRenamed.fg = "#cba6f7";
+        FylerGitUntracked.fg = "#7aa2f7";
+        FylerGitIgnored.fg = "#565F89";
+        FylerGitDeleted.fg = "#f7768e";
+        FylerGitConflict.fg = "#f7768e";
+      };
+      specs.fyler = {
+        data = config.nvim-lib.neovimPlugins.fyler;
+        lazy = true;
+      };
+      initLua.content = lib.mkOrder 999 (lib.concatMapStrings config.nvim-lib.inlineLua extraLua);
+      initLua.modules.${config.nvim-lib.moduleName ./.} = {};
     };
   };
 }

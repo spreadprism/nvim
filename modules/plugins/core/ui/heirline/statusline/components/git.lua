@@ -89,9 +89,10 @@ end
 ---@return string?
 local function branch_of_buf(bufnr)
 	local dir
-	if vim.bo[bufnr].filetype == "oil" then
-		local ok, oil = pcall(require, "oil")
-		dir = ok and oil.get_current_dir(bufnr) or nil
+	if vim.bo[bufnr].filetype == "fyler_finder" then
+		-- the directory fyler shows (its root)
+		local ok, fyler = pcall(require, "fyler")
+		dir = ok and fyler.getcwd() or nil
 	elseif vim.bo[bufnr].buftype == "" then
 		local name = vim.api.nvim_buf_get_name(bufnr)
 		dir = name ~= "" and vim.fs.dirname(name) or nil

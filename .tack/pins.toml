@@ -31,6 +31,13 @@ url = "gh:hercules-ci/flake-parts"
 [inputs.import-tree]
 url = "gh:vic/import-tree"
 
+# INFO: plugin build inputs (not plugins)
+# jsregexp: LuaSnip's regex lib (its `deps/jsregexp` submodule, relative url tack can't fetch):
+# keep the rev in sync with that submodule
+[inputs.jsregexp]
+url = "gh:kmarius/jsregexp?rev=558d5b567a8a6a391ec578f3e763f43fd4126abc"
+type = "fetch"
+
 # INFO: plugins
 [groups.plugins]
 type = "fetch"
@@ -41,8 +48,6 @@ lzextras.url = "gh:BirdeeHub/lzextras"
 tokyonight.url = "gh:folke/tokyonight.nvim"
 catppuccin.url = "gh:catppuccin/nvim"
 fyler.url = "gh:FylerOrg/fyler.nvim"
-oil.url = "gh:stevearc/oil.nvim"
-oil-git.url = "gh:spreadprism/oil-git.nvim"
 which-key.url = "gh:folke/which-key.nvim"
 nvim-web-devicons.url = "gh:nvim-tree/nvim-web-devicons"
 heirline.url = "gh:rebelot/heirline.nvim"
@@ -57,3 +62,22 @@ submode.url = "gh:pogyomo/submode.nvim"
 smart-splits.url = "gh:mrjones2014/smart-splits.nvim"
 smart-paste.url = "gh:nemanjamalesija/smart-paste.nvim"
 quicker.url = "gh:stevearc/quicker.nvim"
+herdr.url = "gh:devxplay/herdr.nvim"
+tabout.url = "gh:abecodes/tabout.nvim"
+hop.url = "gh:smoka7/hop.nvim"
+marks.url = "gh:chentoast/marks.nvim"
+vim-tmux-navigator.url = "gh:christoomey/vim-tmux-navigator"
+"blink.cmp".url = "gh:Saghen/blink.cmp"
+"blink.pairs".url = "gh:Saghen/blink.pairs"
+"blink.indent".url = "gh:Saghen/blink.indent"
+"blink.lib".url = "gh:saghen/blink.lib"
+"mini.ai".url = "gh:nvim-mini/mini.ai"
+"mini.move".url = "gh:nvim-mini/mini.move"
+"mini.surround".url = "gh:nvim-mini/mini.surround"
+luasnip.url = "gh:L3MON4D3/LuaSnip"
+nvim-treesitter.url = "gh:nvim-treesitter/nvim-treesitter"
+nvim-treesitter-textobjects.url = "gh:nvim-treesitter/nvim-treesitter-textobjects"
+nvim-treesitter-endwise.url = "gh:RRethy/nvim-treesitter-endwise"
+treesitter-context.url = "gh:nvim-treesitter/nvim-treesitter-context"
+treesj.url = "gh:Wansmer/treesj"
+schemastore.url = "gh:b0o/SchemaStore.nvim"

@@ -60,9 +60,9 @@ modules/
                           lazy (DeferredUIEnter)
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
                           `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
-    core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)
-      fyler/              lazy (lze: `:Fyler`, require, directory buffer), eager on `nvim <dir>`
-      oil/                default, + oil-git, start plugins
+    core/filesystem/      fyler, the file explorer (order 1000; its other lua files at 999): lazy
+                          (lze: `:Fyler`, require, directory buffer), eager on `nvim <dir>`;
+                          `-` dir of the current buffer, `_` cwd
     diagnostics/lsp/      `lsp.servers.<name>` option: builds the config dir's `lsp/<name>.lua` (from
                           nvim-lspconfig) + `after/lsp/<name>.lua` (nix overrides); init.lua only
                           calls `vim.lsp.enable`; nvim-lspconfig only installed if a config requires it
@@ -73,6 +73,9 @@ modules/
                           autocmd (`local args = ...`, order 1000); plugins for it in `ft/<ft>/<plugin>/`
       lua/lazydev/        lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by
                           its pin name + `specs.<name>.lazydev.{mods,words,files}`
+    navigation/           one dir per plugin: hop (<M-w> / <M-;>, f F t T), tabout, marks,
+                          tmux (vim-tmux-navigator, only in tmux), herdr (<C-arrows>, only with
+                          `HERDR_ENV`; its rust helper `herdr-navigator` built by nix)
     dev/profile/          profile.nvim, only with `profiler = true` (nvim_dev.nix); startup hook
                           at order 1, `<leader>=p` toggle at 1000
 lua/*.lua                 (optional) inlined at order 1000, sorted by name
@@ -136,8 +139,17 @@ Every spec gets two defaults from its name (`vim.g.lze.injects`, `modules/neovim
 so don't write them: `for_cat = "<name>"` (enabled iff the nix spec is enabled) and
 `on_require = "<name>"` (loaded on `require("<name>")`; pin name = lua module name). Set them
 only to use another value. `on_require` makes every spec lazy: one that must load at
-`lze.load` time sets `lazy = false`. Other custom handler: `auto_enable` (disabled when the
+startup sets `lazy = false`. Other custom handler: `auto_enable` (disabled when the
 plugin is not installed by nix).
+
+Startup batching: during init.lua `lze.load` only queues; `modules/neovim/lze/flush.lua` (order
+50000, the end of init.lua) registers every spec in one call. So nothing at the top level of a
+module may need a spec registered: no `require` of a lazy plugin, no `lze.trigger_load` (inside
+autocmds / hooks is fine: they run after init.lua). `lazy = false` specs load at the flush.
+
+Handlers: only `cmd`, `event`, `ft`, `on_require` (+ `for_cat`, `auto_enable`). lze deep-copies
+every spec once per handler, so the unused `keys`, `colorscheme`, `dep_of`, `on_plugin` are
+removed (`modules/neovim/lze/init.lua`); register one back there before using its field.
 
 ## Colorschemes (`modules/plugins/core/colorscheme`)
 
@@ -152,10 +164,6 @@ plugin is not installed by nix).
 - tokyonight plugin highlights are opt-in (no `plugins.all`): a plugin module that has a
   tokyonight group (a file in tokyonight's `lua/tokyonight/groups/`) sets
   `info.tokyonight.plugins.<group> = true;` in its `default.nix`, read in lua through `nixInfo`.
-- `modules/plugins/core/filesystem` follows the same pattern with the `filesystem` option
-  (default `"oil"`, init.lua at order 1000). There is no shared init.lua: each explorer's
-  `init.lua` sets up its plugin and adds the same keymaps itself with `wk.add`
-  (`-` directory of the current buffer, `_` current working directory).
 
 ## Pins (tack)
 
@@ -216,7 +224,7 @@ plugin is not installed by nix).
   `desc`; use `group` entries for prefixes and `buffer = <buf>` for buffer-local maps. `wk`
   is a global from `plugins/core/keymaps/which-key` (order 210), so modules using it must
   run after it (any order > 210). which-key itself is lazy: `wk.add` calls are stored and
-  applied on DeferredUIEnter, so no keymap exists before that. Plugin-internal keymap tables (e.g. oil's `keymaps` setup
+  applied on DeferredUIEnter, so no keymap exists before that. Plugin-internal keymap tables (e.g. fyler's `mappings` setup
   option) are fine: they are not global mappings.
 
 - LSP: no runtime `vim.lsp.config`. A language module declares
