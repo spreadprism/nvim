@@ -82,6 +82,20 @@ Extras on the spec when needed:
 - Language server (no plugin needed): in the language's `ft/<ft>/default.nix`,
   `lsp.servers.<name> = { package = pkgs.<server>; config = { ... }; };` with `<name>` from
   nvim-lspconfig's `lsp/` dir (see `modules/plugins/diagnostics/lsp/default.nix`).
+- Formatter (no plugin needed): in the language's `ft/<ft>/default.nix`,
+  `format.formatters.<name> = { package = pkgs.<tool>; filetypes = [ "<ft>" ]; };` with
+  `<name>` from conform's `lua/conform/formatters/` dir (optional `priority`, `config`; see
+  `modules/plugins/core/editing/conform/default.nix`).
+- Linter (no plugin needed): in the language's `ft/<ft>/default.nix`,
+  `lint.linters.<name> = { package = pkgs.<tool>; filetypes = [ "<ft>" ]; };` with `<name>`
+  from nvim-lint's `lua/lint/linters/` dir (optional `priority`, `config`; see
+  `modules/plugins/diagnostics/lint/default.nix`).
+- Treesitter grammar (no plugin needed): in the language's `ft/<ft>/default.nix`,
+  `treesitter.grammars = [ "<lang>" ];` (nvim-treesitter names; see
+  `modules/plugins/core/treesitter/default.nix`).
+- Plugin from nixpkgs: the pack dir is named after the derivation's `pname`. If that isn't the
+  lua module name (`nvim-treesitter-context` vs `treesitter-context`), set `pname = "<module>";`
+  on the spec so spec name = pack dir = module.
 - lazydev: the plugin is a LuaLS library triggered by `require("<name>")` automatically. If it
   sets a global (like `wk`, `lze`), add `lazydev.words = [ "<global>" ];` on the spec (a spec
   with `data` becomes `specs.<name> = { data = ...; lazydev.words = [ ... ]; };`).

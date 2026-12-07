@@ -36,6 +36,28 @@ modules/
       catppuccin/
     core/editing/blink/   blink.cmp (./cmp), blink.indent, blink.pairs: from nixpkgs (rust libs), not pins;
                           their nixpkgs `pname` is the lua module name, used as the spec name
+    core/editing/mini/    mini.ai, mini.move, mini.surround: one dir each, from nixpkgs like blink
+                          (`pname` = lua module = spec name), lazy; mini.ai loads
+                          nvim-treesitter-textobjects (core/treesitter/textobjects) first
+    core/editing/grug-far/  search / replace (ripgrep), lazy (`:GrugFar`, require from <M-r> / <M-R>)
+    core/editing/quicker/ quickfix list, lazy (DeferredUIEnter), <M-q> toggle
+    core/editing/smart-paste/  re-indent on p / P / gp / gP, lazy (DeferredUIEnter)
+    core/editing/puppeteer/  string -> f-string / template string, lazy (lze `ft`)
+    core/editing/treesj/  split / join (`gs` / `gj`), lazy (`:TSJSplit` / `:TSJJoin`)
+    core/editing/undotree/  neovim's built-in undotree (`packadd nvim.undotree` on <M-u>), no plugin
+    core/editing/osc52/   neovim's built-in OSC 52 clipboard over SSH (`vim.g.clipboard`), no plugin
+    core/editing/luasnip/ LuaSnip from nixpkgs (ships jsregexp), lazy (DeferredUIEnter); snippets in
+                          ./snippets (one lua file per filetype), file templates in ./templates
+                          (expanded into empty buffers on BufEnter, from ./templates/files)
+    core/editing/conform/ `format.formatters.<name>` option (conform name: package, filetypes,
+                          priority, config), format on save; lazy (DeferredUIEnter)
+    core/treesitter/      `treesitter.grammars` option (+ `allGrammars`): parsers + queries of nixpkgs'
+                          nvim-treesitter joined into one start plugin (`treesitter-grammars`);
+                          highlighting on FileType; nvim-treesitter lazy (its plugin/ files only)
+      context/ endwise/ textobjects/   treesitter-context, endwise, textobjects (swap / move
+                          keymaps, queries for mini.ai)
+    core/ui/splits/       window resize submode (`<C-w>r`, then h/j/k/l): smart-splits + submode,
+                          lazy (DeferredUIEnter)
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
                           `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
     core/filesystem/      `filesystem` option + one dir per file explorer (order 1000)
@@ -44,6 +66,9 @@ modules/
     diagnostics/lsp/      `lsp.servers.<name>` option: builds the config dir's `lsp/<name>.lua` (from
                           nvim-lspconfig) + `after/lsp/<name>.lua` (nix overrides); init.lua only
                           calls `vim.lsp.enable`; nvim-lspconfig only installed if a config requires it
+    diagnostics/lint/     `lint.linters.<name>` option (nvim-lint name: package, filetypes, priority,
+                          config), lint on write from the project root; lazy (DeferredUIEnter);
+                          no linter declared = no plugin
     ft/                   per filetype: `ft/<ft>/init.lua` is the body of a `FileType <ft>`
                           autocmd (`local args = ...`, order 1000); plugins for it in `ft/<ft>/<plugin>/`
       lua/lazydev/        lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by
@@ -197,6 +222,16 @@ plugin is not installed by nix).
 - LSP: no runtime `vim.lsp.config`. A language module declares
   `lsp.servers.<name> = { package = pkgs.foo-ls; config = { settings = ...; }; };`
   (`<name>` = nvim-lspconfig's `lsp/<name>.lua`; lua code via `lib.generators.mkLuaInline`).
+- Formatters: same pattern, no runtime `formatters_by_ft`. A language module declares
+  `format.formatters.<name> = { package = pkgs.foo; filetypes = [ "<ft>" ]; };`
+  (`<name>` = conform's `lua/conform/formatters/<name>.lua`; `priority` orders a filetype's
+  formatters, `config` = `conform.formatters.<name>` overrides).
+- Linters: same pattern, `lint.linters.<name> = { package = pkgs.foo; filetypes = [ "<ft>" ]; };`
+  (`<name>` = nvim-lint's `lua/lint/linters/<name>.lua`; `config` is merged into its definition).
+- Treesitter grammars: same idea, `treesitter.grammars = [ "<lang>" ];` in the language module
+  (nvim-treesitter names; their `requires` come along).
+- A nixpkgs plugin whose `pname` isn't its lua module name sets `pname = "<module>";` on the
+  spec: the pack dir is named after `pname`, and lze `packadd`s the spec name.
 - Generated runtime files go in the config dir with `configFiles."<rel path>" = <path>;`
   (`modules/neovim/init`).
 

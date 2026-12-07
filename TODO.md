@@ -1,43 +1,52 @@
 # TODO
 
 Port of the old config's `lua/plugins/core/editing/` (`~/workspace/nvim`). Done: `blink.lua`
-(blink.cmp, blink.indent, blink.pairs → `modules/plugins/core/editing/blink/`).
+(blink.cmp, blink.indent, blink.pairs → `modules/plugins/core/editing/blink/`), `snippets.lua`
+(luasnip → `modules/plugins/core/editing/luasnip/`), `formatting.lua` (conform →
+`modules/plugins/core/editing/conform/`), `linting.lua` (nvim-lint →
+`modules/plugins/diagnostics/lint/`), mini.ai, mini.move and mini.surround (→
+`modules/plugins/core/editing/mini/`), osc52, grug-far, undotree, treesj, puppeteer, submode (+ smart-splits),
+smart-paste, quicker.
 
 ## Plugins left from `core/editing`
 
-- [ ] **luasnip** (`snippets.lua`): lazy on DeferredUIEnter, `history`, `update_events =
-  InsertLeave`, `LuasnipChoice` highlight (purple, no bg) → `on_highlights`; loads snippets
-  from `lua/snippets/` (needs a home in this repo) and `require("templates").setup()`
-  (a local module of the old config); choice keymaps `<M-n>` / `<M-p>` / `<M-1>`..`<M-9>`
-  (through `wk.add`). Then in blink: `snippets = { preset = "luasnip" }` and the
-  `select_choice` step of `<M-s>`.
-- [ ] **conform** (`formatting.lua`): DeferredUIEnter, `formatters_by_ft["*"] =
-  { "trim_whitespace" }`, format on `BufWritePre`. Formatters per language could come
-  from nix like the LSP servers (`ft/<ft>/default.nix`).
-- [ ] **nvim-lint** (`linting.lua`): DeferredUIEnter, lint on `BufWritePost` from the project
-  root (`lint_root`: LSP root, else `.git` / `.nvim.lua`, else cwd). Same nix question for
-  linters. The `ast_grep` LSP of that file → `lsp.servers.ast_grep` (with its rules dir).
-- [ ] **mini.ai** (`mini.lua`): UIEnter, treesitter text objects (`a` `f` `l` `i` `c` `r`
-  `p`), no next/last mappings. Needs nvim-treesitter textobjects queries.
-- [ ] **mini.move** (`mini.lua`): DeferredUIEnter, defaults.
-- [ ] **mini.surround** (`surround.lua`): DeferredUIEnter, `sa` / `ds` / `cs`,
-  `n_lines = 50`, `search_method = "cover_or_next"`.
-- [ ] **treesj** (`editing.lua`): `cmd` TSJSplit / TSJJoin, keys `gs` split, `gj` join, no
-  default keymaps.
+- [x] **luasnip** (`snippets.lua`) → `modules/plugins/core/editing/luasnip/` (snippets in
+  `./snippets`, file templates in `./templates`), blink's luasnip preset and `<M-s>` choice
+  picker.
+- [x] **conform** (`formatting.lua`) → `modules/plugins/core/editing/conform/`, formatters
+  from nix (`format.formatters.<name>`, like `lsp.servers`); lua: stylua.
+- [ ] Formatters of the old `langs/*.lua` (hcl, typescript, rust, json, container, python,
+  nix, go, proto): port with their `ft/<ft>/` modules.
+- [x] **nvim-lint** (`linting.lua`) → `modules/plugins/diagnostics/lint/`, linters from nix
+  (`lint.linters.<name>`); none declared yet, so the plugin isn't installed.
+- [ ] Linters of the old `langs/*.lua` (tf: tflint, typescript: eslint_d, rust: clippy,
+  go: golangcilint; json / dockerfile / markdown had none): port with their `ft/<ft>/` modules.
+- [ ] The `ast_grep` LSP of `linting.lua` → `lsp.servers.ast_grep` (with its rules dir).
+- [x] **mini.ai** (`mini.lua`) → `modules/plugins/core/editing/mini/ai/`, with
+  nvim-treesitter-textobjects' queries (no nvim-treesitter).
+- [x] Treesitter (`core/treesitter.lua`) → `modules/plugins/core/treesitter/` (grammars from
+  nix: `treesitter.grammars`, like `lsp.servers`), context, endwise, textobjects keymaps;
+  python's string prefix highlight → `ft/python/init.lua`.
+- [ ] Treesitter grammars of the old `langs/*.lua` (the old config had all of them): add
+  `treesitter.grammars` with each `ft/<ft>/` module (or `treesitter.allGrammars = true`).
+- [x] **mini.move** (`mini.lua`) → `modules/plugins/core/editing/mini/move/`.
+- [x] **mini.surround** (`surround.lua`) → `modules/plugins/core/editing/mini/surround/`.
+- [x] **treesj** (`editing.lua`) → `modules/plugins/core/editing/treesj/`.
 - [ ] **live-command** (`editing.lua`, `multiedit.lua`, same spec twice): DeferredUIEnter,
   `Norm` command + `cnoreabbrev norm Norm`, `<M-e>` in visual mode (multiedit.lua's
   version feeds `: Norm `).
-- [ ] **puppeteer** (`editing.lua`): DeferredUIEnter, defaults.
-- [ ] **submode** (`editing.lua`): check what it was used for (no config in the file).
-- [ ] **osc52** (`clipboard.lua`): only over SSH (`SSH_CLIENT` / `SSH_TTY`), sets
-  `vim.g.clipboard` in `before`. Neovim 0.10+ ships an OSC 52 provider: maybe drop the
-  plugin.
-- [ ] **smart-paste** (`clipboard.lua`): DeferredUIEnter, defaults.
-- [ ] **quicker** (`quickfix.lua`): DeferredUIEnter, `<M-q>` toggle quickfix.
-- [ ] **grug-far** (`search-replace.lua`): `cmd` GrugFar, `startInInsertMode = false`;
-  `<M-r>` open (in oil / fyler: prefilled with the shown dir), `<M-R>` current file,
-  visual `<M-r>` / `<M-R>` with the selection.
-- [ ] **undotree** (`undo.lua`): DeferredUIEnter, `position = "right"`, `<M-u>` toggle.
+- [x] **puppeteer** (`editing.lua`) → `modules/plugins/core/editing/puppeteer/` (lazy on its
+  filetypes).
+- [x] **submode** (`editing.lua`): only used by `core/ui/splits.lua` (smart-splits' `<C-w>r`
+  resize mode) → `modules/plugins/core/ui/splits/`, ported with smart-splits.
+- [x] **osc52** (`clipboard.lua`) → `modules/plugins/core/editing/osc52/`: neovim's own OSC 52
+  provider, no plugin.
+- [x] **smart-paste** (`clipboard.lua`) → `modules/plugins/core/editing/smart-paste/` (without
+  its `]p` / `[p`: taken by the treesitter parameter moves).
+- [x] **quicker** (`quickfix.lua`) → `modules/plugins/core/editing/quicker/`.
+- [x] **grug-far** (`search-replace.lua`) → `modules/plugins/core/editing/grug-far/`.
+- [x] **undotree** (`undo.lua`) → `modules/plugins/core/editing/undotree/`: neovim's own
+  (`nvim.undotree`), no plugin.
 
 ## `lsp.lua` leftovers
 

@@ -49,7 +49,8 @@
             description = "Enable the server (`vim.lsp.enable`).";
           };
           package = mkOption {
-            type = types.nullOr types.package;
+            # several modules may give the same package (prettierd: json and typescript)
+            type = types.nullOr (types.package // {merge = lib.mergeEqualOption;});
             default = null;
             description = "Package providing the server's command, put on PATH.";
           };

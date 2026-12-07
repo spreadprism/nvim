@@ -1,6 +1,6 @@
 -- Completion. Ported from the old config without what this one doesn't have yet: crust's
--- ghost text (<M-l>, the <M-a>/<M-j>/<M-k> crust branches), luasnip (snippets preset, choice
--- picker on <M-s>), the git / conventional commits / dbab / crust sources. See TODO.md.
+-- ghost text (<M-l>, the <M-a>/<M-j>/<M-k> crust branches), the git / conventional commits /
+-- dbab / crust sources. See TODO.md. Snippets come from luasnip (plugins/core/editing/luasnip).
 
 local cmp_kinds = {
 	Text = "",
@@ -98,12 +98,25 @@ local function accept_first_snippet(cmp)
 	return false
 end
 
+-- On a choice node, <M-s> opens the vim.ui.select choice picker; otherwise it falls through
+-- to the signature help. Returning false continues the chain.
+---@return boolean
+local function select_choice()
+	local ls = package.loaded.luasnip
+	if not (ls and ls.choice_active()) then
+		return false
+	end
+	require("luasnip.extras.select_choice")()
+	return true
+end
+
 lze.load({
 	"blink.cmp",
 	event = { "InsertEnter", "CmdlineEnter" },
 	after = function()
 		---@type blink.cmp.Config
 		local config = {
+			snippets = { preset = "luasnip" },
 			fuzzy = {
 				sorts = { snippets_over_keywords, "score", "sort_text" },
 			},
@@ -126,8 +139,8 @@ lze.load({
 			keymap = vim.tbl_deep_extend("keep", {
 				preset = "none",
 				["<M-d>"] = { "show_documentation", "hide_documentation" },
-				-- menu open: first snippet, else: signature
-				["<M-s>"] = { accept_first_snippet, "show_signature", "hide_signature" },
+				-- menu open: first snippet · on a choice node: choice picker · else: signature
+				["<M-s>"] = { accept_first_snippet, select_choice, "show_signature", "hide_signature" },
 				-- snippet placeholder jumps
 				["<Tab>"] = { "snippet_forward", "fallback" },
 				["<S-Tab>"] = { "snippet_backward", "fallback" },
