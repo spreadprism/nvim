@@ -10,7 +10,12 @@ smart-paste, quicker.
 
 ## Plugins left from `core/editing`
 
-- [ ] `langs/*.lua` leftovers, not lsp / formatter / linter: neotest (go, lua), dap (go, rust,
+- [x] **neotest** (`testing/neotest.lua`) → `modules/plugins/testing/neotest/`, adapters from
+  nix (`neotest.adapters.<name>`, like `lsp.servers`): go (neotest-golang), lua (neotest-plenary).
+- [ ] neotest leftovers: the rust adapter (`rustaceanvim.neotest`: needs rustaceanvim, then
+  `neotest.adapters.rust = { plugin = null; module = "rustaceanvim.neotest"; };`), the overseer
+  consumer (needs overseer), `<leader>dt` dap test (needs dap).
+- [ ] `langs/*.lua` leftovers, not lsp / formatter / linter: dap (go, rust,
   python), rustaceanvim (`<localleader>c` open Cargo.toml), venv-selector + dap-python,
   render-markdown, yaml-companion + helm-ls.nvim, nvim-jdtls (java-debug bundle). commit-lsp:
   not wanted.

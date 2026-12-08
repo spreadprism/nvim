@@ -93,9 +93,15 @@ Extras on the spec when needed:
 - Treesitter grammar (no plugin needed): in the language's `ft/<ft>/default.nix`,
   `treesitter.grammars = [ "<lang>" ];` (nvim-treesitter names; see
   `modules/plugins/core/treesitter/default.nix`).
-- Plugin from nixpkgs: the pack dir is named after the derivation's `pname`. If that isn't the
-  lua module name (`nvim-treesitter-context` vs `treesitter-context`), set `pname = "<module>";`
-  on the spec so spec name = pack dir = module.
+- Test adapter: in the language's `ft/<ft>/default.nix`, pin it (named after its lua module)
+  and `neotest.adapters.<name> = { config = { ... }; };` (see
+  `modules/plugins/testing/neotest/default.nix`).
+- Never `pkgs.vimPlugins.<x>`: every plugin is a tack pin. One with a native part (rust / C lib,
+  helper binary) gets a build step in its `default.nix` from the same pin, with
+  `pkgs.rustPlatform.buildRustPackage { src = <the pin>; cargoLock.lockFile = "${src}/Cargo.lock"; }`
+  then either `runtimePkgs` (a binary: `navigation/herdr`) or
+  `data = src.overrideAttrs (old: { preInstall = ...; })` to link the lib into the plugin
+  (`core/editing/blink/cmp`).
 - lazydev: the plugin is a LuaLS library triggered by `require("<name>")` automatically. If it
   sets a global (like `wk`, `lze`), add `lazydev.words = [ "<global>" ];` on the spec (a spec
   with `data` becomes `specs.<name> = { data = ...; lazydev.words = [ ... ]; };`).

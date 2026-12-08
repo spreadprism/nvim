@@ -1,7 +1,8 @@
 # lua: lua-language-server (lsp config from nvim-lspconfig + the settings below, see
 # plugins/diagnostics/lsp), stylua (conform, see plugins/core/editing/conform; it reads the
-# project's .stylua.toml) and the treesitter grammars (plugins/core/treesitter): lua + its
-# injected luadoc / lua patterns. The libraries come from lazydev (./lazydev) or a project's
+# project's .stylua.toml), neotest-plenary (neotest: plenary busted specs, run in a headless
+# nvim) and the treesitter grammars (plugins/core/treesitter): lua + its injected luadoc / lua
+# patterns. The libraries come from lazydev (./lazydev) or a project's
 # .luarc.json.
 {
   flake.wrappers.neovim = {pkgs, ...}: {
@@ -35,6 +36,7 @@
       package = pkgs.stylua;
       filetypes = ["lua"];
     };
+    neotest.adapters.neotest-plenary = {};
     treesitter.grammars = ["lua" "luadoc" "luap"];
   };
 }

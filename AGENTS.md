@@ -34,10 +34,10 @@ modules/
     core/colorscheme/     `colorscheme` option + one dir per scheme (order 250)
       tokyonight/         default
       catppuccin/
-    core/editing/blink/   blink.cmp (./cmp), blink.indent, blink.pairs: from nixpkgs (rust libs), not pins;
-                          their nixpkgs `pname` is the lua module name, used as the spec name
-    core/editing/mini/    mini.ai, mini.move, mini.surround: one dir each, from nixpkgs like blink
-                          (`pname` = lua module = spec name), lazy; mini.ai loads
+    core/editing/blink/   blink.cmp (./cmp), blink.pairs, blink.indent, blink.lib (their shared lua
+                          lib): one dir each; the rust libs of cmp / pairs are built by nix from
+                          the pin into the plugin's `lib/`
+    core/editing/mini/    mini.ai, mini.move, mini.surround: one dir each, lazy; mini.ai loads
                           nvim-treesitter-textobjects (core/treesitter/textobjects) first
     core/editing/grug-far/  search / replace (ripgrep), lazy (`:GrugFar`, require from <M-r> / <M-R>)
     core/editing/quicker/ quickfix list, lazy (DeferredUIEnter), <M-q> toggle
@@ -46,20 +46,30 @@ modules/
     core/editing/treesj/  split / join (`gs` / `gj`), lazy (`:TSJSplit` / `:TSJJoin`)
     core/editing/undotree/  neovim's built-in undotree (`packadd nvim.undotree` on <M-u>), no plugin
     core/editing/osc52/   neovim's built-in OSC 52 clipboard over SSH (`vim.g.clipboard`), no plugin
-    core/editing/luasnip/ LuaSnip from nixpkgs (ships jsregexp), lazy (DeferredUIEnter); snippets in
+    core/editing/luasnip/ LuaSnip (+ its jsregexp C lib, built from the `jsregexp` pin), lazy
+                          (InsertEnter); snippets in
                           ./snippets (one lua file per filetype), file templates in ./templates
                           (expanded into empty buffers on BufEnter, from ./templates/files)
     core/editing/conform/ `format.formatters.<name>` option (conform name: package, filetypes,
                           priority, config), format on save; lazy (DeferredUIEnter)
-    core/treesitter/      `treesitter.allGrammars` (default: all ~320) or `treesitter.grammars`: parsers + queries of nixpkgs'
-                          nvim-treesitter joined into one start plugin (`treesitter-grammars`);
-                          highlighting on FileType; nvim-treesitter lazy (its plugin/ files only)
+    core/treesitter/      `treesitter.allGrammars` (default: all ~320) or `treesitter.grammars`:
+                          parsers + queries (not plugins: from nixpkgs' nvim-treesitter, built
+                          together) joined into one start plugin (`treesitter-grammars`);
+                          highlighting on FileType; the nvim-treesitter pin lazy (its plugin/ files)
       context/ endwise/ textobjects/   treesitter-context, endwise, textobjects (swap / move
                           keymaps, queries for mini.ai)
+    core/ui/fold/         fold options + nvim-origami (LSP / treesitter folds, fold text), lazy
+                          (DeferredUIEnter)
+    core/ui/todo/         todo-comments (TODO / FIX / ... keywords in comments), lazy (DeferredUIEnter)
+    core/ui/scrollbar/    nvim-scrollbar (v2 config: `scrollbar` / `providers` / `exclude`), lazy
+                          (DeferredUIEnter)
+    core/ui/noice/        noice (cmdline, messages, notifications, LSP progress; + nui), lazy
+                          (DeferredUIEnter); routes for the skipped messages and `:!` output
     core/ui/splits/       window resize submode (`<C-w>r`, then h/j/k/l): smart-splits + submode,
                           lazy (DeferredUIEnter)
     core/snacks/          snacks.nvim: picker (<leader><leader>, <M-g>, <M-f>, <M-m>, <leader>f*), input,
                           image; lazy (DeferredUIEnter / require), `Snacks` global
+    core/plenary/         plenary, lua library other plugins `require`; lazy (on require)
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
                           `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
     core/filesystem/      fyler, the file explorer (order 1000; its other lua files at 999): lazy
@@ -71,6 +81,8 @@ modules/
     diagnostics/lint/     `lint.linters.<name>` option (nvim-lint name: package, filetypes, priority,
                           config), lint on write from the project root; lazy (DeferredUIEnter);
                           no linter declared = no plugin
+    testing/neotest/      `neotest.adapters.<name>` option (lua module = pin name: config, packages),
+                          <leader>u keymaps; lazy (`:Neotest`, require); + nio
     ft/                   per filetype: `ft/<ft>/init.lua` is the body of a `FileType <ft>`
                           autocmd (`local args = ...`, order 1000); plugins for it in `ft/<ft>/<plugin>/`
       lua/lazydev/        lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by
@@ -170,6 +182,11 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 ## Pins (tack)
 
 - Pins live in `.tack/pins.toml`, locked in `.tack/pins.lock.json`. No flake.lock.
+- **Every plugin MUST be a tack pin**: never `pkgs.vimPlugins.<x>` as a spec's `data`. A plugin
+  with a native part (rust / C lib, helper binary) gets a build step in its module, from the
+  same pin: see `navigation/herdr` (binary on PATH), `core/editing/blink/cmp` (rust lib linked
+  into the plugin's `lib/` with `overrideAttrs` + `preInstall`), `core/editing/luasnip` (C lib).
+  Only non-plugin artifacts come from nixpkgs (tools on PATH, the treesitter grammars).
 - Plugins go in the `plugins` group: one `<name>.url` line added by hand under the single
   `[inputs.plugins]` table, then lock it:
   ```toml
@@ -240,8 +257,8 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   (`<name>` = nvim-lint's `lua/lint/linters/<name>.lua`; `config` is merged into its definition).
 - Treesitter grammars: same idea, `treesitter.grammars = [ "<lang>" ];` in the language module
   (nvim-treesitter names; their `requires` come along).
-- A nixpkgs plugin whose `pname` isn't its lua module name sets `pname = "<module>";` on the
-  spec: the pack dir is named after `pname`, and lze `packadd`s the spec name.
+- Test adapters: same pattern, `neotest.adapters.<name> = { config = { ... }; };` (`<name>` =
+  the adapter's lua module = its pin; `config` is passed to the adapter, `packages` go on PATH).
 - Generated runtime files go in the config dir with `configFiles."<rel path>" = <path>;`
   (`modules/neovim/init`).
 

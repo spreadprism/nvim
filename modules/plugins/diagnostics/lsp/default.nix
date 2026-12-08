@@ -92,6 +92,28 @@
         enabled);
 
       info.lsp.servers = builtins.attrNames enabled;
+      # diagnostic underlines in the severity's color (the undercurl takes `fg` when `sp` is
+      # unset), purple inlay hints on no background (plugins/core/ui/colorscheme)
+      on_highlights = {
+        DiagnosticUnderlineError = {
+          fg = "error";
+          undercurl = true;
+        };
+        DiagnosticUnderlineWarn = {
+          fg = "warning";
+          undercurl = true;
+        };
+        DiagnosticUnderlineInfo = {
+          fg = "info";
+          undercurl = true;
+        };
+        DiagnosticDeprecated.fg = "warning";
+        DiagnosticInfo.fg = "info";
+        LspInlayHint = {
+          fg = "purple";
+          bg = "NONE";
+        };
+      };
       initLua.modules.${config.nvim-lib.moduleName ./.} = {};
     };
   };

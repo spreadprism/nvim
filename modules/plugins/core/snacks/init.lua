@@ -1,5 +1,6 @@
--- Picker, vim.ui.input, image. Set up after the first frame: snacks' `setup` enables its
--- UIEnter snacks (input, picker) right away when called after VimEnter.
+-- Picker, vim.ui.input, image. Loaded on the first `require("snacks")` (a picker keymap).
+-- No notifier: messages and notifications are noice's (plugins/core/ui/noice).
+
 lze.load({
 	"snacks",
 	after = function()
