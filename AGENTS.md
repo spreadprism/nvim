@@ -58,6 +58,8 @@ modules/
                           keymaps, queries for mini.ai)
     core/ui/splits/       window resize submode (`<C-w>r`, then h/j/k/l): smart-splits + submode,
                           lazy (DeferredUIEnter)
+    core/snacks/          snacks.nvim: picker (<leader><leader>, <M-g>, <M-f>, <M-m>, <leader>f*), input,
+                          image; lazy (DeferredUIEnter / require), `Snacks` global
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
                           `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
     core/filesystem/      fyler, the file explorer (order 1000; its other lua files at 999): lazy

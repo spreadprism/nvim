@@ -35,6 +35,7 @@
     "schemastore": "github:b0o/SchemaStore.nvim",
     "smart-paste": "github:nemanjamalesija/smart-paste.nvim",
     "smart-splits": "github:mrjones2014/smart-splits.nvim",
+    "snacks": "github:folke/snacks.nvim",
     "submode": "github:pogyomo/submode.nvim",
     "tabout": "github:abecodes/tabout.nvim",
     "tokyonight": "github:folke/tokyonight.nvim",
@@ -482,6 +483,19 @@
     "archive": {
       "hash": "sha256-eGYlHupSfEHbMj+6hoxkpOwpufvn73I9G+KooW6s/8c=",
       "outHash": "sha256-dELoDRbdcb4auWQvBpsulTtmo0nm8FVfiVv3ctcpxJs="
+    },
+    "public": true
+  },
+  "snacks": {
+    "type": "github",
+    "owner": "folke",
+    "repo": "snacks.nvim",
+    "rev": "882c996cf28183f4d63640de0b4c02ec886d01f2",
+    "narHash": "sha256-gU0XjCcnmZNwZ/erukA8miBiMKaSsSiInLtiv+OyEJI=",
+    "lastModified": 1779727538,
+    "archive": {
+      "hash": "sha256-GDMVwENzSi9e9+hg66lPfSTd+ZNdi6YROzWGB/gtMhc=",
+      "outHash": "sha256-1w6sE4/tQAOs9fPD4mX93ahSN9d5b/jnZ+kZbfnanc4="
     },
     "public": true
   },
