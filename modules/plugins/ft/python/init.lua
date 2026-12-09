@@ -1,6 +1,33 @@
 ---@type vim.api.keyset.create_autocmd.callback_args
 local args = ...
 
+-- the nearest `name` from the buffer's dir upward; with `create`, a new one next to the buffer
+---@param name string
+---@param create? boolean
+local function edit_up(name, create)
+	return function()
+		local bufname = vim.api.nvim_buf_get_name(args.buf)
+		local dir = bufname ~= "" and vim.fs.dirname(bufname) or vim.fn.getcwd()
+		local file = vim.fs.find(name, { path = dir, upward = true, limit = 1 })[1]
+		if not file and create then
+			file = vim.fs.joinpath(dir, name)
+		end
+		if file then
+			vim.cmd.edit(file)
+		else
+			vim.notify(name .. " not found", vim.log.levels.WARN)
+		end
+	end
+end
+
+-- `:VenvSelect` exists: venv-selector (./venv-selector) is loaded on this same FileType
+wk.add({
+	{ "<localleader>", group = "python", buffer = args.buf },
+	{ "<localleader>e", "<cmd>VenvSelect<cr>", desc = "Select venv", buffer = args.buf },
+	{ "<localleader>p", edit_up("pyproject.toml"), desc = "Open pyproject.toml", buffer = args.buf },
+	{ "<localleader>r", edit_up("requirements.txt", true), desc = "Open requirements.txt", buffer = args.buf },
+})
+
 -- Color ONLY the string prefix letters (f, r, b, rb, ...) as `@string.prefix`. The python
 -- grammar's `string_start` node spans the whole `f"` opener, so an extmark goes over just the
 -- leading letters (everything before the opening quote) instead of using a treesitter capture.

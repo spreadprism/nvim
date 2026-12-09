@@ -18,17 +18,18 @@ smart-paste, quicker.
   from nix (`dap.adapters.<name>`): go (delve); rust through rustaceanvim (codelldb).
 - [x] **overseer** (`overseer.lua`) → `modules/plugins/core/overseer/`; neotest consumer and
   `<leader>dt` (debug nearest test) in `testing/neotest`; statusline components for both.
-- [ ] dap leftovers: python (dap-python + venv-selector), the per-workspace debug
-  configurations (`internal/workspace`, `.nvim.lua`).
-- [ ] `langs/*.lua` leftovers, not lsp / formatter / linter: venv-selector + dap-python,
-  render-markdown, yaml-companion + helm-ls.nvim, nvim-jdtls (java-debug bundle). commit-lsp:
-  not wanted.
-
+- [x] dap python: dap-python + venv-selector → `modules/plugins/ft/python/{dap-python,venv-selector}/`.
+- [ ] dap leftovers: the per-workspace debug configurations (`internal/workspace`, `.nvim.lua`).
+  Python has none until then (dap-python's `include_configs = false`, like the old config).
+- [x] statusline: the venv next to basedpyright's name, ruff hidden (old `python_display`):
+  `heirline.lsp.display` hooks, set in `ft/python/venv-selector`.
+- [ ] `langs/*.lua` leftovers, not lsp / formatter / linter: render-markdown, yaml-companion + helm-ls.nvim, nvim-jdtls (java-debug bundle).
 ## `lsp.lua` leftovers
 
-- [ ] Inlay hints on `LspAttach` when supported, only while not in insert mode.
-- [ ] LSP keymaps on attach: `gd` `gt` `gr` `gi` (snacks pickers in the old config: needs a
-  picker), `<F2>` rename, and the rest of the file.
+- [x] Inlay hints on `LspAttach` when supported, only while not in insert mode.
+- [x] LSP keymaps on attach: `gd` `gt` `gr` `gi` (snacks pickers), `<F2>` rename,
+  `<leader>la` code actions, `<M-a>` diagnostic float; `:cd` stops the previous cwd's servers
+  (`modules/plugins/diagnostics/lsp/init.lua`).
 
 ## blink leftovers
 

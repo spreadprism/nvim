@@ -97,6 +97,8 @@ modules/
                           rust-analyzer + the rust neotest adapter
       lua/lazydev/        lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by
                           its pin name + `specs.<name>.lazydev.{mods,words,files}`
+      python/venv-selector/  venv-selector (python buffers, lazy `ft`): venv picker, restarts the LSPs
+      python/dap-python/  dap-python: the `python` dap adapter (debugpy via uv), lazy (`User DapSetup`)
     navigation/           one dir per plugin: hop (<M-w> / <M-;>, f F t T), tabout, marks,
                           tmux (vim-tmux-navigator, only in tmux), herdr (<C-arrows>, only with
                           `HERDR_ENV`; its rust helper `herdr-navigator` built by nix)

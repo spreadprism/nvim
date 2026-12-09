@@ -1,6 +1,7 @@
 # python: basedpyright (lsp: types), ruff (lsp: lint, its rules that overlap basedpyright's
 # checks off; and formatter) and the treesitter grammar. ./init.lua runs on FileType python
-# (string prefix highlight, see ../default.nix).
+# (string prefix highlight, <localleader> keymaps, see ../default.nix). Plugins: ./venv-selector,
+# ./dap-python.
 {
   flake.wrappers.neovim = {pkgs, ...}: {
     lsp.servers.basedpyright = {

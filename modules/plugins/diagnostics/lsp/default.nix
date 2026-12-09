@@ -2,7 +2,9 @@
 # neovim's own `lsp/` runtime files, which `vim.lsp.enable` reads (merged in runtimepath order):
 #   lsp/<name>.lua        nvim-lspconfig's default config for the server, copied at build
 #   after/lsp/<name>.lua  `lsp.servers.<name>.config`, serialized from nix, wins over the above
-# ./init.lua (order 1000) only calls `vim.lsp.enable` with the enabled names.
+# ./init.lua (order 1000) calls `vim.lsp.enable` with the enabled names, and on LspAttach sets
+# the buffer's keymaps (gd / gt / gr / gi through snacks, <F2>, <leader>la, <M-a>) and inlay
+# hints (outside insert mode); a global `:cd` stops the servers of the previous cwd.
 #
 # A language module adds its server:
 #   lsp.servers.lua_ls = {
