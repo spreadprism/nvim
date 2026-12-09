@@ -96,6 +96,8 @@ modules/
                           `User DapSetup` when loaded), dapui, virtual-text: one dir each, lazy
     git/neogit/           neogit (status buffer <leader>gg, popups <leader>g<localleader><key>), lazy
                           (`:Neogit`, require); diffview as diff viewer only if its spec is enabled
+    git/gitsigns/         hunk signs, line blame (<M-b>, buffer-local), lazy (DeferredUIEnter /
+                          `:Gitsigns`); feeds heirline's counts and the scrollbar's git marks
     testing/neotest/      `neotest.adapters.<name>` option (lua module = pin name: config, packages),
                           <leader>u keymaps; lazy (`:Neotest`, require)
     ft/                   per filetype: `ft/<ft>/init.lua` is the body of a `FileType <ft>`

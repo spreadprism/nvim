@@ -11,6 +11,7 @@
     "dapui": "github:rcarriga/nvim-dap-ui",
     "flake-parts": "github:hercules-ci/flake-parts",
     "fyler": "github:FylerOrg/fyler.nvim",
+    "gitsigns": "github:lewis6991/gitsigns.nvim",
     "grug-far": "github:MagicDuck/grug-far.nvim",
     "heirline": "github:rebelot/heirline.nvim",
     "herdr": "github:devxplay/herdr.nvim",
@@ -202,6 +203,19 @@
     "archive": {
       "hash": "sha256-6oxDJmofCfe7ugly1u8rFaYyW6+f00LX7LhAh8RkafQ=",
       "outHash": "sha256-58IldCx4EUcHhpLbu/tqKlWQ/ggYOnZ1wnj3NBOxoCI="
+    },
+    "public": true
+  },
+  "gitsigns": {
+    "type": "github",
+    "owner": "lewis6991",
+    "repo": "gitsigns.nvim",
+    "rev": "c932f605baf74156ecfd2f6de4e498cdb815e310",
+    "narHash": "sha256-yTU+O/4vWkXpOLIRSQV95KR3YmsAfkgdidHqf1tcveA=",
+    "lastModified": 1796745777,
+    "archive": {
+      "hash": "sha256-9RT22VhKwkr4NHEH/Lrg4TOQIlym+LRJCoajAOLTaKY=",
+      "outHash": "sha256-avxHt0efab2hNTsvhntc3Y2fSJCOOnBSSJ/RfFMx/7o="
     },
     "public": true
   },

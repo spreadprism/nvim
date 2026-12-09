@@ -27,8 +27,24 @@
         FylerGitDeleted.fg = "#f7768e";
         FylerGitConflict.fg = "#f7768e";
       };
+      # BUG: fyler draws its decorations (git / git_ignored symbols, inline after the name by
+      # default) and the name / icon highlights as extmarks without `invalidate`. Deleting a row
+      # (`dd`) does not delete its extmarks: neovim moves them onto the next row, which then shows
+      # the deleted entry's symbol until the next refresh (fyler skips decoration renders once the
+      # buffer changed). Patched to `invalidate = true`: a mark whose text is deleted is hidden,
+      # and shown again on undo. Drop once fixed upstream.
       specs.fyler = {
-        data = config.nvim-lib.neovimPlugins.fyler;
+        data = config.nvim-lib.neovimPlugins.fyler.overrideAttrs (old: {
+          postPatch =
+            (old.postPatch or "")
+            + ''
+              substituteInPlace lua/fyler/decorations.lua \
+                --replace-fail "hl_mode = 'combine'," "hl_mode = 'combine', invalidate = true,"
+              substituteInPlace lua/fyler/finder.lua \
+                --replace-fail "end_col = hl.end_col, hl_mode = 'combine' }" \
+                  "end_col = hl.end_col, hl_mode = 'combine', invalidate = true }"
+            '';
+        });
         lazy = true;
       };
       initLua.content = lib.mkOrder 999 (lib.concatMapStrings config.nvim-lib.inlineLua extraLua);

@@ -103,11 +103,19 @@ local function branch_of_buf(bufnr)
 end
 
 -- a cwd change may point at another work tree, a write / rename may create or move a file
+local group = vim.api.nvim_create_augroup("statusline_git", { clear = true })
 vim.api.nvim_create_autocmd({ "DirChanged", "BufFilePost", "BufWritePost" }, {
-	group = vim.api.nvim_create_augroup("statusline_git", { clear = true }),
+	group = group,
 	callback = function()
 		cache = {}
 	end,
+})
+
+-- gitsigns updated a buffer's `gitsigns_status_dict` (the counts below); it never redraws
+vim.api.nvim_create_autocmd("User", {
+	group = group,
+	pattern = "GitSignsUpdate",
+	callback = heirline.redraw,
 })
 
 ---@param self Bar
