@@ -1,4 +1,5 @@
-# catppuccin colorscheme: a start plugin (a colorscheme can't be lazy), configured from ./init.lua.
+# catppuccin colorscheme, configured from ./init.lua. Compiled at build time by default (../default.nix):
+# the plugin is then installed lazy and never loaded.
 # Only built when `colorscheme = "catppuccin"` (see ../default.nix).
 {
   flake.wrappers.neovim = {
@@ -7,7 +8,11 @@
     ...
   }: {
     config = lib.mkIf (config.colorscheme == "catppuccin") {
-      specs.catppuccin.data = config.nvim-lib.neovimPlugins.catppuccin;
+      specs.catppuccin = {
+        data = config.nvim-lib.neovimPlugins.catppuccin;
+        # compiled (../default.nix): only the build runs it
+        lazy = config.compile_colorscheme;
+      };
     };
   };
 }

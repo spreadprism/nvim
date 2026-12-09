@@ -31,7 +31,9 @@ modules/
     core/icons/           `icons` option + one dir per provider (order 300); custom icons are
                           nix data (./_*.nix) read in lua as `nixInfo.info.icons.<table>`
       devicon/            default, nvim-web-devicons, lazy (lze `on_require`)
-    core/colorscheme/     `colorscheme` option + one dir per scheme (order 250)
+    core/colorscheme/     `colorscheme` option + one dir per scheme; compiled at build time
+                          (`compile_colorscheme`): a headless nvim runs the scheme's init.lua and
+                          ./_compile.lua dumps the highlights to `colors/neonix.lua` (order 250)
       tokyonight/         default
       catppuccin/
     core/editing/blink/   blink.cmp (./cmp), blink.pairs, blink.indent, blink.lib (their shared lua
@@ -69,6 +71,9 @@ modules/
                           lazy (DeferredUIEnter)
     core/snacks/          snacks.nvim: picker (<leader><leader>, <M-g>, <M-f>, <M-m>, <leader>f*), input,
                           image; lazy (DeferredUIEnter / require), `Snacks` global
+    core/nio/             nio, async library of neotest and dapui; lazy (on require)
+    core/overseer/        overseer task runner (<M-t>, <leader>!, <leader>t*), lazy (cmd / require);
+                          dap integration on `User DapSetup`, neotest consumer
     core/plenary/         plenary, lua library other plugins `require`; lazy (on require)
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
                           `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
@@ -78,13 +83,18 @@ modules/
     diagnostics/lsp/      `lsp.servers.<name>` option: builds the config dir's `lsp/<name>.lua` (from
                           nvim-lspconfig) + `after/lsp/<name>.lua` (nix overrides); init.lua only
                           calls `vim.lsp.enable`; nvim-lspconfig only installed if a config requires it
+    diagnostics/trouble/  trouble (diagnostics list: <M-d> buffer, <M-D> all), lazy (`:Trouble`)
     diagnostics/lint/     `lint.linters.<name>` option (nvim-lint name: package, filetypes, priority,
                           config), lint on write from the project root; lazy (DeferredUIEnter);
                           no linter declared = no plugin
+    debugging/            dap (`dap.adapters.<name>` option: config, aliases, packages; fires
+                          `User DapSetup` when loaded), dapui, virtual-text: one dir each, lazy
     testing/neotest/      `neotest.adapters.<name>` option (lua module = pin name: config, packages),
-                          <leader>u keymaps; lazy (`:Neotest`, require); + nio
+                          <leader>u keymaps; lazy (`:Neotest`, require)
     ft/                   per filetype: `ft/<ft>/init.lua` is the body of a `FileType <ft>`
                           autocmd (`local args = ...`, order 1000); plugins for it in `ft/<ft>/<plugin>/`
+      rust/rustaceanvim/  rustaceanvim (start plugin: a filetype plugin; `vim.g.rustaceanvim`), owns
+                          rust-analyzer + the rust neotest adapter
       lua/lazydev/        lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by
                           its pin name + `specs.<name>.lazydev.{mods,words,files}`
     navigation/           one dir per plugin: hop (<M-w> / <M-;>, f F t T), tabout, marks,
@@ -168,9 +178,18 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 ## Colorschemes (`modules/plugins/core/colorscheme`)
 
 - `colorscheme` option: `lib.types.enum` of the subdir names, default `"tokyonight"`.
-- `default.nix` registers `initLua.modules."plugins/core/colorscheme/<selected>"` at order 250.
-- Each scheme dir: `default.nix` with `lib.mkIf (config.colorscheme == "<dir>")` adding its spec,
-  and an `init.lua` that calls `setup` + `vim.cmd.colorscheme`.
+- Compiled by default (`compile_colorscheme = true`): the selected scheme's `init.lua` runs at
+  build time in a headless nvim (its spec's plugin on the runtimepath, `nixInfo` stubbed with
+  `info.colorscheme` + `info.<scheme>`), `_compile.lua` writes every highlight group to the
+  config dir's `colors/neonix.lua`, and startup only runs `:colorscheme neonix` (order 250).
+  The scheme plugin is installed lazy, never loaded. `compile_colorscheme = false`: the scheme's
+  `init.lua` is inlined at order 250 instead.
+- So a scheme's `init.lua` must only use what the build provides: its own plugin, `nixInfo`
+  `info.colorscheme` / `info.<scheme>`. No other plugin is on the runtimepath there (catppuccin's
+  `auto_integrations` sees none).
+- Each scheme dir: `default.nix` with `lib.mkIf (config.colorscheme == "<dir>")` adding its spec
+  (`lazy = config.compile_colorscheme;`), and an `init.lua` that calls `setup` +
+  `vim.cmd.colorscheme`.
 - New scheme: pin it, add a dir with those two files; the enum picks it up.
 - Color / highlight overrides, any module, any scheme: `on_colors.<name> = "#rrggbb";` (the
   scheme's palette names) and `on_highlights.<Group> = { fg = "blue"; bold = true; };`
@@ -257,6 +276,9 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   (`<name>` = nvim-lint's `lua/lint/linters/<name>.lua`; `config` is merged into its definition).
 - Treesitter grammars: same idea, `treesitter.grammars = [ "<lang>" ];` in the language module
   (nvim-treesitter names; their `requires` come along).
+- Debug adapters: same pattern, `dap.adapters.<name> = { config = ...; packages = [ pkgs.foo ]; };`
+  (`<name>` = the `type` of a dap configuration; `config` is a table or a lua function through
+  `mkLuaInline`; `aliases` for other names).
 - Test adapters: same pattern, `neotest.adapters.<name> = { config = { ... }; };` (`<name>` =
   the adapter's lua module = its pin; `config` is passed to the adapter, `packages` go on PATH).
 - Generated runtime files go in the config dir with `configFiles."<rel path>" = <path>;`

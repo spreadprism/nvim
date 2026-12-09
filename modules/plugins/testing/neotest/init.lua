@@ -1,8 +1,8 @@
 -- Tests. The adapters and their options come from nix (`neotest.adapters`, ./default.nix).
 local info = nixInfo({}, "info", "neotest")
 
--- nio and the adapter plugins: registered only, loaded by the `require`s below / neotest's own
-local libs = { { "nio" } }
+-- the adapter plugins: registered only, loaded by the `require`s below
+local libs = {}
 for _, name in ipairs(info.plugins or {}) do
 	libs[#libs + 1] = { name }
 end
@@ -32,8 +32,15 @@ lze.load({
 	"neotest",
 	cmd = "Neotest",
 	after = function()
+		-- overseer's neotest consumer (shipped by overseer): tests run as overseer tasks
+		local consumers = {}
+		if nixInfo(false, "settings", "cats", "overseer") then
+			lze.trigger_load("overseer")
+			consumers.overseer = require("neotest.consumers.overseer")
+		end
 		require("neotest").setup({
 			adapters = adapters(),
+			consumers = consumers,
 			-- no scan of the whole project for tests: a file's tests are found when it is opened
 			discovery = {
 				enabled = false,
@@ -49,6 +56,14 @@ lze.load({
 })
 
 wk.add({
+	{
+		"<leader>dt",
+		function()
+			require("neotest").run.run({ strategy = "dap" })
+		end,
+		mode = "n",
+		desc = "Debug nearest test",
+	},
 	{ "<leader>u", group = "unit-testing" },
 	{ "<leader>ue", "<cmd>Neotest summary<cr>", mode = "n", desc = "Tests explorer" },
 	{

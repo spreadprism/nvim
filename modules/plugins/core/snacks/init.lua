@@ -6,10 +6,13 @@ lze.load({
 	after = function()
 		require("snacks").setup({
 			image = { enabled = true },
+			-- `vim.ui.input` (see the stub below for before snacks is loaded)
 			input = { enabled = true },
 			---@type snacks.picker.Config
 			picker = {
 				enabled = true,
+				-- `vim.ui.select` is a snacks picker (same stub)
+				ui_select = true,
 				main = { file = false },
 				matcher = { frecency = true },
 				win = {
@@ -31,6 +34,31 @@ lze.load({
 				},
 			},
 		})
+	end,
+})
+
+-- snacks only replaces `vim.ui.select` / `vim.ui.input` once it is set up, and it is loaded
+-- lazily: until then the first call loads it, then goes to the function it installed.
+-- Installed after the first frame: touching `vim.ui` here would `require("vim.ui")` at startup.
+vim.api.nvim_create_autocmd("User", {
+	pattern = "DeferredUIEnter",
+	once = true,
+	callback = function()
+		for _, name in ipairs({ "select", "input" }) do
+			local builtin = vim.ui[name]
+			local function lazy(...)
+				pcall(require, "snacks")
+				if vim.ui[name] == lazy then
+					-- snacks didn't take over (not installed, snack off): neovim's own from now on
+					vim.ui[name] = builtin
+				end
+				return vim.ui[name](...)
+			end
+			-- snacks may already be set up (a picker key pressed before this)
+			if not package.loaded.snacks then
+				vim.ui[name] = lazy
+			end
+		end
 	end,
 })
 

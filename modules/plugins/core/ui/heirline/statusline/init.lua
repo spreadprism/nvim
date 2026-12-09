@@ -1,5 +1,5 @@
 -- Statusline (global, `laststatus=3`):
---   mode  git ┃ ........................ lsp ┃ diagnostics tabs selection
+--   mode  git ┃ tasks debug ............ lsp ┃ diagnostics tabs selection
 -- One component per file in ./components. `mode_color` is shared by all of them.
 local space = { provider = " " }
 
@@ -33,6 +33,9 @@ heirline.bars.statusline = {
 	heirline.components.mode,
 	space,
 	heirline.components.git,
+	heirline.components.overseer,
+	space,
+	heirline.components.dap,
 	{ provider = "%=" },
 	heirline.components.lsp,
 	heirline.components.diagnostics,

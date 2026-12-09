@@ -1,5 +1,5 @@
-# go: gopls (lsp), gofumpt (conform), golangci-lint (nvim-lint), neotest-golang (neotest) and
-# the treesitter grammars.
+# go: gopls (lsp), gofumpt (conform), golangci-lint (nvim-lint), neotest-golang (neotest),
+# delve (dap, ./_delve.lua) and the treesitter grammars.
 # golangcilint is replaced by ./_golangcilint.lua (see there). `go` itself comes from the
 # project (the wrapper's PATH additions are suffixed: a devshell's tools win).
 {
@@ -35,9 +35,17 @@
         function() return dofile(${builtins.toJSON "${./_golangcilint.lua}"}) end
       '';
     };
+    dap.adapters.go = {
+      aliases = ["delve"];
+      packages = [pkgs.delve];
+      # read when a session starts, never at startup
+      config = lib.generators.mkLuaInline ''
+        function(...) return dofile(${builtins.toJSON "${./_delve.lua}"})(...) end
+      '';
+    };
     neotest.adapters.neotest-golang.config = {
       go_test_args = ["-v" "-count=1" "-parallel=4" "-timeout=0"];
-      # only used with the dap strategy (no dap in this config yet)
+      # the dap strategy (<leader>dt) uses the `go` adapter above
       dap_mode = "manual";
       dap_manual_config = {
         type = "go";

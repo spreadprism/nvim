@@ -12,11 +12,15 @@ smart-paste, quicker.
 
 - [x] **neotest** (`testing/neotest.lua`) → `modules/plugins/testing/neotest/`, adapters from
   nix (`neotest.adapters.<name>`, like `lsp.servers`): go (neotest-golang), lua (neotest-plenary).
-- [ ] neotest leftovers: the rust adapter (`rustaceanvim.neotest`: needs rustaceanvim, then
-  `neotest.adapters.rust = { plugin = null; module = "rustaceanvim.neotest"; };`), the overseer
-  consumer (needs overseer), `<leader>dt` dap test (needs dap).
-- [ ] `langs/*.lua` leftovers, not lsp / formatter / linter: dap (go, rust,
-  python), rustaceanvim (`<localleader>c` open Cargo.toml), venv-selector + dap-python,
+- [x] **rustaceanvim** (`langs/rust.lua`) → `modules/plugins/ft/rust/rustaceanvim/`, with its
+  neotest adapter and `<localleader>c` (open Cargo.toml).
+- [x] **dap** (`dap.lua`) → `modules/plugins/debugging/` (dap, dapui, virtual-text), adapters
+  from nix (`dap.adapters.<name>`): go (delve); rust through rustaceanvim (codelldb).
+- [x] **overseer** (`overseer.lua`) → `modules/plugins/core/overseer/`; neotest consumer and
+  `<leader>dt` (debug nearest test) in `testing/neotest`; statusline components for both.
+- [ ] dap leftovers: python (dap-python + venv-selector), the per-workspace debug
+  configurations (`internal/workspace`, `.nvim.lua`).
+- [ ] `langs/*.lua` leftovers, not lsp / formatter / linter: venv-selector + dap-python,
   render-markdown, yaml-companion + helm-ls.nvim, nvim-jdtls (java-debug bundle). commit-lsp:
   not wanted.
 

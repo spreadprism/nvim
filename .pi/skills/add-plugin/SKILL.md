@@ -93,6 +93,9 @@ Extras on the spec when needed:
 - Treesitter grammar (no plugin needed): in the language's `ft/<ft>/default.nix`,
   `treesitter.grammars = [ "<lang>" ];` (nvim-treesitter names; see
   `modules/plugins/core/treesitter/default.nix`).
+- Debug adapter (no plugin needed): in the language's `ft/<ft>/default.nix`,
+  `dap.adapters.<name> = { config = ...; packages = [ pkgs.<debugger> ]; };` (see
+  `modules/plugins/debugging/dap/default.nix`, `ft/go` for a function adapter).
 - Test adapter: in the language's `ft/<ft>/default.nix`, pin it (named after its lua module)
   and `neotest.adapters.<name> = { config = { ... }; };` (see
   `modules/plugins/testing/neotest/default.nix`).
@@ -171,8 +174,9 @@ if something later depends on it at startup.
 Colorschemes live in `modules/plugins/core/colorscheme/<name>/` and the `colorscheme`
 enum is built from those dir names, so no edit to the parent is needed:
 
-- `default.nix`: `config = lib.mkIf (config.colorscheme == "<name>") { specs.<name>.data = ...; };`
-  (no `initLua.modules`: `../default.nix` registers the selected scheme at order 250)
+- `default.nix`: `config = lib.mkIf (config.colorscheme == "<name>") { specs.<name> = { data = ...; lazy = config.compile_colorscheme; }; };`
+  (no `initLua.modules`: `../default.nix` compiles the selected scheme to `colors/neonix.lua`
+  at build time, or inlines its init.lua at order 250 with `compile_colorscheme = false`)
 - `init.lua`: `require("<name>").setup({...})` then `vim.cmd.colorscheme("<name>")`.
   Match the existing schemes' transparency settings unless told otherwise.
 - To try it: set `colorscheme = "<name>";` in `nvim_dev.nix`, not in the shipped default.

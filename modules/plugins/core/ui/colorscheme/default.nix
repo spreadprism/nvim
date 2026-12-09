@@ -1,8 +1,13 @@
 # Which colorscheme module is active: one of the scheme dirs next to this file.
-# Each scheme gates its spec on this name, so only the picked one is built; its init.lua is
-# registered here at order 250 (before the icons at 300 and everything that defines highlights:
-# a colorscheme starts with `hi clear`):
+# Each scheme gates its spec on this name, so only the picked one is built:
 #   flake.wrappers.neovim.colorscheme = "tokyonight";
+#
+# Compiled (`compile_colorscheme`, default true): at build time a headless neovim runs the
+# scheme's init.lua (with the same `info`) and ./_compile.lua writes every highlight it defined
+# to `colors/neonix.lua`, plain `nvim_set_hl` calls. At startup ./init.lua (order 250, before
+# the icons at 300 and everything that defines highlights) only runs `:colorscheme neonix`:
+# the scheme plugin is installed lazy (`:packadd` it for `:colorscheme tokyonight`) and never
+# loaded. Off, the scheme's init.lua is inlined at order 250 and runs at startup.
 #
 # Colors and highlights any module can override, whatever the scheme (passed through nixInfo as
 # `info.colorscheme`, each scheme's init.lua applies them through its own hooks):
@@ -16,8 +21,22 @@
   flake.wrappers.neovim = {
     config,
     lib,
+    pkgs,
     ...
   }: let
+    # what the scheme's init.lua reads through nixInfo: `info.colorscheme` and `info.<scheme>`
+    info = pkgs.writeText "colorscheme-info.lua" "return ${
+      lib.generators.toLua {} (lib.filterAttrs (n: _: n == "colorscheme" || n == config.colorscheme) config.info)
+    }\n";
+    compiled =
+      pkgs.runCommandLocal "colors-neonix.lua" {
+        nativeBuildInputs = [config.package];
+      } ''
+        export HOME=$TMPDIR XDG_CACHE_HOME=$TMPDIR/cache XDG_STATE_HOME=$TMPDIR/state XDG_DATA_HOME=$TMPDIR/data
+        nvim --headless --clean -l ${./_compile.lua} "$out" neonix \
+          ${./. + "/${config.colorscheme}/init.lua"} ${info} ${config.specs.${config.colorscheme}.data}
+        test -s "$out"
+      '';
     # every subdir here is a scheme module, named after its dir
     schemes = lib.pipe (builtins.readDir ./.) [
       (lib.filterAttrs (_: t: t == "directory"))
@@ -39,6 +58,11 @@
         naming a palette entry resolve to that color.
       '';
     };
+    options.compile_colorscheme = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Compile the colorscheme to `colors/neonix.lua` at build time.";
+    };
     options.colorscheme = lib.mkOption {
       type = lib.types.enum schemes;
       default = "tokyonight";
@@ -47,9 +71,17 @@
         Only the selected scheme builds its plugin and init.lua.
       '';
     };
-    config = {
-      info.colorscheme = {inherit (config) on_colors on_highlights;};
-      initLua.modules."${config.nvim-lib.moduleName ./.}/${config.colorscheme}".order = 250;
-    };
+    config = lib.mkMerge [
+      {
+        info.colorscheme = {inherit (config) on_colors on_highlights;};
+      }
+      (lib.mkIf (!config.compile_colorscheme) {
+        initLua.modules."${config.nvim-lib.moduleName ./.}/${config.colorscheme}".order = 250;
+      })
+      (lib.mkIf config.compile_colorscheme {
+        configFiles."colors/neonix.lua" = compiled;
+        initLua.modules.${config.nvim-lib.moduleName ./.}.order = 250;
+      })
+    ];
   };
 }

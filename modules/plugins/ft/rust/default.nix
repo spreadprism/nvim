@@ -1,9 +1,9 @@
-# rust: rust-analyzer (lsp; the old config used rustaceanvim), rustfmt (conform), clippy
-# (nvim-lint, `cargo clippy`: cargo comes from the project) and the treesitter grammars.
+# rust: rustfmt (conform), clippy (nvim-lint, `cargo clippy`: cargo comes from the project) and
+# the treesitter grammars. rust-analyzer is rustaceanvim's (./rustaceanvim), with its neotest
+# adapter; ./init.lua runs on FileType rust (keymaps, see ../default.nix).
 # A project toolchain wins over these (the wrapper's PATH additions are suffixed).
 {
   flake.wrappers.neovim = {pkgs, ...}: {
-    lsp.servers.rust_analyzer.package = pkgs.rust-analyzer;
     format.formatters.rustfmt = {
       package = pkgs.rustfmt;
       filetypes = ["rust"];

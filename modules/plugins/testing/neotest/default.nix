@@ -1,6 +1,7 @@
 # neotest: run tests from the editor (nearest / file / project, summary tree), lazy: lze loads it
 # on `:Neotest` or the first `require("neotest")` (the <leader>u keymaps). Configured from
-# ./init.lua (order 1000). Needs nio (its async library), lazy too.
+# ./init.lua (order 1000). Needs nio (plugins/core/nio). With overseer in the config, tests can
+# run as overseer tasks (its neotest consumer).
 #
 # Adapters are declared in nix, like the LSP servers (plugins/diagnostics/lsp): a language module
 # (`ft/<ft>/default.nix`) adds its own,
@@ -70,10 +71,6 @@
             data = pins.neotest;
             lazy = true;
             runtimePkgs = lib.concatMap (a: a.packages) (builtins.attrValues enabled);
-          };
-          nio = {
-            data = pins.nio;
-            lazy = true;
           };
         }
         (lib.mapAttrs (_: a: {

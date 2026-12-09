@@ -6,6 +6,8 @@
     "blink.pairs": "github:Saghen/blink.pairs",
     "catppuccin": "github:catppuccin/nvim",
     "conform": "github:stevearc/conform.nvim",
+    "dap": "github:mfussenegger/nvim-dap",
+    "dapui": "github:rcarriga/nvim-dap-ui",
     "flake-parts": "github:hercules-ci/flake-parts",
     "fyler": "github:FylerOrg/fyler.nvim",
     "grug-far": "github:MagicDuck/grug-far.nvim",
@@ -31,15 +33,18 @@
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
     "noice": "github:folke/noice.nvim",
     "nui": "github:MunifTanjim/nui.nvim",
+    "nvim-dap-virtual-text": "github:theHamsta/nvim-dap-virtual-text",
     "nvim-treesitter": "github:nvim-treesitter/nvim-treesitter",
     "nvim-treesitter-endwise": "github:RRethy/nvim-treesitter-endwise",
     "nvim-treesitter-textobjects": "github:nvim-treesitter/nvim-treesitter-textobjects",
     "nvim-web-devicons": "github:nvim-tree/nvim-web-devicons",
     "origami": "github:chrisgrieser/nvim-origami",
+    "overseer": "github:stevearc/overseer.nvim",
     "plenary": "github:nvim-lua/plenary.nvim",
     "profile": "github:stevearc/profile.nvim",
     "puppeteer": "github:chrisgrieser/nvim-puppeteer",
     "quicker": "github:stevearc/quicker.nvim",
+    "rustaceanvim": "github:mrcjkb/rustaceanvim",
     "schemastore": "github:b0o/SchemaStore.nvim",
     "scrollbar": "github:petertriho/nvim-scrollbar",
     "smart-paste": "github:nemanjamalesija/smart-paste.nvim",
@@ -51,6 +56,7 @@
     "tokyonight": "github:folke/tokyonight.nvim",
     "treesitter-context": "github:nvim-treesitter/nvim-treesitter-context",
     "treesj": "github:Wansmer/treesj",
+    "trouble": "github:folke/trouble.nvim",
     "vim-tmux-navigator": "github:christoomey/vim-tmux-navigator",
     "which-key": "github:folke/which-key.nvim",
     "wrappers": "github:nix-community/nix-wrapper-modules"
@@ -130,6 +136,32 @@
     "archive": {
       "hash": "sha256-5eMr52XrCEyNhr2q8f57m95R/8I2lyyn9ZbDwPAAnIE=",
       "outHash": "sha256-ksj3nb33hw41JZEiep8i7HqOElOvAB7HsFXW7O0pfOU="
+    },
+    "public": true
+  },
+  "dap": {
+    "type": "github",
+    "owner": "mfussenegger",
+    "repo": "nvim-dap",
+    "rev": "cfa2d58f4537aca6ca83e2de1a0d9f1491121264",
+    "narHash": "sha256-9T6EL8mZ1rddDXBNvkh68jQSKK1bhi73IvyD6v464x8=",
+    "lastModified": 1789133830,
+    "archive": {
+      "hash": "sha256-HtT0BSNehGt7NVEW83VVwBvbrESP4GyIGyXaUez7g7c=",
+      "outHash": "sha256-q4waPGH/El+B9c14aXZagqF1rQaHhmKBWouPQKv8O8M="
+    },
+    "public": true
+  },
+  "dapui": {
+    "type": "github",
+    "owner": "rcarriga",
+    "repo": "nvim-dap-ui",
+    "rev": "cc9dd33aade7f20bae414d0cba163bc60d4d4b43",
+    "narHash": "sha256-za3/6W1J6aMvNZQq8ANCq+TGHKHJtSxR/C5t3/oL3DI=",
+    "lastModified": 1784011867,
+    "archive": {
+      "hash": "sha256-akwFGkDAY5urE1wZ3FahO03LMWGp4pK0NE0FXOSJjiw=",
+      "outHash": "sha256-oTk+32GSzb9FbqOFY9w+0M9+GH+Y82kE5L1oO23PLuo="
     },
     "public": true
   },
@@ -444,6 +476,19 @@
     },
     "public": true
   },
+  "nvim-dap-virtual-text": {
+    "type": "github",
+    "owner": "theHamsta",
+    "repo": "nvim-dap-virtual-text",
+    "rev": "fbdb48c2ed45f4a8293d0d483f7730d24467ccb6",
+    "narHash": "sha256-8hsk+EwnvoHCNhb0dcL9e4hQg9I+t/5Cy9ZoZgcz4fU=",
+    "lastModified": 1748181918,
+    "archive": {
+      "hash": "sha256-zc+LPv6Sw+qAxe3xmVUGg76UbBy86S82zrYte9eiQzs=",
+      "outHash": "sha256-rfrP4qmV6J/yDMlSSzzpbaQDJ94egGISNSOP/Rjh6zo="
+    },
+    "public": true
+  },
   "nvim-treesitter": {
     "type": "github",
     "owner": "nvim-treesitter",
@@ -509,6 +554,19 @@
     },
     "public": true
   },
+  "overseer": {
+    "type": "github",
+    "owner": "stevearc",
+    "repo": "overseer.nvim",
+    "rev": "cee39c5d6f28285ea739c036f62a220555b09d59",
+    "narHash": "sha256-bYpEMQjgt6tg905wExUQY63BqJoNWGtdhOCxNKVqREc=",
+    "lastModified": 1796224047,
+    "archive": {
+      "hash": "sha256-fwhAzdnl1GS7PR2l5hzJflBYwyvPCQT1AOhZ7K52j0g=",
+      "outHash": "sha256-TUldrbvHxptd6RQ2i5CfOtY6Po8VOtBVzZlzLd4LMVM="
+    },
+    "public": true
+  },
   "plenary": {
     "type": "github",
     "owner": "nvim-lua",
@@ -558,6 +616,19 @@
     "archive": {
       "hash": "sha256-VPxMB4V7Pdr4BrbsSrDEkEkpK1jwHMaCupixLiXqcd8=",
       "outHash": "sha256-BCWKqUfCC59yj/n3R8mc1pATw8i5kVZRD4UzdQxFE0M="
+    },
+    "public": true
+  },
+  "rustaceanvim": {
+    "type": "github",
+    "owner": "mrcjkb",
+    "repo": "rustaceanvim",
+    "rev": "280c3eceb0c37987fa72bbc3aa74665839480a6b",
+    "narHash": "sha256-i7asBggqojRSCyQ9NUijAfIv6Ale9VNvulj8KVZnl4s=",
+    "lastModified": 1795739140,
+    "archive": {
+      "hash": "sha256-3/HKd17PnQ2ABIlYOZSSCz6mSDKznLgVDdqoCBFb3qU=",
+      "outHash": "sha256-NEhRq2OuHrd5vxHwUVKzrFw3tWPLcCLeSSUIhzl1M/s="
     },
     "public": true
   },
@@ -701,6 +772,19 @@
     "archive": {
       "hash": "sha256-9nIv+AfHnaxg0daQcdUB7za/D9/L47ocw3MmmuNTkcQ=",
       "outHash": "sha256-9rJ+STwBlMaYpXKJjWgbrZhtaVxAx+BFxragmq6QToo="
+    },
+    "public": true
+  },
+  "trouble": {
+    "type": "github",
+    "owner": "folke",
+    "repo": "trouble.nvim",
+    "rev": "bd67efe408d4816e25e8491cc5ad4088e708a69a",
+    "narHash": "sha256-6U/KWjvRMxWIxcsI2xNU/ltfgkaFG4E3BdzC7brK/DI=",
+    "lastModified": 1761919011,
+    "archive": {
+      "hash": "sha256-u5/a7dl48Pea3m+hpNfu8+gJz72XZeoOsNjYacCVbLU=",
+      "outHash": "sha256-m3oJfQZRm+s1T3e9gBXq5h1XHCcIIgbVyhR4wxv49Nk="
     },
     "public": true
   },
