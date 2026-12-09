@@ -1,9 +1,10 @@
-# workspace: project configuration from the nearest `.nvim.lua` (cwd upward), run by our own
+# workspace: project configuration from the cwd's `.nvim.lua` (at startup with `nvim --workspace`:
+# the nearest one from the cwd up to `~`, its directory becoming the cwd), run by our own
 # loader instead of 'exrc' (trusted through `:trust` all the same). Everything the file does is
 # recorded and undone before it runs again (`:WorkspaceReload`, a global `:cd`). No plugin.
 # Design and decisions: ./PLAN.md.
 #   ./init.lua       order 1000: the `workspace` global (`root`, `file`, `reload`), the triggers,
-#                    <leader>wr, <localleader><localleader>
+#                    <leader>ww (open it), <localleader>r / t / u in a `.nvim.lua` buffer
 #   ./_startup.lua   order 50100, after the lze flush: runs the workspace file of the cwd
 #   ./_core.lua      journal + loader, read from the store when a workspace file has to be run
 #   ./_tracker_*.lua one per kind of side effect, read by the core
@@ -61,6 +62,26 @@
         enrichers = lib.mapAttrs (_: path: "${path}") cfg.dap.enrichers;
       };
       configFiles."lua/workspace/health.lua" = ./_health.lua;
+      # `nvim --workspace`: nvim rejects unknown flags, so the wrapper turns it into a `vim.g`
+      # (not an env var: a nvim started from `:terminal` would inherit it). Not after `--`.
+      runShell = [
+        {
+          name = "WORKSPACE_FLAG";
+          data = ''
+            _ws_args=() _ws_end=
+            for _ws_arg in "$@"; do
+              if [ -z "$_ws_end" ] && [ "$_ws_arg" = --workspace ]; then
+                _ws_args+=(--cmd 'let g:workspace_search_up = v:true')
+              else
+                [ "$_ws_arg" = -- ] && _ws_end=1
+                _ws_args+=("$_ws_arg")
+              fi
+            done
+            set -- "''${_ws_args[@]}"
+            unset _ws_args _ws_end _ws_arg
+          '';
+        }
+      ];
       lazydev.libraries = [
         {
           path = "${pkgs.writeTextDir "lua/workspace/meta.lua" (builtins.readFile ./_meta.lua)}";

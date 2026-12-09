@@ -241,14 +241,17 @@ end
 
 --- Run the workspace file if it is trusted (`:h trust`; prompts when it is not).
 ---@param path string
----@return boolean ran
-function M.load(path)
+---@param on_run? fun() called once the file is known to be trusted, right before it runs
+---@return "untrusted"|"failed"|"loaded"
+function M.load(path, on_run)
 	local content = vim.secure.read(path)
 	if type(content) ~= "string" then
-		return false
+		return "untrusted"
 	end
-	M.run(path, content)
-	return true
+	if on_run then
+		on_run()
+	end
+	return M.run(path, content) and "loaded" or "failed"
 end
 
 --- Undo everything the workspace file did, last side effect first.

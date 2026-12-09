@@ -7,7 +7,8 @@ local loaded = false
 
 -- `wk` exists from here on, so every module can call `wk.add` whenever it runs. Any other
 -- field (`wk.show`, ...) comes from which-key itself, loading it on first use.
----@type wk
+-- Type: ./_meta.lua.
+---@type Wk
 _G.wk = setmetatable({
 	---@param mappings wk.Spec
 	---@param opts? wk.Parse

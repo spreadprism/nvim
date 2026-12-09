@@ -138,6 +138,15 @@ lze.load({
 						action = function(instance)
 							local root = instance.state.pseudo_root_path
 							vim.cmd.cd({ args = { vim.fn.fnameescape(root) }, mods = { silent = true } })
+							-- no `DirChanged` here: fyler already `:tcd`'d to `root`, so the effective cwd
+							-- does not change. Switch the workspace / direnv env ourselves (no-ops when the
+							-- file is the same).
+							if _G.workspace then
+								workspace.reload()
+							end
+							if _G.direnv then
+								direnv.reload()
+							end
 							vim.notify("cwd: " .. vim.fn.fnamemodify(root, ":~"))
 							-- the winbar's breadcrumb starts at the cwd
 							vim.cmd.redrawstatus({ bang = true })

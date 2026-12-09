@@ -3,11 +3,20 @@
 -- A LuaLS library for `.nvim.lua` buffers (lazydev), never run. Self-contained: the classes
 -- below do not need nvim-dap's types to be loaded.
 
+---@alias WorkspaceState
+---| "none" no workspace file in the cwd (at startup with `nvim --workspace`: up to `~`)
+---| "untrusted" not trusted: not run, or saved since it was run without having been trusted
+---| "running"
+---| "failed" it raised an error
+---| "loaded" it ran (or is empty: only a root marker)
+
 ---@class Workspace
+---@field state WorkspaceState `User WorkspaceState` is fired when it changes
 ---@field root? string directory of the workspace file; nil outside a workspace
 ---@field file? string the workspace file (`<root>/.nvim.lua`)
 ---@field loaded boolean the file was run (trusted, not empty)
----@field reload fun(force?: boolean) unload the workspace file, then run the one of the cwd (`force`: also when it is the file already loaded)
+---@field envrc? string the `.envrc` direnv uses for the cwd, whatever its state (`direnv.state`); set by plugins/core/direnv
+---@field reload fun(force?: boolean, up?: boolean) unload the workspace file, then run the one of the cwd (`force`: also when it is the file already loaded; `up`: the nearest one up to `~`, its root becoming the cwd)
 ---@field core fun(): table the journal and the trackers (`:checkhealth workspace`)
 workspace = {}
 

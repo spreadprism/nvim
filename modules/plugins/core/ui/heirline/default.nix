@@ -7,14 +7,16 @@
 #   everything else        then ./events.lua and the bars (./<bar>/init.lua)
 # (sorted by path inside each group). ./init.lua runs last (order 1000) and hands
 # `heirline.bars` to heirline's setup.
+# ./_meta.lua types the global for LuaLS (lazydev library on the word `heirline`).
 {
   flake.wrappers.neovim = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     luaFiles = lib.pipe (lib.filesystem.listFilesRecursive ./.) [
-      (builtins.filter (p: lib.hasSuffix ".lua" (toString p) && p != ./init.lua && p != ./globals.lua))
+      (builtins.filter (p: lib.hasSuffix ".lua" (toString p) && p != ./init.lua && p != ./globals.lua && p != ./_meta.lua))
       (builtins.sort (a: b: toString a < toString b))
     ];
     isComponent = p: baseNameOf (dirOf p) == "components";
@@ -29,7 +31,15 @@
     specs.heirline = {
       data = config.nvim-lib.neovimPlugins.heirline;
       lazy = true;
+      # the `heirline` global (./globals.lua): `Bar` extends heirline's `StatusLine`
+      lazydev.words = ["heirline"];
     };
+    lazydev.libraries = [
+      {
+        path = "${pkgs.writeTextDir "lua/meta/heirline.lua" (builtins.readFile ./_meta.lua)}";
+        words = ["heirline"];
+      }
+    ];
     initLua.content = lib.mkOrder 900 (
       lib.concatMapStrings config.nvim-lib.inlineLua ([./globals.lua] ++ parts.right ++ parts.wrong)
     );

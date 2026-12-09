@@ -45,11 +45,11 @@ vim.o.makeprg = "just"
 | 3 | Undo on reload | Automatic, through one tracker per kind of side effect (pluggable) |
 | 4 | Workspace list / picker | None for now (no workspaces.nvim, no registry) |
 | 5 | Databases | Dropped for now (no database plugin in this config) |
-| 6 | Trust | Built-in trust database, retrust after every edit (no auto-trust) |
+| 6 | Trust | Built-in trust database. A trusted file saved from nvim stays trusted (re-trusted on `BufWritePost`); a new, never trusted or externally changed one needs `:trust` |
 | 7 | `workspace.root` | The directory of the loaded `.nvim.lua` |
 | 8 | Old `workspace:ctx()` API | Not kept, no compatibility shim: the existing files get rewritten |
 | 9 | Buffer / window-local options | Not tracked: a `vim.log.levels.WARN` notification when a file sets one alone (`vim.bo`, `:setlocal`) |
-| 10 | Which files | Only the first `.nvim.lua` from the cwd upward: one workspace file, parents never loaded |
+| 10 | Which files | The cwd's `.nvim.lua`; at startup with `nvim --workspace` the first one from the cwd up to `~`: one workspace file, parents never loaded |
 
 ## What neovim 0.12 provides
 
@@ -165,8 +165,14 @@ Notes:
 
 ## Loader
 
-- **Find** (decision 10): the first `.nvim.lua` from the cwd upward (a `fs_stat` per directory:
-  it runs at startup). Its directory is `workspace.root`. `.nvimrc` / `.exrc` are not supported.
+- **Find** (decision 10): the `.nvim.lua` of the global cwd. With `nvim --workspace` (the
+  wrapper turns it into `--cmd 'let g:workspace_search_up = v:true'`: nvim rejects unknown
+  flags), the startup load only (`_startup.lua`, which clears the variable; later `:cd`s and
+  reloads look in the cwd) takes the first one from the cwd upward instead (a `fs_stat` per directory: it runs at
+  startup); for a cwd under `~`, `~` is the last directory looked at. Its directory is
+  `workspace.root`, and becomes the global cwd (`:cd`, before the file runs; the `DirChanged`
+  it fires finds the same file: no reload). `.nvimrc` / `.exrc` are
+  not supported.
 - **Empty file**: only marks the root; the core is not loaded.
 - **Run**: `vim.secure.read()` (untrusted: prompt, not run), then
   `loadstring(content, "@" .. path)` under `xpcall` inside its window. An error is notified;
@@ -182,11 +188,20 @@ Triggers:
 - Global `DirChanged`: reload, scheduled, only if the workspace file is another one (or none).
   The stop of the servers rooted in the previous cwd stays in `diagnostics/lsp/init.lua`: it
   also has to happen without any workspace file.
-- `BufWritePost` of the workspace file: the edit made it untrusted (decision 6): a notification,
-  "`:trust` it, then `:WorkspaceReload`".
-- `:WorkspaceReload` (<leader>wr): unload + load, also for the same file.
-- <localleader><localleader>: open the nearest `.nvim.lua` between the buffer and the cwd, else
-  the loaded one, else a new one in the cwd.
+- Saving a `.nvim.lua` (decision 6): `BufWritePre` checks whether the file on disk is trusted
+  (trust database + hash, no prompt); if it was, `BufWritePost` trusts the new content. If it
+  was not and it is the loaded workspace file, the state becomes `untrusted`. No reload on save.
+- `:WorkspaceReload` (<localleader>r, buffer-local to `.nvim.lua` files): unload + load, also for the same file. Silent: the result is
+  `workspace.state` (`User WorkspaceState`), shown by the statusline icon
+  (`ui/heirline/statusline/components/workspace.lua`); an error in the file is notified.
+- `:WorkspaceTrust` (<localleader>t in a `.nvim.lua` buffer): trust the `.nvim.lua` of the current
+  buffer (saved), else the cwd's workspace file; if it is the cwd's, run it.
+- `:WorkspaceUntrust` (<localleader>u): remove it from the trust database (not deny); if it is
+  the cwd's, undo what it did, state `untrusted`.
+- `:WorkspaceInfo`: `vim.notify` the state and the workspace file (or the global cwd when there
+  is none); WARN when `untrusted`, ERROR when `failed`, INFO otherwise.
+- <leader>ww (group <leader>w, shared with direnv's <leader>we): open the nearest `.nvim.lua` from the buffer's
+  directory up to the global cwd (never above it), else a new one in the cwd.
 
 ## Module layout
 

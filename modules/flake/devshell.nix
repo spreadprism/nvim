@@ -27,7 +27,6 @@
           : > "$log" # -V appends, start each session clean
           verbose=("-V$NVIM_DEV_VERBOSE$log")
         fi
-        cd "$root/test" # sandbox cwd, picks up test/.nvim.lua
         # drop env leaked from a parent neovim (e.g. run from its :terminal),
         # otherwise its VIMINIT / VIMRUNTIME are used instead of ours
         unset VIMINIT VIMRUNTIME VIM MYVIMRC NVIM NVIM_SYSTEM_RPLUGIN_MANIFEST NVIM_WRAPPER_PATH_NIX

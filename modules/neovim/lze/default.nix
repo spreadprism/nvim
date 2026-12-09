@@ -5,12 +5,21 @@
 # (`for_cat` and `on_require` default to the spec name, see ./init.lua)
 # During init.lua `lze.load` only queues: ./flush.lua (order 50000, after every module, before
 # the profiler's finish at 100000) registers all the specs in one call.
+# ./_meta.lua types the global for LuaLS (lazydev library on the word `lze`).
 {
   flake.wrappers.neovim = {
     config,
     lib,
+    pkgs,
     ...
   }: {
+    lazydev.libraries = [
+      {
+        path = "${pkgs.writeTextDir "lua/meta/lze.lua" (builtins.readFile ./_meta.lua)}";
+        words = ["lze"];
+      }
+    ];
+
     specs.lze = with config.nvim-lib.neovimPlugins; [
       {
         data = lze;

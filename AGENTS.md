@@ -14,7 +14,6 @@ modules/
   flake/                  flake-level wiring, not the editor
     systems.nix           supported systems, imports the wrappers flake module
     outputs.nix           overlays, nixosModules / homeModules, packages.default
-    luarc.nix             packages.luarc: .luarc.json for lua-language-server (`just luarc`)
     devshell.nix          devShell (tack, just, bat, nvim_dev), packages.neovim-dev, pre-commit hook
   neovim/                 the editor core
     base.nix              imports wlib.wrapperModules.neovim
@@ -75,8 +74,12 @@ modules/
     core/overseer/        overseer task runner (<M-t>, <leader>!, <leader>t*), lazy (cmd / require);
                           dap integration on `User DapSetup`, neotest consumer
     core/plenary/         plenary, lua library other plugins `require`; lazy (on require)
-    core/workspace/       project configuration from the nearest `.nvim.lua` (see "Workspace"): our own
-                          loader, no plugin; <leader>wr, <localleader><localleader>; PLAN.md = its design
+    core/workspace/       project configuration from the cwd's `.nvim.lua` (see "Workspace"): our own
+                          loader, no plugin; <leader>ww, <localleader>r / t / u (reload / trust / untrust) in a `.nvim.lua` buffer; PLAN.md = its design
+    core/direnv/          the cwd's `.envrc` env applied to `vim.env` (async `direnv export json`),
+                          reloaded on a global `:cd` and when a file it depends on changes; an allowed
+                          `.envrc` stays allowed when saved from nvim; :Direnv{Reload,Allow,Deny,Info}, <leader>we,
+                          <localleader>r / t / u in an `.envrc` buffer; no plugin
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
                           `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
     core/filesystem/      fyler, the file explorer (order 1000; its other lua files at 999): lazy
@@ -205,12 +208,13 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 
 ## Workspace (`modules/plugins/core/workspace`)
 
-- The nearest `.nvim.lua` from the cwd upward is the workspace file (only that one: parents are
-  never loaded). Plain lua using the normal API, plus three globals: `workspace` (`root`, `file`,
-  `loaded`, `reload()`), `lsp` (`vim.lsp`, with `lsp.config` / `lsp.enable` recorded) and `dap`
+- The cwd's `.nvim.lua` is the workspace file. `nvim --workspace` (consumed by the wrapper,
+  `runShell`): at startup only, the nearest one from the cwd upward (not above `~` for a cwd
+  under it), its directory becoming the global cwd. Only that one: parents are never loaded. Plain lua using the normal API, plus three globals: `workspace` (`root`, `file`,
+  `state`, `loaded`, `reload()`), `lsp` (`vim.lsp`, with `lsp.config` / `lsp.enable` recorded) and `dap`
   (nvim-dap + `dap.config("<type>", configs)`, which does not load dap).
-- 'exrc' stays off: our loader runs the file (`vim.secure.read`, so `:trust` applies, again
-  after every edit) at init.lua order 50100, on `:WorkspaceReload` (<leader>wr) and when a global
+- 'exrc' stays off: our loader runs the file (`vim.secure.read`, so `:trust` applies; a trusted
+  file saved from nvim stays trusted) at init.lua order 50100, on `:WorkspaceReload` (<localleader>r) and when a global
   `:cd` leads to another file. Not in a headless session. An empty file only marks the root.
 - Everything the file does is recorded in a journal and undone, last first, before it runs
   again. One tracker per kind of side effect, declared by the module that owns the feature:
@@ -265,8 +269,6 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   `nix eval .#packages.x86_64-linux.neovim.configuration.settings.cats`
   (any option lives under `.configuration`; `.wrap { ... }` merges an extra module).
 - `just render`: print the generated init.lua.
-- `just luarc`: link `.luarc.json` (gitignored) to `packages.luarc`, so lua-language-server
-  knows the neovim runtime and every pinned plugin. Rerun after adding / updating a pin.
 - `just profile::startup`: `nvim_dev_profile` until UIEnter, then writes the trace to
   `<repo>/profile.json` (gitignored) and quits. Needs `profiler = true;` in `nvim_dev.nix`.
 - `just bench::startup`: startup benchmark. The pre-commit hook updates README.md with it;
@@ -316,6 +318,9 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   (`modules/neovim/init`).
 - LuaLS libraries that are not plugins (type definitions): `lazydev.libraries = [ { path = ...;
   files = [ ... ]; } ];` (`ft/lua/lazydev`).
+- A global set by the config itself (`wk`, `lze`, `nixInfo`, `heirline`): its type goes in the
+  module's `_meta.lua` (`---@meta`, never run), added as such a library triggered by the global's
+  name (`words`, through `pkgs.writeTextDir "lua/meta/<name>.lua"`).
 
 - Plugins are lazydev libraries automatically (`require("<pin name>")`). A plugin that sets a
   global, or is used without a `require`, adds trigger words on its spec:

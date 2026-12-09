@@ -1,7 +1,7 @@
 # lazydev: LuaLS workspace libraries, loaded by lze on the first lua
 # buffer (./init.lua, order 1000). Every plugin spec is a library, added to the workspace only
 # when a buffer triggers it, passed to lua as `nixInfo.info.lazydev.library`.
-# Off in a project with a .luarc.json (this repo: `just luarc`), unless `vim.g.lazydev_enabled`
+# Off in a project with a .luarc.json, unless `vim.g.lazydev_enabled`
 # says otherwise.
 #
 # Each spec gets a `lazydev` option (all lists, lua patterns for `words`):

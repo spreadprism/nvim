@@ -8,20 +8,8 @@
 -- its file computes the value in an autocmd, keeps it in a local, and calls `heirline.redraw()`;
 -- `provider` / `condition` only read that local. No component uses heirline's `update` field
 -- (its per window cache). Colors are names (`fg = "blue"`), defined in ./init.lua.
----@module 'heirline'
-
--- a heirline component, plus the state our bars keep on `self` (a child reads its parents' fields)
----@class Bar: StatusLine
----@field bufnr? integer buffer of the window being drawn, set by the bar's `init`
----@field win? integer window being drawn (winbar)
----@field mode_color? fun(): string color name of the current mode (statusline)
----@field [string] any per component state, set in its `init`
-
----@class Heirline
----@field bars { statusline?: Bar, winbar?: Bar, statuscolumn?: Bar, tabline?: Bar }
----@field components table<string, Bar>
----@field redraw fun() redraw the statusline (scheduled): for components fed by an autocmd
----@field lsp? HeirlineLsp how the LSP component shows each server (./statusline/components/lsp.lua)
+-- Types (`Heirline`, `Bar`): ./_meta.lua.
+---@type Heirline
 _G.heirline = {
 	bars = {},
 	components = {},

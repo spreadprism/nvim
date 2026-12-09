@@ -94,8 +94,7 @@ function M.check()
 		return
 	end
 	if workspace.file then
-		local state = workspace.loaded and "loaded" or "not run: empty, not trusted, or headless"
-		health.ok(("%s (%s)"):format(workspace.file, state))
+		health.ok(("%s (%s)"):format(workspace.file, workspace.state))
 	else
 		health.info("no `.nvim.lua` loaded")
 	end

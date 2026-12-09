@@ -12,7 +12,7 @@ lze.load({
 				if vim.g.lazydev_enabled ~= nil then
 					return vim.g.lazydev_enabled
 				end
-				-- a .luarc.json (this repo: `just luarc`) already sets the libraries, and LuaLS
+				-- a .luarc.json already sets the libraries, and LuaLS
 				-- gives it priority over the settings lazydev sends
 				return not vim.uv.fs_stat(root_dir .. "/.luarc.json")
 			end,
