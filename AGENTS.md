@@ -33,8 +33,7 @@ modules/
     core/colorscheme/     `colorscheme` option + one dir per scheme; compiled at build time
                           (`compile_colorscheme`): a headless nvim runs the scheme's init.lua and
                           ./_compile.lua dumps the highlights to `colors/neonix.lua` (order 250)
-      tokyonight/         default
-      catppuccin/
+      tokyonight/         default (the only one)
     core/editing/blink/   blink.cmp (./cmp), blink.pairs, blink.indent, blink.lib (their shared lua
                           lib): one dir each; the rust libs of cmp / pairs are built by nix from
                           the pin into the plugin's `lib/`
@@ -98,6 +97,9 @@ modules/
                           (`:Neogit`, require); diffview as diff viewer only if its spec is enabled
     git/gitsigns/         hunk signs, line blame (<M-b>, buffer-local), lazy (DeferredUIEnter /
                           `:Gitsigns`); feeds heirline's counts and the scrollbar's git marks
+    git/diffview/         diffview-plus fork (pin `diffview`): diffs, file history, merge tool; lazy
+                          (`:Diffview*`, require from <leader>gs / gd / gh and neogit); own keymaps
+                          (defaults disabled), file panel highlights via `on_highlights`
     testing/neotest/      `neotest.adapters.<name>` option (lua module = pin name: config, packages),
                           <leader>u keymaps; lazy (`:Neotest`, require)
     ft/                   per filetype: `ft/<ft>/init.lua` is the body of a `FileType <ft>`
@@ -204,7 +206,8 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 - New scheme: pin it, add a dir with those two files; the enum picks it up.
 - Color / highlight overrides, any module, any scheme: `on_colors.<name> = "#rrggbb";` (the
   scheme's palette names) and `on_highlights.<Group> = { fg = "blue"; bold = true; };`
-  (`fg`/`bg`/`sp` may name a palette color). Each scheme's init.lua applies them via nixInfo.
+  (`fg`/`bg`/`sp` may name a palette color, dotted when nested: `"git.add"`; a name the active
+  scheme lacks is dropped). Each scheme's init.lua applies them via nixInfo.
 - Plugin highlights are automatic: `info.colorscheme.plugins` lists the repo name of every
   enabled spec (from `.tack/pins.lock.json`), and tokyonight's init.lua maps it to its plugin
   groups (`groups.plugins`, keyed by repo). Nothing to set in a plugin module. Force a tokyonight group with
@@ -267,7 +270,7 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 - `nvim_dev [args]`: `nix run .#neovim-dev` from `test/`. `NVIM_DEV_VERBOSE=9 nvim_dev` writes a
   verbose log to `nvim_dev.log` (off by default: with `cmdheight=0` it blanks the statusline). Builds at run time, not at
   shell entry; edit
-  `nvim_dev.nix` (any wrapper option, e.g. `colorscheme = "catppuccin";`) and rerun.
+  `nvim_dev.nix` (any wrapper option, e.g. `profiler = true;`) and rerun.
 - `nvim_dev_profile [args]`: `nvim_dev` with `NVIM_PROFILE=start`, recording from startup;
   `<leader>=p` stops and exports the trace. Needs `profiler = true;` in `nvim_dev.nix`.
 - Inspect config without building:

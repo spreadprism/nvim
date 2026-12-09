@@ -4,11 +4,11 @@
     "blink.indent": "github:Saghen/blink.indent",
     "blink.lib": "github:saghen/blink.lib",
     "blink.pairs": "github:Saghen/blink.pairs",
-    "catppuccin": "github:catppuccin/nvim",
     "conform": "github:stevearc/conform.nvim",
     "dap": "github:mfussenegger/nvim-dap",
     "dap-python": "github:mfussenegger/nvim-dap-python",
     "dapui": "github:rcarriga/nvim-dap-ui",
+    "diffview": "github:dlyongemallo/diffview-plus.nvim",
     "flake-parts": "github:hercules-ci/flake-parts",
     "fyler": "github:FylerOrg/fyler.nvim",
     "gitsigns": "github:lewis6991/gitsigns.nvim",
@@ -119,19 +119,6 @@
     },
     "public": true
   },
-  "catppuccin": {
-    "type": "github",
-    "owner": "catppuccin",
-    "repo": "nvim",
-    "rev": "edefef779ab08ce1a4a404713e3012b0d202bd35",
-    "narHash": "sha256-EVTNyE0tkPAAgp55sHjxEGtY25sSqSs9nmI4liPJxm4=",
-    "lastModified": 1786257754,
-    "archive": {
-      "hash": "sha256-kqZ04zTZ05BTFoFf2XevnhJ7e8R2ubfTeY+KYbjaVOE=",
-      "outHash": "sha256-cB+qUf46yWg9uGN3t4JgCFluSzSlgFlBn9xc2kn4LXI="
-    },
-    "public": true
-  },
   "conform": {
     "type": "github",
     "owner": "stevearc",
@@ -181,6 +168,19 @@
     "archive": {
       "hash": "sha256-akwFGkDAY5urE1wZ3FahO03LMWGp4pK0NE0FXOSJjiw=",
       "outHash": "sha256-oTk+32GSzb9FbqOFY9w+0M9+GH+Y82kE5L1oO23PLuo="
+    },
+    "public": true
+  },
+  "diffview": {
+    "type": "github",
+    "owner": "dlyongemallo",
+    "repo": "diffview-plus.nvim",
+    "rev": "29fa8798d04d4d646e42da7c6cb891bab55e5c89",
+    "narHash": "sha256-ML9Ec+XtmtN1JR6ojZJPGXWqi05OgBc2Mwl4OA8YMgc=",
+    "lastModified": 1796697612,
+    "archive": {
+      "hash": "sha256-0grU1PWMEljAnkTY6lSU79GxHSLaW4iZ4n1kqGgC38E=",
+      "outHash": "sha256-9iW3JWaxhxmZz5Wldv+nM9sHkFk3BPP2M+QHErMK0UI="
     },
     "public": true
   },

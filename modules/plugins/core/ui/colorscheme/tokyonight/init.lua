@@ -29,10 +29,17 @@ require("tokyonight").setup({
 	on_highlights = function(highlights, colors)
 		for group, spec in pairs(overrides.on_highlights or {}) do
 			spec = vim.deepcopy(spec)
-			-- a palette name ("blue") becomes its color
+			-- a palette name ("blue", "git.add") becomes its color; a name neither in the palette
+			-- nor known to neovim ("#rrggbb", "NONE", "red") is dropped: `nvim_set_hl` would throw
 			for _, key in ipairs({ "fg", "bg", "sp" }) do
-				if type(spec[key]) == "string" and type(colors[spec[key]]) == "string" then
-					spec[key] = colors[spec[key]]
+				local name = spec[key]
+				if type(name) == "string" then
+					local color = vim.tbl_get(colors, unpack(vim.split(name, ".", { plain = true })))
+					if type(color) == "string" then
+						spec[key] = color
+					elseif name ~= "NONE" and vim.api.nvim_get_color_by_name(name) == -1 then
+						spec[key] = nil
+					end
 				end
 			end
 			highlights[group] = spec

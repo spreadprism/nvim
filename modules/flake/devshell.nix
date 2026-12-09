@@ -5,7 +5,7 @@
     ...
   }: {
     # the neovim package plus <repo>/nvim_dev.nix (a wrapper module) for local overrides,
-    # e.g. `{ colorscheme = "catppuccin"; }`. What nvim_dev runs.
+    # e.g. `{ profiler = true; }`. What nvim_dev runs.
     packages.neovim-dev = let
       devModule = root + /nvim_dev.nix;
     in

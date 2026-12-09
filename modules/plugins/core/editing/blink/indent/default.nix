@@ -10,7 +10,6 @@
     on_highlights.BlinkIndentScope =
       {
         tokyonight.fg = "comment";
-        catppuccin.fg = "overlay2";
       }
       .${config.colorscheme}
       or {link = "Comment";};
