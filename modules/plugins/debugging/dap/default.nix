@@ -60,8 +60,6 @@
         lazydev.words = ["dap"];
       };
       info.dap.adapters = lib.mapAttrs (_: a: {inherit (a) config aliases;}) enabled;
-      # tokyonight's highlight groups for dap (plugins/core/ui/colorscheme/tokyonight)
-      info.tokyonight.plugins.dap = true;
       # the line the debugger is stopped on
       on_highlights.DapStoppedSign.fg = "green";
       initLua.modules.${config.nvim-lib.moduleName ./.} = {};

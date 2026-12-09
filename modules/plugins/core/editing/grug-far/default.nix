@@ -11,8 +11,6 @@
       lazy = true;
       runtimePkgs = [pkgs.ripgrep];
     };
-    # tokyonight's highlight groups for grug-far (plugins/core/ui/colorscheme/tokyonight)
-    info.tokyonight.plugins.grug-far = true;
     initLua.modules.${config.nvim-lib.moduleName ./.} = {};
   };
 }

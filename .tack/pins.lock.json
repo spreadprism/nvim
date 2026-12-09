@@ -57,6 +57,7 @@
     "treesitter-context": "github:nvim-treesitter/nvim-treesitter-context",
     "treesj": "github:Wansmer/treesj",
     "trouble": "github:folke/trouble.nvim",
+    "undotree": "github:jiaoshijie/undotree",
     "vim-tmux-navigator": "github:christoomey/vim-tmux-navigator",
     "which-key": "github:folke/which-key.nvim",
     "wrappers": "github:nix-community/nix-wrapper-modules"
@@ -785,6 +786,19 @@
     "archive": {
       "hash": "sha256-u5/a7dl48Pea3m+hpNfu8+gJz72XZeoOsNjYacCVbLU=",
       "outHash": "sha256-m3oJfQZRm+s1T3e9gBXq5h1XHCcIIgbVyhR4wxv49Nk="
+    },
+    "public": true
+  },
+  "undotree": {
+    "type": "github",
+    "owner": "jiaoshijie",
+    "repo": "undotree",
+    "rev": "3fa4a39342f328f08695167c498f08d5fdb9d078",
+    "narHash": "sha256-iatp4YZKb8/NMwQz9z8GzCGXLkUpf0m8HE0VTKIJ4gE=",
+    "lastModified": 1796401630,
+    "archive": {
+      "hash": "sha256-UKS9KEcW0hqj6WmjMZkffTY7ZXPU1e3Bjrvn039vjDI=",
+      "outHash": "sha256-oXGiuyYqpzgGFVmU9QbD6+n5WdjcqUqi0WY7lhCJxgo="
     },
     "public": true
   },

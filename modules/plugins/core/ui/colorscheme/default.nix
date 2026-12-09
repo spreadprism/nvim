@@ -17,7 +17,12 @@
 # In a highlight, a `fg` / `bg` / `sp` naming a palette entry is replaced by its color, anything
 # else is used as is ("#rrggbb", "NONE", ...). Two modules setting the same key conflict: use
 # `lib.mkForce` to win.
-{
+#
+# Plugin highlights: `info.colorscheme.plugins` is the repo name (`hop.nvim`, `nvim-dap-ui`, ...)
+# of every enabled spec, from the tack lock. A scheme's init.lua maps it to its own plugin
+# groups (tokyonight: `groups.plugins`, keyed by repo name): the schemes cannot detect lze
+# plugins themselves (they only know lazy.nvim / vim.pack).
+{root, ...}: {
   flake.wrappers.neovim = {
     config,
     lib,
@@ -37,6 +42,13 @@
           ${./. + "/${config.colorscheme}/init.lua"} ${info} ${config.specs.${config.colorscheme}.data}
         test -s "$out"
       '';
+    # repo name of every enabled spec that is a pin (`specs.hop` -> `hop.nvim`)
+    lock = lib.importJSON (root + /.tack/pins.lock.json);
+    plugins = lib.pipe config.settings.cats [
+      (lib.filterAttrs (name: enabled: enabled && lock ? ${name}.repo))
+      (lib.mapAttrsToList (name: _: lock.${name}.repo))
+      lib.naturalSort
+    ];
     # every subdir here is a scheme module, named after its dir
     schemes = lib.pipe (builtins.readDir ./.) [
       (lib.filterAttrs (_: t: t == "directory"))
@@ -73,7 +85,7 @@
     };
     config = lib.mkMerge [
       {
-        info.colorscheme = {inherit (config) on_colors on_highlights;};
+        info.colorscheme = {inherit (config) on_colors on_highlights; inherit plugins;};
       }
       (lib.mkIf (!config.compile_colorscheme) {
         initLua.modules."${config.nvim-lib.moduleName ./.}/${config.colorscheme}".order = 250;

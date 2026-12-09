@@ -12,8 +12,6 @@
       data = config.nvim-lib.neovimPlugins.nui;
       lazy = true;
     };
-    # tokyonight's highlight groups for noice (plugins/core/ui/colorscheme/tokyonight)
-    info.tokyonight.plugins.noice = true;
     # the search count / virtual text shown at the end of the line
     on_highlights.NoiceVirtualText = {
       fg = "purple";

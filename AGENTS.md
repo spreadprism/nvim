@@ -46,7 +46,7 @@ modules/
     core/editing/smart-paste/  re-indent on p / P / gp / gP, lazy (DeferredUIEnter)
     core/editing/puppeteer/  string -> f-string / template string, lazy (lze `ft`)
     core/editing/treesj/  split / join (`gs` / `gj`), lazy (`:TSJSplit` / `:TSJJoin`)
-    core/editing/undotree/  neovim's built-in undotree (`packadd nvim.undotree` on <M-u>), no plugin
+    core/editing/undotree/  undotree (jiaoshijie), lazy (require from <M-u>)
     core/editing/osc52/   neovim's built-in OSC 52 clipboard over SSH (`vim.g.clipboard`), no plugin
     core/editing/luasnip/ LuaSnip (+ its jsregexp C lib, built from the `jsregexp` pin), lazy
                           (InsertEnter); snippets in
@@ -185,8 +185,8 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   The scheme plugin is installed lazy, never loaded. `compile_colorscheme = false`: the scheme's
   `init.lua` is inlined at order 250 instead.
 - So a scheme's `init.lua` must only use what the build provides: its own plugin, `nixInfo`
-  `info.colorscheme` / `info.<scheme>`. No other plugin is on the runtimepath there (catppuccin's
-  `auto_integrations` sees none).
+  `info.colorscheme` / `info.<scheme>`. No other plugin is on the runtimepath there, and no
+  lze: loading plugins would not help, the schemes only detect lazy.nvim / vim.pack plugins.
 - Each scheme dir: `default.nix` with `lib.mkIf (config.colorscheme == "<dir>")` adding its spec
   (`lazy = config.compile_colorscheme;`), and an `init.lua` that calls `setup` +
   `vim.cmd.colorscheme`.
@@ -194,9 +194,10 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 - Color / highlight overrides, any module, any scheme: `on_colors.<name> = "#rrggbb";` (the
   scheme's palette names) and `on_highlights.<Group> = { fg = "blue"; bold = true; };`
   (`fg`/`bg`/`sp` may name a palette color). Each scheme's init.lua applies them via nixInfo.
-- tokyonight plugin highlights are opt-in (no `plugins.all`): a plugin module that has a
-  tokyonight group (a file in tokyonight's `lua/tokyonight/groups/`) sets
-  `info.tokyonight.plugins.<group> = true;` in its `default.nix`, read in lua through `nixInfo`.
+- Plugin highlights are automatic: `info.colorscheme.plugins` lists the repo name of every
+  enabled spec (from `.tack/pins.lock.json`), and tokyonight's init.lua maps it to its plugin
+  groups (`groups.plugins`, keyed by repo). Nothing to set in a plugin module. Force a tokyonight group with
+  `info.tokyonight.plugins.<group> = true / false;`.
 
 ## Pins (tack)
 

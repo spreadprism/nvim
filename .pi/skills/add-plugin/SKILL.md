@@ -108,9 +108,8 @@ Extras on the spec when needed:
 - lazydev: the plugin is a LuaLS library triggered by `require("<name>")` automatically. If it
   sets a global (like `wk`, `lze`), add `lazydev.words = [ "<global>" ];` on the spec (a spec
   with `data` becomes `specs.<name> = { data = ...; lazydev.words = [ ... ]; };`).
-- Colorscheme highlights: if tokyonight ships a group for the plugin (a file in its
-  `lua/tokyonight/groups/`, e.g. `gitsigns`, `telescope`, `mini_files`), add
-  `info.tokyonight.plugins.<group> = true;` next to the spec. They are opt-in.
+- Colorscheme highlights: nothing to do. The scheme's groups / integration for the plugin
+  are enabled automatically from the pin's repo name (plugins/core/ui/colorscheme).
 
 Optional / conditional features: wrap everything in `config = lib.mkIf <cond> { ... };`.
 When off, define **nothing**. Never write `enable = false` on the spec or on

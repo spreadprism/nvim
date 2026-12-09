@@ -6,9 +6,7 @@
       data = config.nvim-lib.neovimPlugins.trouble;
       lazy = true;
     };
-    # tokyonight's highlight groups for trouble (plugins/core/ui/colorscheme/tokyonight), on a
-    # transparent background
-    info.tokyonight.plugins.trouble = true;
+    # the colorscheme's trouble groups, on a transparent background
     on_highlights.TroubleNormal.bg = "NONE";
     initLua.modules.${config.nvim-lib.moduleName ./.} = {};
   };

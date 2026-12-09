@@ -6,9 +6,7 @@
       data = config.nvim-lib.neovimPlugins.hop;
       lazy = true;
     };
-    # tokyonight's highlight groups for hop (plugins/core/ui/colorscheme/tokyonight), then the
-    # hint keys in orange
-    info.tokyonight.plugins.hop = true;
+    # the hint keys in orange
     on_highlights = {
       HopNextKey = {
         fg = "orange";

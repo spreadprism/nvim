@@ -14,8 +14,6 @@
       runtimePkgs = with pkgs; [ripgrep fd imagemagick];
       lazydev.words = ["Snacks"];
     };
-    # tokyonight's highlight groups for snacks (plugins/core/ui/colorscheme/tokyonight)
-    info.tokyonight.plugins.snacks = true;
     initLua.modules.${config.nvim-lib.moduleName ./.} = {};
   };
 }

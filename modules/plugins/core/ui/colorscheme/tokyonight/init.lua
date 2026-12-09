@@ -1,9 +1,18 @@
--- Plugin highlight groups are opt-in: a plugin's nix module sets
--- `info.tokyonight.plugins.<group> = true;` (see ./default.nix). `all` would define the
--- groups of every plugin tokyonight knows (~1000 highlights), `auto` needs lazy.nvim.
-local plugins = nixInfo({}, "info", "tokyonight", "plugins")
--- `on_colors` / `on_highlights` options of any module (../default.nix)
+-- `on_colors` / `on_highlights` options of any module, and the repo names of the enabled
+-- plugins (../default.nix)
 local overrides = nixInfo({}, "info", "colorscheme")
+
+-- Plugin highlight groups of the installed plugins only: `all` would define every plugin
+-- tokyonight knows (~1000 highlights), `auto` needs lazy.nvim. Its table is keyed by repo name,
+-- like `overrides.plugins`. `info.tokyonight.plugins.<group>` forces a group on / off.
+local groups = require("tokyonight.groups").plugins
+local plugins = {}
+for _, repo in ipairs(overrides.plugins or {}) do
+	if groups[repo] then
+		plugins[groups[repo]] = true
+	end
+end
+plugins = vim.tbl_extend("force", plugins, nixInfo({}, "info", "tokyonight", "plugins"))
 
 require("tokyonight").setup({
 	style = "storm",

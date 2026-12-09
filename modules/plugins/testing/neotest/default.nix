@@ -84,8 +84,6 @@
         plugins = builtins.attrNames plugins;
         adapters = lib.mapAttrsToList (_: a: {inherit (a) module config;}) enabled;
       };
-      # tokyonight's highlight groups for neotest (plugins/core/ui/colorscheme/tokyonight)
-      info.tokyonight.plugins.neotest = true;
       initLua.modules.${config.nvim-lib.moduleName ./.} = {};
     };
   };

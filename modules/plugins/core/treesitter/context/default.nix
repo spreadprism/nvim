@@ -6,8 +6,6 @@
       data = config.nvim-lib.neovimPlugins.treesitter-context;
       lazy = true;
     };
-    # tokyonight's highlight groups for it (plugins/core/ui/colorscheme/tokyonight)
-    info.tokyonight.plugins.treesitter-context = true;
     initLua.modules.${config.nvim-lib.moduleName ./.} = {};
   };
 }

@@ -2,12 +2,10 @@
 # the plugin is then installed lazy and never loaded.
 # Only built when `colorscheme = "tokyonight"` (the default, see ../default.nix).
 #
-# Plugin highlights are opt-in. A plugin module that wants its tokyonight groups adds its name,
-# whatever the selected colorscheme is (it is only read by ./init.lua):
-#   info.tokyonight.plugins.<group> = true;
-# `<group>` is tokyonight's group name, the file name in its `lua/tokyonight/groups/`
-# (`which-key`, `gitsigns`, `telescope`, `mini_files`, ...). A plugin without such a file has
-# no tokyonight highlights to enable.
+# Plugin highlights: ./init.lua enables the groups of every enabled plugin, from
+# `info.colorscheme.plugins` (../default.nix). To force one on / off:
+#   info.tokyonight.plugins.<group> = true / false;
+# `<group>` is tokyonight's group name, the file name in its `lua/tokyonight/groups/`.
 {
   flake.wrappers.neovim = {
     config,

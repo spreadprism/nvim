@@ -40,8 +40,6 @@
       });
       lazy = true;
     };
-    # tokyonight's highlight groups for blink.cmp (plugins/core/ui/colorscheme/tokyonight)
-    info.tokyonight.plugins.blink = true;
     initLua.modules.${config.nvim-lib.moduleName ./.} = {};
   };
 }

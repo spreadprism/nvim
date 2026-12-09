@@ -1,12 +1,20 @@
--- Undo tree: neovim's built-in one (`:h undotree`), loaded on first use. `open` toggles: a
--- second <M-u> (from the buffer or from the tree) closes it. Moving in the tree undoes.
+-- Undo tree (jiaoshijie/undotree), loaded on the first `require("undotree")`: <M-u> toggles it,
+-- on the right like the old config. In the tree: j / k move, <cr> undoes to the node, p
+-- toggles the diff, q closes.
+lze.load({
+	"undotree",
+	after = function()
+		require("undotree").setup({
+			position = "right",
+		})
+	end,
+})
+
 wk.add({
 	{
 		"<M-u>",
 		function()
-			vim.cmd.packadd("nvim.undotree")
-			-- on the right, like the old plugin's `position = "right"`
-			require("undotree").open({ command = "botright 30vnew" })
+			require("undotree").toggle()
 		end,
 		mode = "n",
 		desc = "Toggle undotree",
