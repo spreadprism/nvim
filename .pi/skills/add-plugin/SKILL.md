@@ -165,8 +165,13 @@ an init.lua throws at eval.
 ### Ordering
 
 `order` is `lib.mkOrder`, lower runs first, default 1000. Taken: init 0, opts 10,
-nixInfo 100, lze 200, which-key 210, keymaps 220, colorscheme 250, icons 300. Plugins normally stay at 1000; go lower only
+nixInfo 100, lze 200, which-key 210, keymaps 220, colorscheme 250, icons 300; after the modules,
+the lze flush 50000 and the workspace file 50100. Plugins normally stay at 1000; go lower only
 if something later depends on it at startup.
+
+A plugin that should be configurable per project from a workspace file (`.nvim.lua`) with its
+side effects undone on reload gets a tracker: `workspace.trackers.<name> = ./_workspace.lua;`
+(AGENTS.md "Workspace", examples in `diagnostics/lsp`, `debugging/dap`).
 
 ## Colorscheme variant
 

@@ -13,6 +13,8 @@
     # no background behind the popup: tokyonight paints `WhichKeyNormal` with its sidebar
     # color, while every other float is transparent (plugins/core/ui/colorscheme)
     on_highlights.WhichKeyNormal.link = "NormalFloat";
+    # `wk.add` from a workspace file is undone on unload (plugins/core/workspace)
+    workspace.trackers.which-key = ./_workspace.lua;
     initLua.modules.${config.nvim-lib.moduleName ./.}.order = 210;
   };
 }

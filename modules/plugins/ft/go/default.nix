@@ -43,6 +43,8 @@
         function(...) return dofile(${builtins.toJSON "${./_delve.lua}"})(...) end
       '';
     };
+    # defaults of `dap.config("go", ...)` in a workspace file (plugins/core/workspace)
+    workspace.dap.enrichers.go = ./_workspace_dap.lua;
     neotest.adapters.neotest-golang.config = {
       go_test_args = ["-v" "-count=1" "-parallel=4" "-timeout=0"];
       # the dap strategy (<leader>dt) uses the `go` adapter above

@@ -75,6 +75,8 @@ modules/
     core/overseer/        overseer task runner (<M-t>, <leader>!, <leader>t*), lazy (cmd / require);
                           dap integration on `User DapSetup`, neotest consumer
     core/plenary/         plenary, lua library other plugins `require`; lazy (on require)
+    core/workspace/       project configuration from the nearest `.nvim.lua` (see "Workspace"): our own
+                          loader, no plugin; <leader>wr, <localleader><localleader>; PLAN.md = its design
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,
                           `nixInfo.info.symbols` in lua; override a leaf with `info.symbols.<k>`
     core/filesystem/      fyler, the file explorer (order 1000; its other lua files at 999): lazy
@@ -147,7 +149,7 @@ A feature is a directory with a `default.nix` and usually an `init.lua`:
   A declared key without an init.lua throws.
 - `order` = `lib.mkOrder`, lower runs first, default 1000. Current: init 0, opts 10,
   nixInfo 100, lze 200, which-key 210, keymaps 220, colorscheme 250, icons 300,
-  everything else 1000.
+  everything else 1000; then the lze flush at 50000 and the workspace file at 50100.
 - Extra chunks: `initLua.content = lib.mkOrder <n> (config.nvim-lib.inlineLua ./x.lua);`
 - The shipped init.lua may be compiled bytecode (`settings.compile_generated_lua`);
   `just render` prints the source.
@@ -200,6 +202,30 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   enabled spec (from `.tack/pins.lock.json`), and tokyonight's init.lua maps it to its plugin
   groups (`groups.plugins`, keyed by repo). Nothing to set in a plugin module. Force a tokyonight group with
   `info.tokyonight.plugins.<group> = true / false;`.
+
+## Workspace (`modules/plugins/core/workspace`)
+
+- The nearest `.nvim.lua` from the cwd upward is the workspace file (only that one: parents are
+  never loaded). Plain lua using the normal API, plus three globals: `workspace` (`root`, `file`,
+  `loaded`, `reload()`), `lsp` (`vim.lsp`, with `lsp.config` / `lsp.enable` recorded) and `dap`
+  (nvim-dap + `dap.config("<type>", configs)`, which does not load dap).
+- 'exrc' stays off: our loader runs the file (`vim.secure.read`, so `:trust` applies, again
+  after every edit) at init.lua order 50100, on `:WorkspaceReload` (<leader>wr) and when a global
+  `:cd` leads to another file. Not in a headless session. An empty file only marks the root.
+- Everything the file does is recorded in a journal and undone, last first, before it runs
+  again. One tracker per kind of side effect, declared by the module that owns the feature:
+  `workspace.trackers.<name> = ./_workspace.lua;` (a lua file returning `function(ws)`, API in
+  `_core.lua`). Current: autocmd (+ `vim.schedule` / `defer_fn`), keymap, usercmd, options
+  (+ `vim.g`), lsp, dap, which-key.
+- A call is the workspace's only when the nearest lua frame that is not neovim's runtime is the
+  workspace file (or a callback it defined). What a plugin does when the file calls it is not
+  recorded. A new kind of side effect (`vim.env`, highlights, ...) = a new tracker.
+- Trackers and the core are read from the store (`dofile`) when a workspace file has to be run:
+  nothing of it is in init.lua, and without a `.nvim.lua` startup only does a few stats.
+- `:checkhealth workspace` (`just checkhealth workspace`): state + a self-test that runs a
+  scratch workspace file through every tracker and checks that unloading puts everything back.
+  Extend its scratch file with every new tracker. (Headless, the which-key checks are skipped:
+  which-key only starts on VimEnter.)
 
 ## Pins (tack)
 
@@ -268,7 +294,8 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   applied on DeferredUIEnter, so no keymap exists before that. Plugin-internal keymap tables (e.g. fyler's `mappings` setup
   option) are fine: they are not global mappings.
 
-- LSP: no runtime `vim.lsp.config`. A language module declares
+- LSP: no runtime `vim.lsp.config` (only exception: `lsp.config` in a workspace file, see
+  "Workspace"). A language module declares
   `lsp.servers.<name> = { package = pkgs.foo-ls; config = { settings = ...; }; };`
   (`<name>` = nvim-lspconfig's `lsp/<name>.lua`; lua code via `lib.generators.mkLuaInline`).
 - Formatters: same pattern, no runtime `formatters_by_ft`. A language module declares
@@ -281,11 +308,14 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   (nvim-treesitter names; their `requires` come along).
 - Debug adapters: same pattern, `dap.adapters.<name> = { config = ...; packages = [ pkgs.foo ]; };`
   (`<name>` = the `type` of a dap configuration; `config` is a table or a lua function through
-  `mkLuaInline`; `aliases` for other names).
+  `mkLuaInline`; `aliases` for other names). Defaults for the workspace debug configurations of
+  that type (`dap.config`): `workspace.dap.enrichers.<name> = ./_workspace_dap.lua;`.
 - Test adapters: same pattern, `neotest.adapters.<name> = { config = { ... }; };` (`<name>` =
   the adapter's lua module = its pin; `config` is passed to the adapter, `packages` go on PATH).
 - Generated runtime files go in the config dir with `configFiles."<rel path>" = <path>;`
   (`modules/neovim/init`).
+- LuaLS libraries that are not plugins (type definitions): `lazydev.libraries = [ { path = ...;
+  files = [ ... ]; } ];` (`ft/lua/lazydev`).
 
 - Plugins are lazydev libraries automatically (`require("<pin name>")`). A plugin that sets a
   global, or is used without a `require`, adds trigger words on its spec:

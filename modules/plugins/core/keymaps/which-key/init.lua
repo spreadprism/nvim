@@ -2,7 +2,7 @@
 
 -- which-key is lazy (lze, DeferredUIEnter): until then `wk.add` only stores its arguments,
 -- they are all applied once which-key is set up. Keymaps therefore exist from DeferredUIEnter on.
-local queue = {} ---@type { [1]: wk.Spec, [2]: wk.Parse? }[]
+local queue = {} ---@type ({ [1]: wk.Spec, [2]: wk.Parse? } | fun())[]
 local loaded = false
 
 -- `wk` exists from here on, so every module can call `wk.add` whenever it runs. Any other
@@ -16,6 +16,15 @@ _G.wk = setmetatable({
 			return require("which-key").add(mappings, opts)
 		end
 		queue[#queue + 1] = { mappings, opts }
+	end,
+	-- run `fn` once which-key is set up (right away if it is), in order with the queued `add`s:
+	-- for code that needs the real `add` (./_workspace.lua)
+	---@param fn fun()
+	on_load = function(fn)
+		if loaded then
+			return fn()
+		end
+		queue[#queue + 1] = fn
 	end,
 }, {
 	__index = function(_, key)
@@ -52,7 +61,12 @@ lze.load({
 		loaded = true
 		for _, call in ipairs(queue) do
 			-- a buffer-local spec (ft/<ft>/init.lua) may target a buffer that is gone by now
-			local ok, err = pcall(which_key.add, call[1], call[2])
+			local ok, err
+			if type(call) == "function" then
+				ok, err = pcall(call)
+			else
+				ok, err = pcall(which_key.add, call[1], call[2])
+			end
 			if not ok then
 				vim.notify("which-key: " .. tostring(err), vim.log.levels.WARN)
 			end

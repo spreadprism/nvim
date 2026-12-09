@@ -60,6 +60,8 @@
         lazydev.words = ["dap"];
       };
       info.dap.adapters = lib.mapAttrs (_: a: {inherit (a) config aliases;}) enabled;
+      # the `dap` global of a workspace file, `dap.config` (plugins/core/workspace)
+      workspace.trackers.dap = ./_workspace.lua;
       # the line the debugger is stopped on
       on_highlights.DapStoppedSign.fg = "green";
       initLua.modules.${config.nvim-lib.moduleName ./.} = {};

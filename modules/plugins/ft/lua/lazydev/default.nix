@@ -13,6 +13,9 @@
 #     files = [ ];     # file names, e.g. [ "xmake.lua" ]
 #   };
 # A sub-spec of a list spec takes the same option: `{ name = "dep"; data = ...; lazydev.words = [ ]; }`.
+#
+# A library that is not a plugin (type definitions) is added directly:
+#   lazydev.libraries = [ { path = "${dir}"; files = [ ".nvim.lua" ]; } ];   # + `mods`, `words`
 {
   flake.wrappers.neovim = {
     config,
@@ -27,6 +30,22 @@
         inherit description;
       };
   in {
+    options.lazydev.libraries = mkOption {
+      default = [];
+      description = "LuaLS libraries that are not plugins, with what triggers them.";
+      type = types.listOf (types.submodule {
+        options = {
+          path = mkOption {
+            type = types.str;
+            description = "Directory of the library (its `lua/` is used when there is one).";
+          };
+          mods = strings "Module names triggering the library (`require`, `---@module`).";
+          words = strings "Lua patterns: a match in the buffer triggers the library.";
+          files = strings "File names triggering the library.";
+        };
+      });
+    };
+
     config = {
       specMods = {...}: {
         options.lazydev = {
@@ -42,7 +61,9 @@
       };
 
       # every enabled plugin, sub-specs included; the spec's pin name is `data.pname`
-      info.lazydev.library = config.specCollect (
+      info.lazydev.library =
+        config.lazydev.libraries
+        ++ config.specCollect (
         acc: spec: let
           name = spec.data.pname or null;
           ld = spec.lazydev or {};

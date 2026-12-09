@@ -94,6 +94,8 @@
         enabled);
 
       info.lsp.servers = builtins.attrNames enabled;
+      # the `lsp` global of a workspace file (plugins/core/workspace)
+      workspace.trackers.lsp = ./_workspace.lua;
       # diagnostic underlines in the severity's color (the undercurl takes `fg` when `sp` is
       # unset), purple inlay hints on no background (plugins/core/ui/colorscheme)
       on_highlights = {
