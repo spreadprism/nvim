@@ -45,6 +45,7 @@ modules/
     core/editing/puppeteer/  string -> f-string / template string, lazy (lze `ft`)
     core/editing/treesj/  split / join (`gs` / `gj`), lazy (`:TSJSplit` / `:TSJJoin`)
     core/editing/undotree/  undotree (jiaoshijie), lazy (require from <M-u>)
+    core/editing/neogen/  annotations / docstrings as luasnip snippets, lazy (require from `gca`)
     core/editing/osc52/   neovim's built-in OSC 52 clipboard over SSH (`vim.g.clipboard`), no plugin
     core/editing/luasnip/ LuaSnip (+ its jsregexp C lib, built from the `jsregexp` pin), lazy
                           (InsertEnter); snippets in
@@ -61,6 +62,7 @@ modules/
     core/ui/fold/         fold options + nvim-origami (LSP / treesitter folds, fold text), lazy
                           (DeferredUIEnter)
     core/ui/todo/         todo-comments (TODO / FIX / ... keywords in comments), lazy (DeferredUIEnter)
+    core/ui/visual-whitespace/  whitespace glyphs inside the visual selection, lazy (DeferredUIEnter)
     core/ui/scrollbar/    nvim-scrollbar (v2 config: `scrollbar` / `providers` / `exclude`), lazy
                           (DeferredUIEnter)
     core/ui/noice/        noice (cmdline, messages, notifications, LSP progress; + nui), lazy
@@ -75,6 +77,8 @@ modules/
     core/plenary/         plenary, lua library other plugins `require`; lazy (on require)
     core/workspace/       project configuration from the cwd's `.nvim.lua` (see "Workspace"): our own
                           loader, no plugin; <leader>ww, <localleader>r / t / u (reload / trust / untrust) in a `.nvim.lua` buffer; PLAN.md = its design
+    core/shada/           one shada file per global cwd (<data>/myshada), set before startup reads it,
+                          switched on a global `:cd`; no plugin
     core/direnv/          the cwd's `.envrc` env applied to `vim.env` (async `direnv export json`),
                           reloaded on a global `:cd` and when a file it depends on changes; an allowed
                           `.envrc` stays allowed when saved from nvim; :Direnv{Reload,Allow,Deny,Info}, <leader>we,
@@ -101,6 +105,10 @@ modules/
                           parts (_cli, _actions, _buffers, _picker) are loaded from the store on first
                           use; snacks picker, a switch `:cd`s + moves the buffers + `User
                           WorktrunkSwitch`; <leader>gw / gW / gc / gC / gm / gM / gx
+    git/atlas/            atlas: jira / github issues, PRs, reviews, pipelines; lazy (`:Atlas`);
+                          <leader>g{i,p,r,P,I,b}; `atlas.jira` / `atlas.github` options (views,
+                          bookmarks; Jira token from a file, e.g. sops), on with either provider's
+                          settings + a view; curl + gh on PATH
     git/diffview/         diffview-plus fork (pin `diffview`): diffs, file history, merge tool; lazy
                           (`:Diffview*`, require from <leader>gs / gd / gh and neogit); own keymaps
                           (defaults disabled), file panel highlights via `on_highlights`
@@ -114,6 +122,8 @@ modules/
                           its pin name + `specs.<name>.lazydev.{mods,words,files}`
       python/venv-selector/  venv-selector (python buffers, lazy `ft`): venv picker, restarts the LSPs
       python/dap-python/  dap-python: the `python` dap adapter (debugpy via uv), lazy (`User DapSetup`)
+      http/gooseman/      gooseman (kulala replacement): `.http` requests through curl / grpcurl /
+                          websocat, lazy (lze `ft` / `:Honk`); old kulala keymaps on <localleader>
     navigation/           one dir per plugin: hop (<M-w> / <M-;>, f F t T), tabout, marks,
                           tmux (vim-tmux-navigator, only in tmux), herdr (<C-arrows>, only with
                           `HERDR_ENV`; its rust helper `herdr-navigator` built by nix)

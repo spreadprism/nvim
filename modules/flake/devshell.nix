@@ -37,6 +37,22 @@
       nvim_dev_profile = pkgs.writeShellScriptBin "nvim_dev_profile" ''
         NVIM_PROFILE=start exec ${nvim_dev}/bin/nvim_dev "$@"
       '';
+      # gooseman's fake servers (from its pin's tests/), the targets of test/http/*.http
+      # (modules/plugins/ft/http/gooseman): `just serve` runs both.
+      gooseman = config.packages.neovim.configuration.nvim-lib.neovimPlugins.gooseman;
+      # HTTP echo on 127.0.0.1:[port] (8080): auth routes, /login, /jwt, /image, /events
+      gooseman_http_server = pkgs.writeShellScriptBin "gooseman_http_server" ''
+        exec ${pkgs.python3}/bin/python3 ${gooseman}/tests/echo_server.py "$@"
+      '';
+      # gRPC on [addr] (localhost:50051): health service + reflection, bearer auth on calls
+      gooseman_grpc_server = pkgs.buildGoModule {
+        pname = "gooseman_grpc_server";
+        version = "0";
+        src = "${gooseman}/tests/grpc_server";
+        # bump with the pin: rebuild, take the `got:` hash
+        vendorHash = "sha256-jGbhP0FEeTPLIK0fAJX3t4nlidYHfxzzb+MgtPC3SqM=";
+        postInstall = "mv $out/bin/grpc_server $out/bin/gooseman_grpc_server";
+      };
     in
       pkgs.mkShell {
         packages = with pkgs; [
@@ -45,6 +61,8 @@
           bat
           nvim_dev
           nvim_dev_profile
+          gooseman_http_server
+          gooseman_grpc_server
         ];
 
         # pre-commit: refresh the startup time in README.md (scripts/readme-startup).

@@ -1,0 +1,5 @@
+### google.ca (redirects to google.com: -L follows it)
+# @args -L
+# @expect status == 200
+# @expect headers.content-type contains text/html
+GET https://www.google.ca

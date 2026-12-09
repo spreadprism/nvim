@@ -1,4 +1,5 @@
--- Winbar, one per window:   root  dir  file ●
+-- Winbar, one per window:   root  dir  file ● (side)
+-- `(side)`: in a diffview, the rev the window shows (branch, INDEX, OURS, ...).
 -- Evaluated with the drawn window as the current one. Which windows get one is decided in
 -- ../init.lua (`disable_winbar_cb`).
 heirline.bars.winbar = {
@@ -10,4 +11,5 @@ heirline.bars.winbar = {
 	{ provider = " " },
 	heirline.components.location,
 	heirline.components.modified,
+	heirline.components.diffview,
 }

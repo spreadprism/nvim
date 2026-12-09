@@ -17,6 +17,32 @@ render:
 checkhealth pkg="":
   nvim_dev --headless "+checkhealth {{ pkg }}" "+lua io.stdout:write(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n') .. '\n')" "+qa!"
 
+# run gooseman's fake servers for test/http/*.http: HTTP echo on :18080, gRPC on :50051 (Ctrl-C stops both)
+serve:
+  #!/usr/bin/env bash
+  trap 'kill 0' EXIT
+  gooseman_http_server 18080 &
+  gooseman_grpc_server localhost:50051 &
+  wait
+
+# run test/http/{curl,grpcurl}.http headless in nvim_dev (`:Honk all`) against `just serve`'s servers, started here
+test-http:
+  #!/usr/bin/env bash
+  set -u
+  trap 'kill $(jobs -p) 2>/dev/null' EXIT
+  gooseman_http_server 18080 >/dev/null 2>&1 &
+  gooseman_grpc_server localhost:50051 >/dev/null 2>&1 &
+  for _ in $(seq 50); do
+    (exec 3<>/dev/tcp/127.0.0.1/18080 && exec 4<>/dev/tcp/127.0.0.1/50051) 2>/dev/null && break
+    sleep 0.1
+  done
+  status=0
+  for file in test/http/curl.http test/http/grpcurl.http; do
+    echo "== $file"
+    nvim_dev --headless "$file" "+Honk env local" "+Honk all" || status=1
+  done
+  exit $status
+
 # show upstream drift of the pins without writing the lock (e.g. `just look which-key`)
 look *params="":
   tack look {{ params }}

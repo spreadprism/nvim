@@ -15,4 +15,5 @@
 ---@field components table<string, Bar>
 ---@field redraw fun() redraw the statusline (scheduled): for components fed by an autocmd
 ---@field lsp? HeirlineLsp how the LSP component shows each server (./statusline/components/lsp.lua)
+---@field diffview? { file: fun(win: integer): string? } real path of a diffview diff window's file (./winbar/components/diffview.lua)
 heirline = {}

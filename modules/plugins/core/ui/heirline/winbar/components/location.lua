@@ -94,7 +94,12 @@ local function path_of(bufnr, win)
 		-- always that directory: the breadcrumb would be its name alone. Use the global cwd.
 		return require("fyler").getcwd() or "", true, vim.fn.getcwd(-1, -1)
 	end
-	return vim.api.nvim_buf_get_name(bufnr), false, vim.fn.getcwd(win)
+	local name = vim.api.nvim_buf_get_name(bufnr)
+	if vim.startswith(name, "diffview://") then
+		-- a revision diffview shows (./diffview.lua): the file it is a version of
+		name = heirline.diffview.file(win) or name
+	end
+	return name, false, vim.fn.getcwd(win)
 end
 
 ---@param path string

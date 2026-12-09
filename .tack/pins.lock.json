@@ -1,5 +1,6 @@
 {
   "$declared": {
+    "atlas": "github:emrearmagan/atlas.nvim",
     "blink.cmp": "github:Saghen/blink.cmp",
     "blink.indent": "github:Saghen/blink.indent",
     "blink.lib": "github:saghen/blink.lib",
@@ -12,6 +13,7 @@
     "flake-parts": "github:hercules-ci/flake-parts",
     "fyler": "github:FylerOrg/fyler.nvim",
     "gitsigns": "github:lewis6991/gitsigns.nvim",
+    "gooseman": "github:Kalter666/gooseman.nvim",
     "grug-far": "github:MagicDuck/grug-far.nvim",
     "heirline": "github:rebelot/heirline.nvim",
     "herdr": "github:devxplay/herdr.nvim",
@@ -28,6 +30,7 @@
     "mini.ai": "github:nvim-mini/mini.ai",
     "mini.move": "github:nvim-mini/mini.move",
     "mini.surround": "github:nvim-mini/mini.surround",
+    "neogen": "github:danymat/neogen",
     "neogit": "github:NeogitOrg/neogit",
     "neotest": "github:nvim-neotest/neotest",
     "neotest-golang": "github:fredrikaverpil/neotest-golang",
@@ -64,8 +67,22 @@
     "undotree": "github:jiaoshijie/undotree",
     "venv-selector": "github:linux-cultist/venv-selector.nvim",
     "vim-tmux-navigator": "github:christoomey/vim-tmux-navigator",
+    "visual-whitespace": "github:mcauley-penney/visual-whitespace.nvim",
     "which-key": "github:folke/which-key.nvim",
     "wrappers": "github:nix-community/nix-wrapper-modules"
+  },
+  "atlas": {
+    "type": "github",
+    "owner": "emrearmagan",
+    "repo": "atlas.nvim",
+    "rev": "6fdbb01864562823ac86b783ab7688215fce201d",
+    "narHash": "sha256-4wdiYzz4QsRpKYaK8Afqoq6PpPRWgVlbkg5rrrzFrMM=",
+    "lastModified": 1796496781,
+    "archive": {
+      "hash": "sha256-EFRj3m1AJuT+xfJYBryFSozuTANG1rxEDgJzZAr32Vk=",
+      "outHash": "sha256-Q02gxvlgLRtgnJW9VITwMCiuEs1gx7zu9KaEA3aFmBw="
+    },
+    "public": true
   },
   "blink.cmp": {
     "type": "github",
@@ -216,6 +233,19 @@
     "archive": {
       "hash": "sha256-9RT22VhKwkr4NHEH/Lrg4TOQIlym+LRJCoajAOLTaKY=",
       "outHash": "sha256-avxHt0efab2hNTsvhntc3Y2fSJCOOnBSSJ/RfFMx/7o="
+    },
+    "public": true
+  },
+  "gooseman": {
+    "type": "github",
+    "owner": "Kalter666",
+    "repo": "gooseman.nvim",
+    "rev": "42013209bb76f2cab3dc7da05f2e3e08b9782863",
+    "narHash": "sha256-GepAAi9R4cyJHyCECM8oqnDA/zX4wQt08umcVC3FbxM=",
+    "lastModified": 1790632323,
+    "archive": {
+      "hash": "sha256-nh87fCKg7cRLEV+t2WSJlPLj5Xen9g4hoTR19CaTwPo=",
+      "outHash": "sha256-WY1Zo5X81jIQ0cKSiUmkYpzcMHmY7XozGz2N7T2k5C0="
     },
     "public": true
   },
@@ -420,6 +450,19 @@
     "archive": {
       "hash": "sha256-PqjVmiWRxWJqqBKiOz0vCIhzGUbFaHPwQEoCkkKCstQ=",
       "outHash": "sha256-ECQLVE27t1ra3jqalQmQwYLXlsVRf/K9smvqP5Y8F2A="
+    },
+    "public": true
+  },
+  "neogen": {
+    "type": "github",
+    "owner": "danymat",
+    "repo": "neogen",
+    "rev": "23e7e9f883d01289ebd90e98025acc860ea26366",
+    "narHash": "sha256-4KVPEpu3xsO4htGxudmgr8zMMOzn+eJSb9kl3Ww0zTk=",
+    "lastModified": 1768068038,
+    "archive": {
+      "hash": "sha256-VV2IvTDy1rwX6ITBXIGz6XHD0mzdMrlId3EyMIzbVxg=",
+      "outHash": "sha256-y5MxA3nb33X6iyDbkZFnkOXONvzh9AmNZmpOr6ho7v8="
     },
     "public": true
   },
@@ -878,6 +921,19 @@
     "archive": {
       "hash": "sha256-QlQHuCI5Ru3ukOzSTpnQX7z2pSbkwCl9X9HvvaVMzfI=",
       "outHash": "sha256-kpb1VFt43kPHxsyB2NPFB/kPqL8lsSdMww4ALQhM0xw="
+    },
+    "public": true
+  },
+  "visual-whitespace": {
+    "type": "github",
+    "owner": "mcauley-penney",
+    "repo": "visual-whitespace.nvim",
+    "rev": "d1f8889dd09ca9b07bc3b7af7cd5d1bfb5a7ea71",
+    "narHash": "sha256-X8AVvOSnnY594tFmgi50+yYjC+A9l6UN1McoRIFJ8e8=",
+    "lastModified": 1780680613,
+    "archive": {
+      "hash": "sha256-ZyuZXnTrblhKB9B4vF3vnQ2V9t9rCk7A8rvEK/jkN3o=",
+      "outHash": "sha256-Q4Jg0g3kloo9WY4jIY/uDbYrShVTl99goUoipvDOb08="
     },
     "public": true
   },

@@ -10,12 +10,24 @@ smart-paste, quicker.
 
 ## Plugins left from `core/editing`
 
-- [x] workspace (`internal/workspace`, exrc.nvim) → `modules/plugins/core/workspace/`: the nearest
-  `.nvim.lua`, with `lsp.config` / `dap.config` and everything it does undone on reload
-  (design in its `PLAN.md`). Debug configurations are the workspace's: `dap.config("go" |
-  "python" | "rust", ...)`.
-- [ ] workspace leftovers: try it in `nvim_dev` (trust prompt, `:cd`, LSP restart, `<F5>`,
-  `:checkhealth workspace` for the which-key checks); rewrite the old-API files
-  (`~/workspace/AOC_2026/.nvim.lua`, `~/workspace/nvim` + its `test/*`); not ported: direnv /
-  devenv re-export, buffer migration, overseer disposal on `:cd`, workspace picker, `db`.
 - [ ] `langs/*.lua` leftovers, not lsp / formatter / linter: render-markdown, yaml-companion + helm-ls.nvim, nvim-jdtls (java-debug bundle).
+
+## Plugins left from the rest of the old config
+
+- [x] kulala.nvim (`plugins/kulala.lua`) → replaced by gooseman.nvim (kulala went closed-source):
+  `modules/plugins/ft/http/gooseman/`. Env files: `http-client.env.json` → `gooseman.json`.
+- [x] atlas.nvim (`core/git/atlas.lua`) → `modules/plugins/git/atlas/` (keymaps moved to the new schema).
+- [ ] symbols (`core/symbols.lua`, spreadprism/symbols.nvim): `<M-s>` / `<M-S>` pickers.
+- [x] neogen (`core/comments.lua`) → `modules/plugins/core/editing/neogen/`.
+- [x] visual-whitespace (`core/ui/buffer.lua`) → `modules/plugins/core/ui/visual-whitespace/`.
+
+## Internal modules left (`lua/internal/`)
+
+- [ ] workspace switching (`workspace/registry.lua` + `switch.lua`, workspaces.nvim): discover
+  `~/workspace/*` projects, picker → `:cd` → ordered `DirChanged` routine. `<leader>ww` now only
+  opens the `.nvim.lua`.
+- [x] per-workspace shada file (`shada.lua`) → `modules/plugins/core/shada/`.
+- [x] diffcount statusline component (`(2/5)` hunk position in diffs) →
+  `modules/plugins/core/ui/heirline/statusline/components/diffcount.lua`.
+- [ ] statusline components: copilot, crust, wc.
+- [ ] neogit helpers (`git.lua`): check against the neogit module.
