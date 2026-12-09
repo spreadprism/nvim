@@ -6,8 +6,8 @@
 --                 <localleader>cs{o,t,b} take a whole side, <localleader>d{o,t,b} take the hunk
 --   history       <CR> open, j/k, y copy the hash
 --   everywhere    <localleader>? help
--- Global: <leader>gs working tree, <leader>gd diff against a branch, <leader>gh file history
--- (visual: of the selected lines).
+-- Global: <leader>gs working tree, <leader>gd diff against a worktree (git/worktrunk's picker),
+-- <leader>gh file history (visual: of the selected lines).
 
 local cmds = {
 	"DiffviewOpen",
@@ -282,36 +282,19 @@ lze.load({
 	end,
 })
 
---- Diff the current branch (or the detached HEAD) against a picked branch. The old config
---- picked a worktree through worktrunk, not part of this config: local and remote branches.
-local function diff_against_branch()
-	local current = vim.system({ "git", "branch", "--show-current" }, { text = true }):wait()
-	if current.code ~= 0 then
-		vim.notify("diffview: not in a git repository", vim.log.levels.WARN)
-		return
-	end
-	local ours = vim.trim(current.stdout)
-	ours = ours ~= "" and ours or "HEAD"
-
-	-- full names: `refs/remotes/origin/HEAD` would shorten to a bare `origin`
-	local refs = vim.system({
-		"git",
-		"for-each-ref",
-		"--format=%(refname)",
-		"refs/heads",
-		"refs/remotes",
-	}, { text = true }):wait()
-	local branches = {}
-	for ref in vim.gsplit(refs.stdout or "", "\n", { trimempty = true }) do
-		local name = ref:gsub("^refs/heads/", ""):gsub("^refs/remotes/", "")
-		if name ~= ours and not name:match("/HEAD$") then
-			branches[#branches + 1] = name
-		end
-	end
-
-	vim.ui.select(branches, { prompt = "Diff against" }, function(theirs)
+--- Diff the branch of the worktree nvim is in (the detached HEAD without one) against a branch
+--- picked in the worktree picker (plugins/git/worktrunk: worktrees, local and remote branches).
+local function diff_against_worktree()
+	local current = worktrunk.current()
+	local ours = current and current.branch or "HEAD"
+	worktrunk.pick({ title = "Diff against", branches = true, remotes = true }, function(wt)
+		local theirs = wt.branch or (wt.head and wt.head.sha)
 		if not theirs then
-			return
+			return vim.notify("diffview: this worktree has no branch to diff against", vim.log.levels.WARN)
+		end
+		if theirs == ours then
+			-- a ref against itself is an empty view: the working tree instead
+			return vim.cmd("DiffviewOpen")
 		end
 		-- branch names may contain `%`, `#` and spaces, all expanded by `:cmd`
 		vim.cmd("DiffviewOpen " .. vim.fn.fnameescape(ours .. ".." .. theirs))
@@ -321,7 +304,7 @@ end
 wk.add({
 	{ "<leader>g", group = "git" },
 	{ "<leader>gs", "<cmd>DiffviewOpen<cr>", mode = "n", desc = "Current worktree status" },
-	{ "<leader>gd", diff_against_branch, mode = "n", desc = "Diff against branch" },
+	{ "<leader>gd", diff_against_worktree, mode = "n", desc = "Diff against worktree" },
 	{ "<leader>gh", "<cmd>DiffviewFileHistory %<cr>", mode = "n", desc = "File history of the buffer" },
 	{
 		"<leader>gh",

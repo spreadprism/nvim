@@ -97,6 +97,10 @@ modules/
                           (`:Neogit`, require); diffview as diff viewer only if its spec is enabled
     git/gitsigns/         hunk signs, line blame (<M-b>, buffer-local), lazy (DeferredUIEnter /
                           `:Gitsigns`); feeds heirline's counts and the scrollbar's git marks
+    git/worktrunk/        git worktrees through `wt` (nixpkgs), no plugin: `worktrunk` global whose
+                          parts (_cli, _actions, _buffers, _picker) are loaded from the store on first
+                          use; snacks picker, a switch `:cd`s + moves the buffers + `User
+                          WorktrunkSwitch`; <leader>gw / gW / gc / gC / gm / gM / gx
     git/diffview/         diffview-plus fork (pin `diffview`): diffs, file history, merge tool; lazy
                           (`:Diffview*`, require from <leader>gs / gd / gh and neogit); own keymaps
                           (defaults disabled), file panel highlights via `on_highlights`
