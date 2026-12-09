@@ -4,6 +4,7 @@ gh = "github:{path}"
 [all_follow]
 nixpkgs = "nixpkgs"
 nixpkgs-lib = "nixpkgs"
+flake-parts = "flake-parts"
 
 # inputs.<name> fields
 #   url             required, shorturl ok, ?rev=<sha> pins an exact commit
@@ -22,6 +23,12 @@ nixpkgs-lib = "nixpkgs"
 url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz"
 
 # INFO: nix
+# neovim nightly (master), built against our nixpkgs, as the old config did
+# (nix-community/neovim-nightly-overlay: neovim-src is its `neovim-src` input; `just update
+# neovim` moves to the latest master). Used by modules/neovim/nightly.
+[inputs.neovim]
+url = "gh:nix-community/neovim-nightly-overlay"
+
 [inputs.wrappers]
 url = "gh:nix-community/nix-wrapper-modules"
 

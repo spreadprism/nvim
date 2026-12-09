@@ -16,8 +16,22 @@
       default = false;
       description = "Add profile.nvim, its startup hook and the `<leader>=p` toggle.";
     };
+    # BUG: profile.nvim (stevearc/profile.nvim, pinned at upstream HEAD) registers a hard-coded
+    # list of autocmd events in lua/profile/autocmd.lua, including `BufModifiedSet`, which neovim
+    # nightly (0.13) no longer accepts: `nvim_create_autocmd` throws "Invalid 'event':
+    # 'BufModifiedSet'" from `instrument_autocmds()` (./startup.lua, order 1), aborting init.lua
+    # and leaving an empty trace. Patched to skip every event the running neovim doesn't know
+    # (`exists("##<event>")`), so it keeps working on stable and nightly. Drop once fixed upstream.
     config = lib.mkIf config.profiler {
-      specs.profile.data = config.nvim-lib.neovimPlugins.profile;
+      specs.profile.data = config.nvim-lib.neovimPlugins.profile.overrideAttrs (old: {
+        postPatch =
+          (old.postPatch or "")
+          + ''
+            substituteInPlace lua/profile/autocmd.lua \
+              --replace-fail 'for _, autocmd in ipairs(autocmds) do' \
+                'for _, autocmd in ipairs(vim.tbl_filter(function(e) return vim.fn.exists("##" .. e) == 1 end, autocmds)) do'
+          '';
+      });
       initLua.content = lib.mkMerge [
         (lib.mkOrder 1 (config.nvim-lib.inlineLua ./startup.lua))
         (lib.mkOrder 100000 (config.nvim-lib.inlineLua ./finish.lua))

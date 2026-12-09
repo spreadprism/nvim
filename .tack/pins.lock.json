@@ -30,6 +30,7 @@
     "neotest": "github:nvim-neotest/neotest",
     "neotest-golang": "github:fredrikaverpil/neotest-golang",
     "neotest-plenary": "github:nvim-neotest/neotest-plenary",
+    "neovim": "github:nix-community/neovim-nightly-overlay",
     "nio": "github:nvim-neotest/nvim-nio",
     "nixpkgs": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz",
     "noice": "github:folke/noice.nvim",
@@ -444,6 +445,15 @@
       "hash": "sha256-nwscGzjBjgukrjtt/VAGve7Rgc7BdJhIEGLUCDIKVsY=",
       "outHash": "sha256-EOqMbqXyTsXvTobPkhePkXcPmk6jKFAPUaAXhyqb9KU="
     },
+    "public": true
+  },
+  "neovim": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "neovim-nightly-overlay",
+    "rev": "9ba88f5b4ff993503646908d7f88b346229ab531",
+    "narHash": "sha256-mLY9Cj7IReYVJP31B4G/Bbheyr0ny8avSON06xdMWxs=",
+    "lastModified": 1796774549,
     "public": true
   },
   "nio": {
