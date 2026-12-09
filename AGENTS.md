@@ -94,6 +94,8 @@ modules/
                           no linter declared = no plugin
     debugging/            dap (`dap.adapters.<name>` option: config, aliases, packages; fires
                           `User DapSetup` when loaded), dapui, virtual-text: one dir each, lazy
+    git/neogit/           neogit (status buffer <leader>gg, popups <leader>g<localleader><key>), lazy
+                          (`:Neogit`, require); diffview as diff viewer only if its spec is enabled
     testing/neotest/      `neotest.adapters.<name>` option (lua module = pin name: config, packages),
                           <leader>u keymaps; lazy (`:Neotest`, require)
     ft/                   per filetype: `ft/<ft>/init.lua` is the body of a `FileType <ft>`
@@ -272,6 +274,11 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 - `just render`: print the generated init.lua.
 - `just profile::startup`: `nvim_dev_profile` until UIEnter, then writes the trace to
   `<repo>/profile.json` (gitignored) and quits. Needs `profiler = true;` in `nvim_dev.nix`.
+- `just profile::git [--bench] [--headless] [--repo PATH] ...` (`scripts/profile/git-ops`, scenario
+  in `git-ops.lua`): neogit simulation in nvim_dev (init, stage, commit, branch, merge + conflict,
+  stash, log, commit view; then a generated large repo; `--repo` adds a read only pass on a real
+  one). Prints per step timings (trigger -> status buffer up to date, git processes, refreshes),
+  trace in `<repo>/profile-git.json` unless `--bench`. Prompts are stubbed (no picker cost).
 - `just bench::startup`: startup benchmark. The pre-commit hook updates README.md with it;
   `SKIP_BENCH=1` skips.
 - Don't launch nvim from an agent shell; verify with `nix eval` / `nix build`.

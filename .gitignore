@@ -3,4 +3,4 @@
 # nvim_dev verbose log
 nvim_dev.log
 # trace written by `just profile::startup`
-profile.json
+profile*.json

@@ -27,6 +27,7 @@
     "mini.ai": "github:nvim-mini/mini.ai",
     "mini.move": "github:nvim-mini/mini.move",
     "mini.surround": "github:nvim-mini/mini.surround",
+    "neogit": "github:NeogitOrg/neogit",
     "neotest": "github:nvim-neotest/neotest",
     "neotest-golang": "github:fredrikaverpil/neotest-golang",
     "neotest-plenary": "github:nvim-neotest/neotest-plenary",
@@ -405,6 +406,19 @@
     "archive": {
       "hash": "sha256-PqjVmiWRxWJqqBKiOz0vCIhzGUbFaHPwQEoCkkKCstQ=",
       "outHash": "sha256-ECQLVE27t1ra3jqalQmQwYLXlsVRf/K9smvqP5Y8F2A="
+    },
+    "public": true
+  },
+  "neogit": {
+    "type": "github",
+    "owner": "NeogitOrg",
+    "repo": "neogit",
+    "rev": "0c367e58fd263505b97659343bbaa66abc0e6515",
+    "narHash": "sha256-cChGl68B+W4CJ0aF8bjIKnezW/IvosSB8YsIkRapFXY=",
+    "lastModified": 1796737716,
+    "archive": {
+      "hash": "sha256-LfsQWjm8x90qUE+xQLWRcvnRQ/EYDqNqsAGuX4DwGRc=",
+      "outHash": "sha256-b03fy+0LLQgKoTZ5lLkYH4bqO1R/agmXctd3gAGPEGw="
     },
     "public": true
   },
