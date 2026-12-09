@@ -28,6 +28,7 @@ vim.schedule(function()
 end)
 lsp.config("ws_selftest", { cmd = { "true" } })
 dap.config("ws_selftest", { name = "selftest" })
+dap.adapter("ws_selftest", { command = "override" })
 wk.add({ { "<Plug>(ws-wk)", "wk", desc = "selftest" } })
 __ws_foreign()
 ]]
@@ -118,11 +119,15 @@ function M.check()
 
 	-- what the scratch file must leave alone or put back
 	vim.keymap.set("n", "<Plug>(ws-old)", "old")
+	-- an adapter the file overrides (`dap.adapter`), registered again while it is loaded
+	local adapters = nixInfo(false, "settings", "cats", "dap") and require("dap").adapters or nil
+	if adapters then
+		adapters.ws_selftest = { type = "executable", command = "base", args = { "a" } }
+	end
 	local makeprg = vim.o.makeprg
 	-- code the file calls that is not the file: its side effects are not the workspace's
-	_G.__ws_foreign = assert(
-		loadstring('vim.keymap.set("n", "<Plug>(ws-foreign)", "foreign")', "@/workspace-selftest/foreign.lua")
-	)
+	_G.__ws_foreign =
+		assert(loadstring('vim.keymap.set("n", "<Plug>(ws-foreign)", "foreign")', "@/workspace-selftest/foreign.lua"))
 
 	-- what gets notified meanwhile (a failing hook, a tracker error) belongs in the report
 	local notify, messages = vim.notify, {}
@@ -148,6 +153,20 @@ function M.check()
 		)
 		check("lsp.config set", vim.lsp.config.ws_selftest ~= nil)
 		check("dap.config: configuration with its defaults", has_dap_config())
+		if adapters then
+			local merged = adapters.ws_selftest
+			adapters.ws_selftest = { type = "executable", command = "late", args = { "b" } }
+			local late = adapters.ws_selftest
+			check(
+				"dap.adapter: merged into the adapter, also one registered later",
+				merged.command == "override"
+					and merged.args[1] == "a"
+					and late.command == "override"
+					and late.args[1] == "b"
+			)
+		else
+			check("dap.adapter: merged into the adapter, also one registered later", nil)
+		end
 		local wk_entry = has_wk_entry()
 		check("wk.add: registered in which-key, keymap created", wk_entry and mapped("<Plug>(ws-wk)") == "wk")
 	end)
@@ -173,6 +192,12 @@ function M.check()
 		return not present
 	end
 	check("unload: dap configuration removed", gone(has_dap_config()))
+	if adapters then
+		check("unload: dap adapter put back (the last registered)", rawget(adapters, "ws_selftest").command == "late")
+		adapters.ws_selftest = nil
+	else
+		check("unload: dap adapter put back (the last registered)", nil)
+	end
 	local wk_entry = has_wk_entry()
 	if wk_entry ~= nil then
 		wk_entry = wk_entry or mapped("<Plug>(ws-wk)") ~= nil

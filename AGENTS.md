@@ -212,7 +212,8 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   `runShell`): at startup only, the nearest one from the cwd upward (not above `~` for a cwd
   under it), its directory becoming the global cwd. Only that one: parents are never loaded. Plain lua using the normal API, plus three globals: `workspace` (`root`, `file`,
   `state`, `loaded`, `reload()`), `lsp` (`vim.lsp`, with `lsp.config` / `lsp.enable` recorded) and `dap`
-  (nvim-dap + `dap.config("<type>", configs)`, which does not load dap).
+  (nvim-dap + `dap.config("<type>", configs)` and `dap.adapter("<name>", override)`, which do not
+  load dap).
 - 'exrc' stays off: our loader runs the file (`vim.secure.read`, so `:trust` applies; a trusted
   file saved from nvim stays trusted) at init.lua order 50100, on `:WorkspaceReload` (<localleader>r) and when a global
   `:cd` leads to another file. Not in a headless session. An empty file only marks the root.
@@ -311,7 +312,10 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 - Debug adapters: same pattern, `dap.adapters.<name> = { config = ...; packages = [ pkgs.foo ]; };`
   (`<name>` = the `type` of a dap configuration; `config` is a table or a lua function through
   `mkLuaInline`; `aliases` for other names). Defaults for the workspace debug configurations of
-  that type (`dap.config`): `workspace.dap.enrichers.<name> = ./_workspace_dap.lua;`.
+  that type (`dap.config`): `workspace.dap.enrichers.<name> = ./_workspace_dap.lua;`. Their LuaLS
+  type (what `dap.config("<name>", ...)` completes in a `.nvim.lua`):
+  `workspace.dap.types.<name> = { class = "dap.<Name>Configuration"; meta = ./_workspace_dap.lua; };`
+  (the class, `: workspace.dap.Config`, declared at the top of the enricher or a `---@meta` file).
 - Test adapters: same pattern, `neotest.adapters.<name> = { config = { ... }; };` (`<name>` =
   the adapter's lua module = its pin; `config` is passed to the adapter, `packages` go on PATH).
 - Generated runtime files go in the config dir with `configFiles."<rel path>" = <path>;`

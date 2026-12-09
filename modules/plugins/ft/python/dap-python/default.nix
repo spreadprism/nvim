@@ -14,6 +14,11 @@
       # a project's uv wins (the wrapper's PATH additions are suffixed)
       runtimePkgs = [pkgs.uv];
     };
+    # `dap.config("python", ...)` completes `dap.PythonConfiguration`
+    workspace.dap.types.python = {
+      class = "dap.PythonConfiguration";
+      meta = ./_workspace_dap_meta.lua;
+    };
     initLua.modules.${config.nvim-lib.moduleName ./.} = {};
   };
 }

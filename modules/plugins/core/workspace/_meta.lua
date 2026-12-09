@@ -51,32 +51,9 @@ function lsp.enable(name, enable) end
 ---@field postDebugTask? string overseer task run after the session
 ---@field [string] any anything else the adapter takes
 
----@class workspace.dap.Go : workspace.dap.Config
----@field program string a main package (its directory or one of its files): built first into `<root>/dist/<profile>/<package>`; or a built binary
----@field mode? "exec"|"debug"|"test"|"remote" default "exec"
----@field outputMode? "remote"
----@field profile? string name of the `dist/` subdirectory, default "dev"
----@field host? string `mode = "remote"`, `request = "attach"`
----@field port? string|integer `mode = "remote"`, `request = "attach"`
-
----@class workspace.dap.Rust : workspace.dap.Config
----@field pack? string cargo package to build and debug, default: the name of the workspace root
----@field profile? "debug"|"release" default "debug"
-
----@class workspace.dap.Python : workspace.dap.Config
----@field program? string script to run
----@field module? string module to run (`python -m`)
----@field justMyCode? boolean
----@field pythonPath? string default: the active venv's interpreter
-
 --- nvim-dap, loaded on first use, plus `dap.config`.
 ---@class workspace.Dap
 dap = require("dap")
 
---- Debug configurations of the workspace, removed when the workspace file is unloaded.
----@overload fun(type: "go", configs: workspace.dap.Go|workspace.dap.Go[])
----@overload fun(type: "rust", configs: workspace.dap.Rust|workspace.dap.Rust[])
----@overload fun(type: "python", configs: workspace.dap.Python|workspace.dap.Python[])
----@param type string adapter name or alias
----@param configs workspace.dap.Config|workspace.dap.Config[]
-function dap.config(type, configs) end
+-- `dap.config` itself is generated (./default.nix): one overload per `workspace.dap.types`
+-- entry, so `dap.config("rust", { ... })` completes the fields of `dap.RustConfiguration`.

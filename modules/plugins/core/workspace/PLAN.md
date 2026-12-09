@@ -156,6 +156,16 @@ Notes:
   the enricher of their type (aliases resolved: `delve` -> `go`).
 - Enrichers: `workspace.dap.enrichers.<type> = ./_workspace_dap.lua;` in the language module
   (`function(config, root)` -> a configuration or a list).
+- `dap.adapter("<name>", override)`: overrides an adapter while the workspace is loaded (a
+  table is merged into it, or into what a function adapter resolves to; a function replaces
+  it), for the name and its nix aliases. The overridden names leave `dap.adapters`' own keys
+  for a metatable (reads resolve base + overrides, writes set the base), so an adapter a plugin
+  registers later is overridden all the same; unload puts the last registered base back.
+- Types: `workspace.dap.types.<type> = { class; meta; }` in the language module. The library of
+  `.nvim.lua` buffers gets each `meta` file and a generated `dap.config` with one `---@overload`
+  per type and adapter alias, so `dap.config("rust", { ... })` completes
+  `dap.RustConfiguration` (go: `dap.GoConfiguration`, also for `delve`; python:
+  `dap.PythonConfiguration`).
   - go (`ft/go`): `mode = "exec"`, `outputMode = "remote"`; a `program` that is a main package
     is built by an overseer `preLaunchTask` into `<root>/dist/<profile>/<package>`.
   - rust (`ft/rust/rustaceanvim`): `pack` / `profile` -> `cargo build -p <pack>` as an overseer
@@ -207,7 +217,7 @@ Triggers:
 
 `modules/plugins/core/workspace/`:
 
-- `default.nix`: the `workspace.trackers` / `workspace.dap.enrichers` options (store paths in
+- `default.nix`: the `workspace.trackers` / `workspace.dap.enrichers` / `workspace.dap.types` options (store paths in
   `info.workspace`), the core trackers, the health file, the LuaLS library, the two init.lua
   chunks.
 - `init.lua` (order 1000): the `workspace` global (`root`, `file`, `loaded`, `reload`), the

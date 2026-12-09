@@ -3,6 +3,16 @@
 -- package (its directory or one of its files) is built first by an overseer task
 -- (`preLaunchTask`), into `<root>/dist/<profile>/<package>`, then debugged as a binary.
 -- `profile` (default "dev") only names that output directory.
+-- The class below is what `dap.config("go", ...)` completes in a `.nvim.lua`
+-- (`workspace.dap.types.go`, ./default.nix).
+
+---@class dap.GoConfiguration : workspace.dap.Config
+---@field program string a main package (its directory or one of its files): built first into `<root>/dist/<profile>/<package>`; or a built binary
+---@field mode? "exec"|"debug"|"test"|"remote" default "exec"
+---@field outputMode? "remote"
+---@field profile? string name of the `dist/` subdirectory, default "dev"
+---@field host? string `mode = "remote"`, `request = "attach"`
+---@field port? string|integer `mode = "remote"`, `request = "attach"`
 
 --- Whether `path` is a go source file declaring `package main`.
 ---@param path string
@@ -68,7 +78,7 @@ local function main_package_dir(program)
 	return nil
 end
 
----@param config dap.Configuration
+---@param config dap.GoConfiguration
 ---@param root string workspace root
 ---@return dap.Configuration|dap.Configuration[]
 return function(config, root)

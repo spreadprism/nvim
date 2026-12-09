@@ -44,6 +44,27 @@
         files returning `function(config, root)` -> a configuration or a list of them.
       '';
     };
+    options.workspace.dap.types = mkOption {
+      default = {};
+      example = lib.literalExpression ''{ rust = { class = "dap.RustConfiguration"; meta = ./_workspace_dap.lua; }; }'';
+      description = ''
+        LuaLS types of the workspace debug configurations, by adapter name: `dap.config("<name>",
+        ...)` in a `.nvim.lua` completes the fields of `class` (declared in `meta`, extending
+        `workspace.dap.Config`). The adapter's aliases (`dap.adapters.<name>.aliases`) too.
+      '';
+      type = types.attrsOf (types.submodule {
+        options = {
+          class = mkOption {
+            type = types.str;
+            description = "Class of a configuration of this type.";
+          };
+          meta = mkOption {
+            type = types.path;
+            description = "Lua file declaring `class` (an enricher, or a `---@meta` file).";
+          };
+        };
+      });
+    };
 
     config = {
       workspace.trackers = {
@@ -82,9 +103,47 @@
           '';
         }
       ];
-      lazydev.libraries = [
+      # the types of a `.nvim.lua`: ./_meta.lua, each `workspace.dap.types` file, and `dap.config`
+      # with one overload per type and alias
+      lazydev.libraries = let
+        overloads = lib.concatLists (lib.mapAttrsToList (name: t:
+          map (n: "---@overload fun(type: \"${n}\", configs: ${t.class}|${t.class}[])")
+          ([name] ++ lib.attrByPath ["dap" "adapters" name "aliases"] [] config))
+        cfg.dap.types);
+        adapterNames = lib.unique (lib.concatLists (lib.mapAttrsToList (name: a: [name] ++ a.aliases)
+            (lib.attrByPath ["dap" "adapters"] {} config))
+          ++ builtins.attrNames cfg.dap.types);
+        dapConfig = ''
+          ---@meta
+          -- generated (plugins/core/workspace/default.nix) from `dap.adapters` and `workspace.dap.types`
+
+          ---@alias workspace.dap.AdapterName ${lib.concatMapStringsSep "|" (n: ''"${n}"'') adapterNames}|string
+
+          --- Override an adapter while the workspace is loaded: a table is merged into it (into
+          --- what a function adapter resolves to), a function replaces it. Aliases included
+          --- (`go` / `delve`), also when the adapter is registered later.
+          ---@param name workspace.dap.AdapterName
+          ---@param adapter dap.ExecutableAdapter|dap.ServerAdapter|table|fun(callback: fun(adapter: dap.Adapter), config: dap.Configuration, parent?: dap.Session)
+          function dap.adapter(name, adapter) end
+
+          --- Debug configurations of the workspace, removed when the workspace file is unloaded.
+          ${lib.concatStringsSep "\n" overloads}
+          ---@param type string adapter name or alias
+          ---@param configs workspace.dap.Config|workspace.dap.Config[]
+          function dap.config(type, configs) end
+        '';
+        library = pkgs.runCommand "workspace-meta" {} ''
+          mkdir -p $out/lua/workspace/dap
+          cp ${./_meta.lua} $out/lua/workspace/meta.lua
+          cp ${pkgs.writeText "dap.lua" dapConfig} $out/lua/workspace/dap.lua
+          ${lib.concatStrings (lib.mapAttrsToList (name: t: ''
+              cp ${t.meta} $out/lua/workspace/dap/${name}.lua
+            '')
+            cfg.dap.types)}
+        '';
+      in [
         {
-          path = "${pkgs.writeTextDir "lua/workspace/meta.lua" (builtins.readFile ./_meta.lua)}";
+          path = "${library}";
           files = [".nvim.lua"];
         }
       ];
