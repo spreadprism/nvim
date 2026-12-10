@@ -4,3 +4,5 @@
 nvim_dev.log
 # trace written by `just profile::startup`
 profile*.json
+# per-cwd shada (core/shada)
+.nvim/

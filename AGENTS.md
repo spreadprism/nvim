@@ -77,10 +77,10 @@ modules/
     core/plenary/         plenary, lua library other plugins `require`; lazy (on require)
     core/workspace/       project configuration from the cwd's `.nvim.lua` (see "Workspace"): our own
                           loader, no plugin; <leader>ww, <localleader>r / t / u (reload / trust / untrust) in a `.nvim.lua` buffer; PLAN.md = its design
-    core/shada/           one shada file per global cwd (<data>/myshada), set before startup reads it,
+    core/shada/           one shada file per global cwd (<cwd>/.nvim/shada, dir made on write), set before startup reads it,
                           switched on a global `:cd`; no plugin
-    core/direnv/          the cwd's `.envrc` env applied to `vim.env` (async `direnv export json`),
-                          reloaded on a global `:cd` and when a file it depends on changes; an allowed
+    core/direnv/          the cwd's `.envrc` env applied to `vim.env` (async `direnv export json`, first
+                          load on UIEnter), reloaded on a global `:cd` and when a file it depends on changes; an allowed
                           `.envrc` stays allowed when saved from nvim; :Direnv{Reload,Allow,Deny,Info}, <leader>we,
                           <localleader>r / t / u in an `.envrc` buffer; no plugin
     core/symbols/         shared glyphs (git states, diagnostics, separators) as nix data,

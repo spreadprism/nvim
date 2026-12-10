@@ -206,12 +206,18 @@ end
 
 local group = vim.api.nvim_create_augroup("direnv", { clear = true })
 
+-- The first load waits for UIEnter: spawning `direnv` costs ~3 ms, off the startup path. Until
+-- then a global `:cd` (`nvim --workspace`) has nothing to do: the first load reads the cwd of
+-- that moment. Headless: no UI, no first load (as before), `:cd`s load.
+local headless = vim.list_contains(vim.v.argv, "--headless")
+local started = headless
+
 vim.api.nvim_create_autocmd("DirChanged", {
 	group = group,
 	desc = "load the env of the new cwd",
 	callback = function(args)
 		-- only a global `:cd`, like the workspace (fyler `:tcd`s to the tree it shows)
-		if args.match == "global" then
+		if args.match == "global" and started then
 			vim.schedule(direnv.reload)
 		end
 	end,
@@ -259,8 +265,16 @@ vim.api.nvim_create_autocmd("BufWritePost", {
 	end,
 })
 
-if enabled and not vim.list_contains(vim.v.argv, "--headless") then
-	direnv.reload()
+if enabled and not headless then
+	vim.api.nvim_create_autocmd("UIEnter", {
+		group = group,
+		once = true,
+		desc = "first load of the cwd's env",
+		callback = function()
+			started = true
+			vim.schedule(direnv.reload)
+		end,
+	})
 end
 
 -- [[ commands ]]
