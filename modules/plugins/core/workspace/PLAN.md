@@ -40,7 +40,7 @@ vim.o.makeprg = "just"
 
 | # | Question | Decision |
 |---|----------|----------|
-| 1 | Loader | Our own, at startup and on reload. `'exrc'` stays off (else neovim runs the file a second time); trust still through `vim.secure.read()` |
+| 1 | Loader | Our own, at startup and on reload. `'exrc'` stays off (else neovim runs the file a second time); trust still `:trust`'s database, checked without `vim.secure.read()`'s prompt |
 | 2 | Per-workspace LSP settings | `lsp.config`: runtime `vim.lsp.config`, only from workspaces |
 | 3 | Undo on reload | Automatic, through one tracker per kind of side effect (pluggable) |
 | 4 | Workspace list / picker | None for now (no workspaces.nvim, no registry) |
@@ -184,12 +184,12 @@ Notes:
   it fires finds the same file: no reload). `.nvimrc` / `.exrc` are
   not supported.
 - **Empty file**: only marks the root; the core is not loaded.
-- **Run**: `vim.secure.read()` (untrusted: prompt, not run), then
+- **Run**: trusted (`:trust` database + hash, no prompt) or not run, state `untrusted`, then
   `loadstring(content, "@" .. path)` under `xpcall` inside its window. An error is notified;
   what ran before it stays in the journal, undone by the next unload.
 - **Startup**: a chunk at init.lua order 50100, right after the lze flush (50000): in a
   `.nvim.lua`, `lze.load` registers directly, `wk.add` waits for which-key, dap is not loaded.
-  Skipped with `--headless` (an untrusted file would prompt with nobody to answer).
+  Skipped with `--headless` (scripts and `:checkhealth` stay free of project code).
 - **Unload**: the journal in reverse. **Reload** = unload + load, then the `after_load` hooks
   (lsp restart).
 
@@ -252,7 +252,7 @@ Verified:
 
 Not verified yet (needs a real session, `nvim_dev` in `test/` with `test/.nvim.lua`):
 
-- the startup load and the trust prompt, `:WorkspaceReload`, a global `:cd` in and out, the
+- the startup load, an untrusted file (not run, no prompt), `:WorkspaceReload`, a global `:cd` in and out, the
   save notification, the two keymaps;
 - the which-key tracker (`:checkhealth workspace` checks it there: which-key only starts on
   VimEnter, after a headless `+checkhealth`);

@@ -97,6 +97,13 @@ modules/
                           no linter declared = no plugin
     debugging/            dap (`dap.adapters.<name>` option: config, aliases, packages; fires
                           `User DapSetup` when loaded), dapui, virtual-text: one dir each, lazy
+    database/             database workbench (PLAN.md): the dbab frontend copied in (./lua, module
+                          `database`) on a Go engine (./engine, built by nix); lazy (`:Database*`,
+                          <leader>bb); `db.connection` workspace tracker + types; blink source in
+                          sql buffers. Grid lines carry a concealed row id (`/<n> `, ui/rowid):
+                          editing diffs by id (edit = UPDATE, line gone = DELETE, line without
+                          id = INSERT); `<CR>` / `<Tab>` open a cell in a float; `gy` / `gY`
+                          yank as JSON, `y` is Vim's yank minus the ids
     git/neogit/           neogit (status buffer <leader>gg, popups <leader>g<localleader><key>), lazy
                           (`:Neogit`, require); diffview as diff viewer only if its spec is enabled
     git/gitsigns/         hunk signs, line blame (<M-b>, buffer-local), lazy (DeferredUIEnter /
@@ -231,18 +238,20 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 
 - The cwd's `.nvim.lua` is the workspace file. `nvim --workspace` (consumed by the wrapper,
   `runShell`): at startup only, the nearest one from the cwd upward (not above `~` for a cwd
-  under it), its directory becoming the global cwd. Only that one: parents are never loaded. Plain lua using the normal API, plus three globals: `workspace` (`root`, `file`,
-  `state`, `loaded`, `reload()`), `lsp` (`vim.lsp`, with `lsp.config` / `lsp.enable` recorded) and `dap`
+  under it), its directory becoming the global cwd. Only that one: parents are never loaded. Plain lua using the normal API, plus four globals: `workspace` (`root`, `file`,
+  `state`, `loaded`, `reload()`), `lsp` (`vim.lsp`, with `lsp.config` / `lsp.enable` recorded), `dap`
   (nvim-dap + `dap.config("<type>", configs)` and `dap.adapter("<name>", override)`, which do not
-  load dap).
-- 'exrc' stays off: our loader runs the file (`vim.secure.read`, so `:trust` applies; a trusted
+  load dap) and `db` (`db.connection("mysql" | "postgres", conn)`: a dbab connection, typed per
+  database; does not load dbab).
+- 'exrc' stays off: our loader runs the file only if it is trusted (`:trust`'s database, checked
+  without a prompt: an untrusted file is just not run, the statusline shows it; a trusted
   file saved from nvim stays trusted) at init.lua order 50100, on `:WorkspaceReload` (<localleader>r) and when a global
   `:cd` leads to another file. Not in a headless session. An empty file only marks the root.
 - Everything the file does is recorded in a journal and undone, last first, before it runs
   again. One tracker per kind of side effect, declared by the module that owns the feature:
   `workspace.trackers.<name> = ./_workspace.lua;` (a lua file returning `function(ws)`, API in
   `_core.lua`). Current: autocmd (+ `vim.schedule` / `defer_fn`), keymap, usercmd, options
-  (+ `vim.g`), lsp, dap, which-key.
+  (+ `vim.g`), lsp, dap, db, which-key.
 - A call is the workspace's only when the nearest lua frame that is not neovim's runtime is the
   workspace file (or a callback it defined). What a plugin does when the file calls it is not
   recorded. A new kind of side effect (`vim.env`, highlights, ...) = a new tracker.

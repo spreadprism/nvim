@@ -1,6 +1,6 @@
 -- Completion. Ported from the old config without what this one doesn't have yet: crust's
 -- ghost text (<M-l>, the <M-a>/<M-j>/<M-k> crust branches), the git / conventional commits /
--- dbab / crust sources. See TODO.md. Snippets come from luasnip (plugins/core/editing/luasnip).
+-- crust sources. See TODO.md. The database workbench's source when it is in the config. Snippets come from luasnip (plugins/core/editing/luasnip).
 
 local cmp_kinds = {
 	Text = "",
@@ -216,6 +216,38 @@ lze.load({
 				}),
 			},
 		}
+		-- database (plugins/database): tables / columns of the workbench's connection, in its
+		-- editors. Through a stand-in module: blink requires a source's module before asking
+		-- whether it is enabled, which would load the workbench on the first completion of any
+		-- sql buffer.
+		if nixInfo(false, "settings", "cats", "database") then
+			package.preload["blink-database"] = function()
+				local Source = {}
+				Source.__index = Source
+				function Source.new()
+					return setmetatable({}, Source)
+				end
+				function Source:source()
+					self.real = self.real or require("blink_database").new()
+					return self.real
+				end
+				function Source:enabled()
+					return package.loaded.database ~= nil and self:source():enabled()
+				end
+				function Source:get_trigger_characters()
+					return package.loaded.database and self:source():get_trigger_characters() or {}
+				end
+				function Source:get_completions(context, callback)
+					return self:source():get_completions(context, callback)
+				end
+				return Source
+			end
+			config.sources.per_filetype.sql = vim.list_extend(vim.deepcopy(config.sources.default), { "database" })
+			config.sources.providers.database = {
+				name = "database",
+				module = "blink-database",
+			}
+		end
 		require("blink.cmp").setup(config)
 	end,
 })

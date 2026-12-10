@@ -21,10 +21,41 @@ local function set_state(state)
 	vim.api.nvim_exec_autocmds("User", { pattern = "WorkspaceState", modeline = false })
 end
 
+-- Whether `path` is in the trust database (`:trust`) with its current content: what
+-- `vim.secure.read` checks, without its prompt. The only trust check: an untrusted file is not
+-- run, the statusline shows it, nothing asks.
+---@param path string
+---@return boolean
+local function is_trusted(path)
+	local full = vim.uv.fs_realpath(path)
+	if not full then
+		return false
+	end
+	local db = io.open(vim.fn.stdpath("state") .. "/trust", "r")
+	if not db then
+		return false
+	end
+	local trusted
+	for line in db:lines() do
+		local hash, file = line:match("^(%S+) (.+)$")
+		if file == full then
+			trusted = hash
+		end
+	end
+	db:close()
+	local file = trusted and trusted ~= "!" and io.open(full, "rb")
+	if not file then
+		return false
+	end
+	local content = file:read("*a")
+	file:close()
+	return vim.fn.sha256(content) == trusted
+end
+
 local core
 local function get_core()
 	if not core then
-		core = assert(loadfile(info.core))({ info = info, workspace = workspace })
+		core = assert(loadfile(info.core))({ info = info, workspace = workspace, is_trusted = is_trusted })
 	end
 	return core
 end
@@ -111,35 +142,6 @@ vim.api.nvim_create_autocmd("DirChanged", {
 	end,
 })
 
--- Whether `path` is in the trust database with its current content: what `vim.secure.read`
--- checks, without its prompt.
----@param path string
----@return boolean
-local function is_trusted(path)
-	local full = vim.uv.fs_realpath(path)
-	if not full then
-		return false
-	end
-	local db = io.open(vim.fn.stdpath("state") .. "/trust", "r")
-	if not db then
-		return false
-	end
-	local trusted
-	for line in db:lines() do
-		local hash, file = line:match("^(%S+) (.+)$")
-		if file == full then
-			trusted = hash
-		end
-	end
-	db:close()
-	local file = trusted and trusted ~= "!" and io.open(full, "rb")
-	if not file then
-		return false
-	end
-	local content = file:read("*a")
-	file:close()
-	return vim.fn.sha256(content) == trusted
-end
 
 -- An edit changes the file's hash, so it is not trusted any more. Saved from here, a file that
 -- was trusted stays trusted: the new content is the user's own. One that was not (new, never
@@ -232,7 +234,7 @@ vim.api.nvim_create_user_command("WorkspaceUntrust", function()
 		return warn(err)
 	end
 	if is_workspace_file(path) then
-		-- what it did is undone; not `reload`, which would prompt for the file just untrusted
+		-- what it did is undone (a `reload` would do the same, through a lookup of the file)
 		if core then
 			core.unload()
 		end

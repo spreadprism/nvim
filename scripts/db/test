@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Run the database workbench's lua specs (modules/plugins/database/tests) headless, in the
+# neovim of the working tree (nvim_dev.nix applied), one neovim per spec file.
+#   scripts/db/test                 every spec
+#   scripts/db/test ui/sticky       the specs whose path contains "ui/sticky"
+# DATABASE_TEST_POSTGRES / DATABASE_TEST_MYSQL (set by `just test-db-integration`) enable the
+# specs that need the servers of test/compose.yaml; SQLite ones always run.
+set -uo pipefail
+
+root=$(git rev-parse --show-toplevel)
+tests="$root/modules/plugins/database/tests"
+git -C "$root" add -A
+nvim=$(nix build --no-link --print-out-paths "$root#neovim-dev" 2>/dev/null)/bin/nvim
+[ -x "$nvim" ] || { echo "could not build neovim-dev" >&2; exit 1; }
+
+# a parent neovim's environment would be used instead of ours
+unset VIMINIT VIMRUNTIME VIM MYVIMRC NVIM NVIM_SYSTEM_RPLUGIN_MANIFEST NVIM_WRAPPER_PATH_NIX
+# specs must not touch the user's saved queries and history
+export XDG_DATA_HOME XDG_STATE_HOME
+XDG_DATA_HOME=$(mktemp -d)
+XDG_STATE_HOME=$(mktemp -d)
+trap 'rm -rf "$XDG_DATA_HOME" "$XDG_STATE_HOME"' EXIT
+
+failed=0 ran=0
+while IFS= read -r spec; do
+  case "$spec" in *"${1:-}"*) ;; *) continue ;; esac
+  ran=$((ran + 1))
+  out=$(cd "$root/test" && DATABASE_TESTS="$tests" timeout 120 "$nvim" --headless \
+    -c "lua package.path = vim.env.DATABASE_TESTS .. '/?.lua;' .. package.path" \
+    -c "lua require('plenary.busted').run('$spec')" 2>&1)
+  status=$?
+  name=${spec#"$tests"/}
+  if [ $status -eq 0 ]; then
+    echo "ok    $name  ($(grep -c 'Success' <<<"$out" || true) passed)"
+  else
+    failed=$((failed + 1))
+    echo "FAIL  $name  (exit $status)"
+    echo "$out" | grep -vE '^\s*$|^Success|^=+$|^Testing:' | sed 's/^/      /' | head -60
+  fi
+done < <(find "$tests" -name '*_spec.lua' | sort)
+
+echo
+echo "$ran spec files, $failed failed"
+[ $failed -eq 0 ]

@@ -30,6 +30,9 @@ lsp.config("ws_selftest", { cmd = { "true" } })
 dap.config("ws_selftest", { name = "selftest" })
 dap.adapter("ws_selftest", { command = "override" })
 wk.add({ { "<Plug>(ws-wk)", "wk", desc = "selftest" } })
+if db then
+	db.connection("postgres", { name = "ws_selftest", username = "u", password = "p" })
+end
 __ws_foreign()
 ]]
 
@@ -46,6 +49,20 @@ end
 ---@param name string
 local function has_group(name)
 	return (pcall(vim.api.nvim_get_autocmds, { group = name }))
+end
+
+---@return boolean? nil when the database workbench is not installed
+local function has_db_connection()
+	local registry = package.loaded["workspace-db"]
+	if not registry then
+		return nil
+	end
+	for _, entry in ipairs(registry.entries) do
+		if entry.name == "ws_selftest" then
+			return entry.url == "postgres://ws_selftest" and entry.params.username == "u"
+		end
+	end
+	return false
 end
 
 ---@return boolean? nil when dap is not installed
@@ -167,6 +184,7 @@ function M.check()
 		else
 			check("dap.adapter: merged into the adapter, also one registered later", nil)
 		end
+		check("db.connection: workspace connection stored", has_db_connection())
 		local wk_entry = has_wk_entry()
 		check("wk.add: registered in which-key, keymap created", wk_entry and mapped("<Plug>(ws-wk)") == "wk")
 	end)
@@ -192,6 +210,7 @@ function M.check()
 		return not present
 	end
 	check("unload: dap configuration removed", gone(has_dap_config()))
+	check("unload: db connection removed", gone(has_db_connection()))
 	if adapters then
 		check("unload: dap adapter put back (the last registered)", rawget(adapters, "ws_selftest").command == "late")
 		adapters.ws_selftest = nil

@@ -21,6 +21,9 @@ smart-paste, quicker.
 - [x] neogen (`core/comments.lua`) → `modules/plugins/core/editing/neogen/`.
 - [x] visual-whitespace (`core/ui/buffer.lua`) → `modules/plugins/core/ui/visual-whitespace/`.
 
+- [x] dbab (`plugins/database.lua`, fork `new_features`) + `internal/workspace/db` →
+  `modules/plugins/database/dbab/`: `db.connection("mysql" | "postgres", {...})` in `.nvim.lua`.
+
 ## Internal modules left (`lua/internal/`)
 
 - [ ] workspace switching (`workspace/registry.lua` + `switch.lua`, workspaces.nvim): discover

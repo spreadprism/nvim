@@ -8,7 +8,7 @@
 --                neovim's runtime, C or this code is the workspace file. Code the file merely
 --                calls (a plugin, a required module) is not: its side effects are its own.
 --   trackers     one lua file per kind of side effect (`workspace.trackers`, ./default.nix)
-local host = ... ---@type { info: table, workspace: Workspace }
+local host = ... ---@type { info: table, workspace: Workspace, is_trusted: fun(path: string): boolean }
 local info, W = host.info, host.workspace
 local levels = vim.log.levels
 
@@ -239,12 +239,20 @@ function M.run(path, content)
 	return ok
 end
 
---- Run the workspace file if it is trusted (`:h trust`; prompts when it is not).
+--- Run the workspace file if it is trusted (`:h trust`). An untrusted one is not run, without a
+--- prompt: the state (statusline) says so, `:trust` / `:WorkspaceTrust` runs it.
 ---@param path string
 ---@param on_run? fun() called once the file is known to be trusted, right before it runs
 ---@return "untrusted"|"failed"|"loaded"
 function M.load(path, on_run)
-	local content = vim.secure.read(path)
+	if not host.is_trusted(path) then
+		return "untrusted"
+	end
+	local file = io.open(path, "rb")
+	local content = file and file:read("*a")
+	if file then
+		file:close()
+	end
 	if type(content) ~= "string" then
 		return "untrusted"
 	end
