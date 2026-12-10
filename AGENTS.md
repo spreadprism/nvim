@@ -104,6 +104,8 @@ modules/
                           editing diffs by id (edit = UPDATE, line gone = DELETE, line without
                           id = INSERT); `<CR>` / `<Tab>` open a cell in a float; `gy` / `gY`
                           yank as JSON, `y` is Vim's yank minus the ids
+    codecompanion/        codecompanion (AI chat / inline / ACP agents, copilot adapter by default),
+                          lazy (`:CodeCompanion*`, require from <leader>a*); blink source self-registers
     git/neogit/           neogit (status buffer <leader>gg, popups <leader>g<localleader><key>), lazy
                           (`:Neogit`, require); diffview as diff viewer only if its spec is enabled
     git/gitsigns/         hunk signs, line blame (<M-b>, buffer-local), lazy (DeferredUIEnter /

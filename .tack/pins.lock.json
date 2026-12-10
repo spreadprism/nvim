@@ -5,6 +5,7 @@
     "blink.indent": "github:Saghen/blink.indent",
     "blink.lib": "github:saghen/blink.lib",
     "blink.pairs": "github:Saghen/blink.pairs",
+    "codecompanion": "github:olimorris/codecompanion.nvim",
     "conform": "github:stevearc/conform.nvim",
     "dap": "github:mfussenegger/nvim-dap",
     "dap-python": "github:mfussenegger/nvim-dap-python",
@@ -133,6 +134,19 @@
     "archive": {
       "hash": "sha256-UpuCP7XGxGSfUs5O6VPzYZVB2xoU+oyyDOJihQDn1F8=",
       "outHash": "sha256-BL8fUjjLU9Ifgin6Vu/MG4g3BU6XsBJE9TlpK55Fz9Y="
+    },
+    "public": true
+  },
+  "codecompanion": {
+    "type": "github",
+    "owner": "olimorris",
+    "repo": "codecompanion.nvim",
+    "rev": "aa3b23e01fd192f7fa61edb4e84003102645095f",
+    "narHash": "sha256-EbNr7uEqyadzUATRj9kKOvHpR9NRU0x0MLIPy/AYHvk=",
+    "lastModified": 1796675439,
+    "archive": {
+      "hash": "sha256-DsI9qvjS2IpXhz1U1nqa4U0mHXFvfZClDPvi0T23hyQ=",
+      "outHash": "sha256-PPc5pWBtQprJ5Za6IPzTJWMThgtdelVZsJfKHY1O3PM="
     },
     "public": true
   },
