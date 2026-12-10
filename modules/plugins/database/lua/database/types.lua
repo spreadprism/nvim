@@ -61,8 +61,17 @@
 
 ---@alias Database.HeaderAlign "fit"|"full"
 
+---@class Database.ResultPlaceholders
+---@field name? string[]|table<string, string> Column names (replaced by "•••"), or name -> text
+---@field ft? table<string, string> Kind (`json`, `binary`, ...) or type name (`jsonb`) -> text
+--- (only a value longer than `max_width` is replaced)
+
 ---@class Database.ResultConfig
----@field max_width number Maximum grid width
+---@field max_width number|false Display cells of a column's content (and header); longer is replaced or cut with "…"
+---@field placeholders? Database.ResultPlaceholders What a value longer than max_width becomes, per column
+---@field page_size? number Rows shown at a time
+---@field max_rows? number Rows the engine keeps of one result
+---@field max_cell? number Bytes of one value sent to the editor
 ---@field max_height number Maximum grid height
 ---@field show_line_number boolean Show line numbers in result grid
 ---@field header_align Database.HeaderAlign Winbar metadata alignment ("fit" = align to grid, "full" = align to window edge)
@@ -133,7 +142,14 @@
 
 ---@class Database.ResultKeymaps
 ---@field open_cell string|string[] Open the cell under the cursor in a float (again: close it)
+---@field view_floating string|string[]|false The cell in a float, formatted (edited like `open_cell`); like a hover (again: enter it)
 ---@field yank_row string Yank current row as JSON
+---@field copy_json string|string[]|false Another key for yank_row
+---@field clear_modifications string|string[]|false Drop the unsaved edits of the page
+---@field right_cell string|string[]|false Next cell
+---@field left_cell string|string[]|false Previous cell
+---@field up_cell string|string[]|false Cell above
+---@field down_cell string|string[]|false Cell below
 ---@field yank_all string Yank all rows as JSON
 ---@field next_page string
 ---@field prev_page string
@@ -194,6 +210,12 @@
 ---@field rows string[][] Row data (each row is array of cell values)
 ---@field row_count number Total number of rows
 ---@field raw string Raw query output
+---@field types? string[] Column types
+---@field classes? string[] Column kinds (number, string, json, ...)
+---@field cut? table<integer, table<integer, boolean>> Cells the engine cut
+---@field views? Database.CellView[] How each column is shown in the grid (`parser.mask`)
+---@field shown? table<integer, string[]> Text of each cell in the grid, row 0 the header
+---@field masked? table<integer, table<integer, "placeholder"|"short">> Cells not shown whole
 
 ---@class Database.QueryTab
 ---@field buf number Buffer number

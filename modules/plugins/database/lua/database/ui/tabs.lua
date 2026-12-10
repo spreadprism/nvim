@@ -77,7 +77,8 @@ local function render_tabbar()
 
 		local tab_parts = {}
 
-		local icon_hl = is_active and "DatabaseTabActiveIcon" or (tab.is_saved and "DatabaseTabIconSaved" or "DatabaseTabIconUnsaved")
+		local icon_hl = is_active and "DatabaseTabActiveIcon"
+			or (tab.is_saved and "DatabaseTabIconSaved" or "DatabaseTabIconUnsaved")
 		table.insert(tab_parts, "%#" .. icon_hl .. "#" .. string.rep(" ", TAB_PADDING) .. icon .. "%*")
 
 		local name_hl = is_active and "DatabaseTabActive" or "DatabaseTabInactive"
@@ -202,6 +203,52 @@ function M._do_close_tab()
 	if tab.buf and vim.api.nvim_buf_is_valid(tab.buf) then
 		pcall(vim.api.nvim_buf_delete, tab.buf, { force = true })
 	end
+end
+
+--- The only tab, when it is an empty scratch one (never saved, nothing typed in it): what a
+--- query opened from the saved queries or the history takes the place of.
+---@return Database.QueryTab|nil
+local function lone_empty_scratch()
+	if #M.query_tabs ~= 1 then
+		return nil
+	end
+	local tab = M.query_tabs[1]
+	if tab.is_saved or not (tab.buf and vim.api.nvim_buf_is_valid(tab.buf)) then
+		return nil
+	end
+	for _, line in ipairs(vim.api.nvim_buf_get_lines(tab.buf, 0, -1, false)) do
+		if line:match("%S") then
+			return nil
+		end
+	end
+	return tab
+end
+
+--- `create_new_tab`, but the only tab is used instead when it is an empty scratch one: the
+--- query is put in it (no second tab next to an empty `query-1`).
+---@param name? string
+---@param content? string
+---@param conn_name? string
+---@param is_saved? boolean
+---@return number tab_index
+function M.open_tab(name, content, conn_name, is_saved)
+	local scratch = lone_empty_scratch()
+	if not scratch then
+		return M.create_new_tab(name, content, conn_name, is_saved)
+	end
+	-- a saved query gives the tab its name; a history query keeps the scratch one
+	if name then
+		scratch.name = name
+	end
+	scratch.is_saved = is_saved or false
+	scratch.conn_name = conn_name or scratch.conn_name
+	vim.api.nvim_buf_set_lines(scratch.buf, 0, -1, false, content and vim.split(content, "\n") or { "" })
+	-- as a fresh tab: not modified (the buffer's on_lines has just marked it)
+	scratch.modified = false
+	vim.bo[scratch.buf].modified = false
+	-- shows it, renames its buffer, redraws the tab bar and the sidebar
+	M.switch_tab(1)
+	return 1
 end
 
 ---@param name? string

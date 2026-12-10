@@ -1,4 +1,6 @@
 ---@meta
+---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field
+-- (this file is also loaded as its own store copy, a lazydev library: every definition twice)
 -- What a workspace file (`.nvim.lua`, plugins/core/workspace) can use on top of the normal API.
 -- A LuaLS library for `.nvim.lua` buffers (lazydev), never run. Self-contained: the classes
 -- below do not need nvim-dap's types to be loaded.

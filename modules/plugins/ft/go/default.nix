@@ -1,13 +1,19 @@
 # go: gopls (lsp), gofumpt (conform), golangci-lint (nvim-lint), neotest-golang (neotest),
 # delve (dap, ./_delve.lua) and the treesitter grammars.
 # golangcilint is replaced by ./_golangcilint.lua (see there). `go` itself comes from the
-# project (the wrapper's PATH additions are suffixed: a devshell's tools win).
+# project; nixpkgs' go is only a fallback (the wrapper's PATH additions are suffixed: a
+# devshell's tools win), without it lspconfig's gopls `root_dir` (`go env`) throws.
 {
   flake.wrappers.neovim = {
     lib,
     pkgs,
     ...
   }: {
+    # fallback toolchain, after the project's on PATH
+    specs.go-toolchain = {
+      data = null;
+      runtimePkgs = [pkgs.go];
+    };
     lsp.servers.gopls = {
       package = pkgs.gopls;
       config.settings.gopls = {

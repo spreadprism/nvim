@@ -1,4 +1,6 @@
 ---@meta
+---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field
+-- (this file is also loaded as its own store copy, a lazydev library: every definition twice)
 -- What `dap.config("python", ...)` completes in a `.nvim.lua` (`workspace.dap.types.python`,
 -- ./default.nix). Types only: python configurations have no enricher.
 

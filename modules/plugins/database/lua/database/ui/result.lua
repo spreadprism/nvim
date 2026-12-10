@@ -22,6 +22,9 @@ local RESULT_FIELDS = {
 	last_conn_name = true,
 	last_timestamp = true,
 	last_result_width = true,
+	-- the grid as rendered, by row id (0: the header): `lines[id]`, `spans[id]` (byte
+	-- offsets of each cell's text on its line, hidden id included)
+	last_grid = true,
 	run = true,
 }
 
@@ -82,7 +85,7 @@ local function render_result_lines(result, widths)
 	local digits = #tostring(math.max(#result.rows, 1))
 
 	---@param id integer
-	---@param cells any[]
+	---@param cells any[] what the cells show (`parser.mask`), or their values
 	local function add(id, cells)
 		local prefix = parser.id_prefix(id, digits)
 		local line, cell_spans = parser.render_row(cells, widths)
@@ -94,12 +97,13 @@ local function render_result_lines(result, widths)
 		table.insert(spans, cell_spans)
 	end
 
+	local shown = result.shown or {}
 	if has_header then
-		add(0, result.columns)
+		add(0, shown[0] or result.columns)
 	end
 
 	for index, row in ipairs(result.rows) do
-		add(index, row)
+		add(index, shown[index] or row)
 	end
 
 	return lines, has_header, spans
@@ -151,6 +155,50 @@ local function detect_cell_hl(cell, class)
 	end
 end
 
+-- the json grammar's highlights query (nil: no json parser, or not loaded yet)
+local json_query
+
+--- Highlight a json cell the way a json buffer is: its text is parsed with the json
+--- grammar and every capture is put on the cell as `@<capture>.json`. A cut value or a
+--- placeholder parses partly, which is enough to colour what is there.
+---@param bufnr integer
+---@param ns integer
+---@param line integer 0-based
+---@param from integer byte column of the cell's text
+---@param text string what the cell shows
+---@return boolean done false without a json parser
+local function highlight_json(bufnr, ns, line, from, text)
+	if json_query == nil then
+		local ok, query = pcall(vim.treesitter.query.get, "json", "highlights")
+		json_query = ok and query or false
+	end
+	if not json_query then
+		return false
+	end
+	local ok, ts_parser = pcall(vim.treesitter.get_string_parser, text, "json")
+	if not ok or not ts_parser then
+		return false
+	end
+	local tree = ts_parser:parse()[1]
+	if not tree then
+		return false
+	end
+	for id, node in json_query:iter_captures(tree:root(), text, 0, -1) do
+		local name = json_query.captures[id]
+		-- `_name` captures are helpers of the query, not colours
+		if name:sub(1, 1) ~= "_" then
+			local _, start_col, _, end_col = node:range()
+			pcall(vim.api.nvim_buf_set_extmark, bufnr, ns, line, from + start_col, {
+				end_col = from + end_col,
+				hl_group = "@" .. name .. ".json",
+				-- over the zebra rows, and a nested capture over its parent's
+				priority = 4200 + start_col,
+			})
+		end
+	end
+	return true
+end
+
 ---@param bufnr number
 ---@param result Database.QueryResult
 ---@param widths number[]
@@ -193,9 +241,22 @@ local function apply_highlights(bufnr, result, widths, has_header, spans)
 
 		for col_idx, cell in ipairs(row) do
 			local span = row_spans[col_idx]
+			local class = result.classes and result.classes[col_idx]
+			local is_cut = result.cut and result.cut[row_idx] and result.cut[row_idx][col_idx]
+			if
+				span
+				and class == "json"
+				and not is_cut
+				and cell ~= nil
+				and cell ~= vim.NIL
+				and highlight_json(bufnr, ns, line_num, span.from, parser.grid_text(result, row_idx, col_idx))
+			then
+				span = nil
+			end
 			if span then
-				local hl = detect_cell_hl(cell, result.classes and result.classes[col_idx])
+				local hl = detect_cell_hl(cell, class)
 				-- a value the engine shortened is not the value: it must not pass for it
+				-- (a placeholder keeps its column's colour: `{ ... }` of a json column is json)
 				if result.cut and result.cut[row_idx] and result.cut[row_idx][col_idx] then
 					hl = "DatabaseCut"
 				end
@@ -368,6 +429,7 @@ local function render(view, quiet)
 
 	M.last_query = view.statement
 	M.last_duration = elapsed
+	M.last_grid = nil
 
 	if view.error and view.error ~= "" then
 		editable.detach(workbench.result_buf)
@@ -475,7 +537,13 @@ local function render(view, quiet)
 		for i, line in ipairs(vert_lines) do
 			local ln = i - 1
 			if line:match("^%-%[ RECORD %d+") then
-				vim.api.nvim_buf_set_extmark(workbench.result_buf, ns, ln, 0, { end_row = ln + 1, hl_group = "DatabaseHeader" })
+				vim.api.nvim_buf_set_extmark(
+					workbench.result_buf,
+					ns,
+					ln,
+					0,
+					{ end_row = ln + 1, hl_group = "DatabaseHeader" }
+				)
 			else
 				local sep = line:find(" | ", 1, true)
 				if sep then
@@ -528,8 +596,19 @@ local function render(view, quiet)
 		return
 	end
 
+	-- what each cell shows: cut to `max_width`, or a placeholder (`result.placeholders`)
+	parser.mask(result, parser.column_views(result, cfg.result))
 	local widths = parser.calculate_column_widths(result)
 	local lines, has_header, spans = render_result_lines(result, widths)
+
+	local grid = { lines = {}, spans = {} }
+	for index, line in ipairs(lines) do
+		local id = parser.split_id(line)
+		if id then
+			grid.lines[id], grid.spans[id] = line, spans[index]
+		end
+	end
+	M.last_grid = grid
 
 	local grid_width = 0
 	for _, w in ipairs(widths) do
@@ -697,6 +776,30 @@ local function may_leave_page()
 		return false
 	end
 	return true
+end
+
+--- Drop the unsaved edits of the page (typed cells, cell floats / tabs set with `:w`,
+--- deleted and added lines): the page is drawn again from the rows as read. The
+--- database is not touched.
+function M.clear_modifications()
+	local run = M.run
+	local view = run and run.views[run.shown]
+	local buf = workbench.result_buf
+	if not (view and buf and vim.api.nvim_buf_is_valid(buf)) then
+		return
+	end
+	if not vim.bo[buf].modified then
+		vim.notify("[database] No unsaved edits on this page", vim.log.levels.INFO)
+		return
+	end
+	local win = workbench.result_win
+	local cursor = win and vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_cursor(win)
+	render(view, true)
+	if cursor and vim.api.nvim_win_is_valid(win) then
+		local last = vim.api.nvim_buf_line_count(buf)
+		pcall(vim.api.nvim_win_set_cursor, win, { math.min(cursor[1], last), cursor[2] })
+	end
+	vim.notify("[database] Unsaved edits cleared")
 end
 
 --- Show another result of the run.

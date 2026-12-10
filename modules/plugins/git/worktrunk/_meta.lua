@@ -1,4 +1,6 @@
 ---@meta
+---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field
+-- (this file is also loaded as its own store copy, a lazydev library: every definition twice)
 -- LuaLS types of the `worktrunk` global (./init.lua) and of the `wt list --format json` rows
 -- (schema 2, `wt list --help`), a lazydev library triggered by the word `worktrunk`
 -- (./default.nix). Never run. A field is absent when there is nothing to report.

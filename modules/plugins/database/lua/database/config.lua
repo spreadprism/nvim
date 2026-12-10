@@ -43,6 +43,9 @@ M.defaults = {
 		upper_keywords = true,
 	},
 	result = {
+		-- display cells of one column's content in the grid; a longer value is replaced by its
+		-- column's placeholder, or cut with "…" (a header is cut); the cell float shows it
+		-- whole. 0 / false: no limit
 		max_width = 120,
 		max_height = 20,
 		show_line_number = true,
@@ -56,6 +59,14 @@ M.defaults = {
 		max_rows = 10000,
 		-- Bytes of one value sent to the editor; a longer one is cut and read-only.
 		max_cell = 16384,
+		-- what a value longer than max_width becomes instead of being cut (NULL stays NULL);
+		-- the cell float (`keymaps.result.open_cell` / `view_floating`) shows it whole
+		placeholders = {
+			-- by column name: a list (shown as "•••") or a map name -> text
+			name = {},
+			-- by kind (`json`, `binary`, ...: the engine's class) or type name (`jsonb`)
+			ft = {},
+		},
 	},
 	history = {
 		width = 0.2,
@@ -122,8 +133,20 @@ M.defaults = {
 			-- the cell under the cursor in a float: its whole value, edited there
 			-- when the grid is editable; the same key closes it
 			open_cell = { "<CR>", "<Tab>" },
+			-- the cell in a float, formatted (JSON pretty-printed, minified back), like an LSP
+			-- hover: shown, then entered on a second press; moving in the grid closes it
+			view_floating = "K",
+			-- one cell at a time (a count repeats); false: no key
+			right_cell = false,
+			left_cell = false,
+			up_cell = false,
+			down_cell = false,
 			-- `y` / `Y` stay Vim's yank (the hidden row ids are left out of it)
 			yank_row = "gy",
+			-- one more key for yank_row (to the "+ register too); false: none
+			copy_json = false,
+			-- drop the unsaved edits of the page (the rows as read again); false: no key
+			clear_modifications = false,
 			yank_all = "gY",
 			next_page = "]p",
 			prev_page = "[p",

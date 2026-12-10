@@ -217,7 +217,10 @@ function M.show_result()
 	local entries = {}
 
 	add_entry(km, "open_cell", "Open / close the cell", "Actions", entries)
+	add_entry(km, "view_floating", "View the cell, formatted", "Actions", entries)
 	add_entry(km, "yank_row", "Yank row as JSON", "Actions", entries)
+	add_entry(km, "copy_json", "Copy row as JSON", "Actions", entries)
+	add_entry(km, "clear_modifications", "Clear the unsaved edits", "Actions", entries)
 	add_entry(km, "yank_all", "Yank all as JSON", "Actions", entries)
 	add_entry(km, "cancel", "Cancel the running query", "Actions", entries)
 
@@ -226,6 +229,10 @@ function M.show_result()
 	add_entry(km, "next_result", "Next result of the run", "Paging", entries)
 	add_entry(km, "prev_result", "Previous result of the run", "Paging", entries)
 
+	add_entry(km, "right_cell", "Next cell", "Navigation", entries)
+	add_entry(km, "left_cell", "Previous cell", "Navigation", entries)
+	add_entry(km, "up_cell", "Cell above", "Navigation", entries)
+	add_entry(km, "down_cell", "Cell below", "Navigation", entries)
 	add_entry(km, "to_sidebar", "Go to sidebar", "Navigation", entries)
 	add_entry(km, "to_editor", "Go to editor", "Navigation", entries)
 

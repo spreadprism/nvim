@@ -42,6 +42,136 @@ function M.sanitize(text)
 	return text
 end
 
+--- What the end of a shortened cell is replaced with (one display cell).
+M.ELLIPSIS = "…"
+
+--- The placeholder of a column listed by name only (`result.placeholders.name = { "password" }`).
+M.HIDDEN = "•••"
+
+--- Cut `text` to `width` display cells, the last one being `M.ELLIPSIS`.
+---@param text string sanitized (one line)
+---@param width integer
+---@return string
+function M.shorten(text, width)
+	if width < 1 then
+		return ""
+	end
+	if vim.fn.strdisplaywidth(text) <= width then
+		return text
+	end
+	local keep = width - vim.fn.strdisplaywidth(M.ELLIPSIS)
+	local out, used = {}, 0
+	for _, char in ipairs(vim.fn.split(text, "\\zs")) do
+		local w = vim.fn.strdisplaywidth(char)
+		if used + w > keep then
+			break
+		end
+		out[#out + 1] = char
+		used = used + w
+	end
+	return table.concat(out) .. M.ELLIPSIS
+end
+
+---@class Database.CellView how a column's cells are shown in the grid
+---@field max_width? integer display cells; a longer value is replaced (`placeholder`) or cut
+---@field placeholder? string what replaces a value longer than `max_width` (default: cut it)
+
+--- The text of a cell in the grid, and whether it is not the whole value. A value that
+--- fits in the column's width is shown as it is; a longer one is replaced by the column's
+--- placeholder when it has one (json: `{ ... }`), else cut with `M.ELLIPSIS`. NULL is
+--- always shown as NULL.
+---@param value any
+---@param view? Database.CellView
+---@return string text
+---@return "placeholder"|"short"|nil masked
+function M.cell_text(value, view)
+	local text = M.sanitize(M.display(value))
+	if not view or value == nil or value == vim.NIL then
+		return text, nil
+	end
+	if view.max_width and vim.fn.strdisplaywidth(text) > view.max_width then
+		if view.placeholder then
+			return view.placeholder, "placeholder"
+		end
+		return M.shorten(text, view.max_width), "short"
+	end
+	return text, nil
+end
+
+--- How each column of a result is shown (`result.max_width`, `result.placeholders`).
+--- A placeholder (what a value over `max_width` becomes, `M.cell_text`) is picked by the
+--- column's name first (`placeholders.name`: a list of names, shown as `M.HIDDEN`, or a
+--- map name -> text), then by its kind or type
+--- (`placeholders.ft`: `json` is the engine's class of json / jsonb, `jsonb` / `bytea`
+--- / ... a type name). Names and types are matched case-insensitively.
+---@param result Database.QueryResult
+---@param opts { max_width?: integer, placeholders?: { name?: table, ft?: table<string, string> } }
+---@return Database.CellView[]
+function M.column_views(result, opts)
+	local placeholders = opts.placeholders or {}
+
+	local by_name = {}
+	for key, value in pairs(placeholders.name or {}) do
+		if type(key) == "number" then
+			by_name[tostring(value):lower()] = M.HIDDEN
+		else
+			by_name[tostring(key):lower()] = tostring(value)
+		end
+	end
+	local by_ft = {}
+	for key, value in pairs(placeholders.ft or {}) do
+		by_ft[tostring(key):lower()] = tostring(value)
+	end
+
+	local max_width = tonumber(opts.max_width)
+	local views = {}
+	for index, name in ipairs(result.columns) do
+		local class = (result.classes or {})[index]
+		-- `varchar(255)` is a `varchar`
+		local type_name = tostring((result.types or {})[index] or ""):lower():gsub("%s*%(.*$", "")
+		local placeholder = by_name[tostring(name):lower()] or (class and by_ft[class:lower()]) or by_ft[type_name]
+		views[index] = { max_width = max_width and max_width > 0 and max_width or nil, placeholder = placeholder }
+	end
+	return views
+end
+
+--- Lay out the cells of a table result as the grid shows them: `shown[row][col]` (the
+--- header is `shown[0]`, cut to the width like any cell) and `masked[row][col]` for a
+--- cell that is not its whole value. Widths, rendering and editing all read these.
+---@param result Database.QueryResult
+---@param views Database.CellView[]
+function M.mask(result, views)
+	local shown, masked = {}, {}
+	shown[0] = {}
+	for col, name in ipairs(result.columns) do
+		local text = M.sanitize(M.display(name))
+		local width = views[col] and views[col].max_width
+		shown[0][col] = width and M.shorten(text, width) or text
+	end
+	for row, cells in ipairs(result.rows) do
+		shown[row], masked[row] = {}, {}
+		for col = 1, #result.columns do
+			shown[row][col], masked[row][col] = M.cell_text(cells[col], views[col])
+		end
+	end
+	result.views, result.shown, result.masked = views, shown, masked
+end
+
+--- The text a cell of a row shows (row 0: the header), masked or not.
+---@param result Database.QueryResult
+---@param row integer
+---@param col integer
+---@return string
+function M.grid_text(result, row, col)
+	if result.shown and result.shown[row] then
+		return result.shown[row][col] or ""
+	end
+	if row == 0 then
+		return M.sanitize(M.display(result.columns[col]))
+	end
+	return M.sanitize(M.display((result.rows[row] or {})[col]))
+end
+
 --- Render one row, and report where each cell landed.
 ---
 --- Each cell is padded to its column width and carries a space on *both* sides;
@@ -264,7 +394,10 @@ function M.style(table_result, style)
 			for i = 1, #table_result.columns do
 				local text = M.sanitize(M.display(row[i]))
 				local w = widths[i] or vim.fn.strdisplaywidth(text)
-				table.insert(row_parts, " " .. text .. string.rep(" ", math.max(w - vim.fn.strdisplaywidth(text), 0)) .. " ")
+				table.insert(
+					row_parts,
+					" " .. text .. string.rep(" ", math.max(w - vim.fn.strdisplaywidth(text), 0)) .. " "
+				)
 			end
 			table.insert(lines, "|" .. table.concat(row_parts, "|") .. "|")
 		end
@@ -285,6 +418,16 @@ function M.calculate_column_widths(result)
 	-- Measured in DISPLAY CELLS, not bytes, and through `display` so a header is
 	-- measured exactly as it will be printed. `#"Jose\u{301}"` is 5 bytes for 4
 	-- columns; pad by byte length and every separator after it shifts left.
+	-- A masked grid (`M.mask`) is measured by what it shows.
+	if result.shown then
+		for row = 0, #result.rows do
+			for i, text in ipairs(result.shown[row] or {}) do
+				widths[i] = math.max(widths[i] or 0, vim.fn.strdisplaywidth(text))
+			end
+		end
+		return widths
+	end
+
 	for i, col in ipairs(result.columns) do
 		widths[i] = vim.fn.strdisplaywidth(M.sanitize(M.display(col)))
 	end

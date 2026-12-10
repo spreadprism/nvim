@@ -1,3 +1,5 @@
+---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field
+-- (this file is also loaded as its own store copy, a lazydev library: every definition twice)
 -- Workspace debug configurations of type `rust` (`dap.config("rust", ...)` in a `.nvim.lua`,
 -- plugins/debugging/dap/_workspace.lua): the cargo package `pack` (default: the name of the
 -- workspace root) is built first by an overseer task (`preLaunchTask`: `cargo build -p <pack>`,

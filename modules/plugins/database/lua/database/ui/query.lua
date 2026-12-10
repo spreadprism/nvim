@@ -148,7 +148,8 @@ function M.open_saved_query(query_name, content, conn_name)
 		end
 	end
 
-	workbench.create_new_tab(query_name, content, conn_name, true)
+	-- in place of a lone empty scratch tab
+	workbench.open_tab(query_name, content, conn_name, true)
 
 	if workbench.editor_win and vim.api.nvim_win_is_valid(workbench.editor_win) then
 		vim.api.nvim_set_current_win(workbench.editor_win)

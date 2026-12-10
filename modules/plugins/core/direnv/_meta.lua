@@ -1,4 +1,6 @@
 ---@meta
+---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field
+-- (this file is also loaded as its own store copy, a lazydev library: every definition twice)
 -- LuaLS type of the `direnv` global (./init.lua), a lazydev library triggered by the word
 -- `direnv` (./default.nix). Never run.
 

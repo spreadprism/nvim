@@ -394,12 +394,21 @@ function M.create_new_tab(name, content, conn_name, is_saved)
 	return tabs.create_new_tab(name, content, conn_name, is_saved)
 end
 
+--- `create_new_tab`, in place of the only tab when it is an empty scratch one.
+function M.open_tab(name, content, conn_name, is_saved)
+	return tabs.open_tab(name, content, conn_name, is_saved)
+end
+
 function M.cancel_query()
 	query.cancel_query()
 end
 
 function M.next_page()
 	result.step_page(1)
+end
+
+function M.clear_modifications()
+	result.clear_modifications()
 end
 
 function M.prev_page()
@@ -486,15 +495,19 @@ function M.open_for(conn_name, callback)
 	-- Focusing a workbench that is already up is not opening a connection, so
 	-- the hooks must not run again.
 	if not is_focus_only and hooks.has("pre_open", conn_name) then
-		hooks.run("pre_open", { conn_name = conn_name, url = url, db_type = connection.parse_type(url) }, function(ok, err)
-			if not ok then
-				vim.notify(("[database] Not opening %s: %s"):format(conn_name, tostring(err)), vim.log.levels.ERROR)
-				callback(nil)
-				return
-			end
+		hooks.run(
+			"pre_open",
+			{ conn_name = conn_name, url = url, db_type = connection.parse_type(url) },
+			function(ok, err)
+				if not ok then
+					vim.notify(("[database] Not opening %s: %s"):format(conn_name, tostring(err)), vim.log.levels.ERROR)
+					callback(nil)
+					return
+				end
 
-			callback(M._build(conn_name, url))
-		end)
+				callback(M._build(conn_name, url))
+			end
+		)
 
 		return nil
 	end
@@ -799,7 +812,15 @@ end
 
 ---@param q string
 function M.open_editor_with_query(q)
-	M.open_editor(q)
+	if not M.tab_nr or not vim.api.nvim_tabpage_is_valid(M.tab_nr) then
+		M.open()
+	end
+	-- a query from the history: in place of a lone empty scratch tab
+	M.open_tab(nil, q, (M.resolve() or {}).conn_name, false)
+	if M.editor_win and vim.api.nvim_win_is_valid(M.editor_win) then
+		vim.api.nvim_set_current_win(M.editor_win)
+		vim.cmd("startinsert!")
+	end
 end
 
 --- Rebuild this workbench's layout in a fresh tabpage, keeping the instance

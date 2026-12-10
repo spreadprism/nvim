@@ -1,4 +1,6 @@
 ---@meta
+---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field
+-- (this file is also loaded as its own store copy, a lazydev library: every definition twice)
 -- The `db` global of a workspace file (`.nvim.lua`): connections of the database workbench
 -- (./_workspace.lua). A LuaLS library for `.nvim.lua` buffers (lazydev), never run.
 

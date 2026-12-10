@@ -1,3 +1,5 @@
+---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field
+-- (this file is also loaded as its own store copy, a lazydev library: every definition twice)
 -- Workspace debug configurations of type `go` (`dap.config("go", ...)` in a `.nvim.lua`,
 -- plugins/debugging/dap/_workspace.lua): delve's defaults, and a `program` that is a main
 -- package (its directory or one of its files) is built first by an overseer task

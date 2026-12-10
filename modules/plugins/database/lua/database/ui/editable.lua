@@ -299,6 +299,8 @@ function M.scan(buf, state)
 	local result = state.result
 	local ncols = #result.columns
 	local overrides = state.overrides or {}
+	local views = result.views or {}
+	local masked = result.masked or {}
 	local scan = { dirty = {}, deleted = {}, added = {} }
 	local seen = {}
 
@@ -321,15 +323,25 @@ function M.scan(buf, state)
 
 			for col_idx = 1, ncols do
 				local original = result.rows[id][col_idx]
-				local shown = parser.sanitize(parser.display(original))
+				-- what the cell showed: the value, or its placeholder / its start (`parser.mask`)
+				local shown = parser.grid_text(result, id, col_idx)
 				local text = texts[col_idx]
 				local override = overrides[id] and overrides[id][col_idx]
 
 				local value
-				if override ~= nil and vim.trim(text) == vim.trim(parser.sanitize(parser.display(override))) then
-					-- edited in the cell float: the grid shows it on one line, the value is whole
+				if override ~= nil and vim.trim(text) == vim.trim((parser.cell_text(override, views[col_idx]))) then
+					-- edited in the cell float: the grid shows it on one line (masked like the
+					-- rest), the value is whole
 					value = override
 				elseif anchored and text ~= shown or not anchored and vim.trim(text) ~= vim.trim(shown) then
+					if masked[id] and masked[id][col_idx] then
+						-- the grid never had the value: what was typed would replace all of it
+						return nil,
+							("%q of row %d is not shown whole in the grid (result.max_width / placeholders): edit it in the cell float"):format(
+								result.columns[col_idx],
+								id
+							)
+					end
 					value = M.parse_cell(text)
 				end
 
@@ -398,6 +410,33 @@ function M.cell_at(buf, line, col)
 	return best
 end
 
+--- Every cell of a row's line, from the anchors (they follow the edits): nil unless all
+--- of them are still on that line.
+---@param buf number
+---@param line number 0-based
+---@return {from: number, to: number}[]|nil
+function M.row_cells(buf, line)
+	local state = states[buf]
+	if not (state and state.anchors) then
+		return nil
+	end
+	local text = vim.api.nvim_buf_get_lines(buf, line, line + 1, false)[1] or ""
+	local id = parser.split_id(text)
+	local row = id and state.anchors[id]
+	if not row then
+		return nil
+	end
+	local cells = {}
+	for col_idx = 1, #state.result.columns do
+		local mark = row[col_idx] and vim.api.nvim_buf_get_extmark_by_id(buf, NS_CELL, row[col_idx], { details = true })
+		if not (mark and mark[1] == line and mark[3] and mark[3].end_row == line) then
+			return nil
+		end
+		cells[col_idx] = { from = mark[2], to = mark[3].end_col }
+	end
+	return cells
+end
+
 --- Replace a cell's text in the grid with `value`, keeping the whole value (several
 --- lines, say) for the write: the grid can only show it on one line.
 ---@param buf number
@@ -409,7 +448,8 @@ function M.set_cell(buf, cell, line, value)
 	if not state then
 		return
 	end
-	local shown = parser.sanitize(parser.display(value))
+	-- shown like the column's other cells: cut, or as its placeholder
+	local shown = parser.cell_text(value, (state.result.views or {})[cell.column])
 	vim.api.nvim_buf_set_text(buf, line, cell.from, line, cell.to, { shown })
 	state.overrides = state.overrides or {}
 	state.overrides[cell.row] = state.overrides[cell.row] or {}

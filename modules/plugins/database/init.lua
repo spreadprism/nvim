@@ -46,8 +46,15 @@ lze.load({
 				use_brand_color = true,
 			},
 			result = {
-				-- rows shown at a time (]p / [p: next / previous page)
 				page_size = 100,
+				max_width = 50, -- max width for a column content (rest of content is …)
+				-- what a value over max_width becomes instead of being cut (K shows it whole)
+				placeholders = {
+					name = {}, -- by column name
+					ft = { -- by column type
+						json = "{ ... }",
+					},
+				},
 			},
 			keymaps = {
 				close = "<C-q>",
@@ -59,7 +66,17 @@ lze.load({
 					close_tab = "<localleader>x",
 					new_tab = "<localleader>n",
 				},
-				result = {},
+				result = {
+					clear_modifications = "<localleader>x",
+					copy_json = "<localleader>j",
+					view_floating = "K",
+					right_cell = "<Right>",
+					left_cell = "<Left>",
+					up_cell = "<Up>",
+					down_cell = "<Down>",
+					next_page = "<S-Right>",
+					prev_page = "<S-Left>",
+				},
 			},
 		})
 		registry.sync()

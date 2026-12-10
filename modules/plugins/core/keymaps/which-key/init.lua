@@ -33,9 +33,21 @@ _G.wk = setmetatable({
 	end,
 })
 
+-- First thing on DeferredUIEnter, so the keymaps exist as early as possible. Not lze's `event`:
+-- its event handler loads all the specs of an event in table order (`priority` only sorts
+-- `lazy = false` specs, see lze's doc), and its autocmds are only created at the flush
+-- (end of init.lua), after the DeferredUIEnter autocmds of the modules (lsp, ...). This one
+-- is created at order 210, before any other module's, and autocmds run in creation order.
+vim.api.nvim_create_autocmd("User", {
+	pattern = "DeferredUIEnter",
+	once = true,
+	callback = function()
+		lze.trigger_load("which-key")
+	end,
+})
+
 lze.load({
 	"which-key",
-	event = "DeferredUIEnter",
 	after = function()
 		local which_key = require("which-key")
 		which_key.setup({

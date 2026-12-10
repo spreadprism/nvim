@@ -102,8 +102,14 @@ modules/
                           <leader>bb); `db.connection` workspace tracker + types; blink source in
                           sql buffers. Grid lines carry a concealed row id (`/<n> `, ui/rowid):
                           editing diffs by id (edit = UPDATE, line gone = DELETE, line without
-                          id = INSERT); `<CR>` / `<Tab>` open a cell in a float; `gy` / `gY`
-                          yank as JSON, `y` is Vim's yank minus the ids
+                          id = INSERT); `<CR>` / `<Tab>` open a cell in a float, `K` a
+                          formatted one like an LSP hover (`view_floating`: shown, entered on a
+                          second `K`); `:w` / closing a float, or `:w` in its `<C-w>T` tab
+                          (`acwrite`), sets the grid cell, the DB on `:w` in the result; `clear_modifications` redraws the page from the rows as read (drops
+                          the unsaved edits); a value over
+                          `result.max_width` is replaced by its column's `result.placeholders`
+                          or cut with `…` (`parser.mask`), and is edited in the float only; `gy` / `gY` (+ `copy_json`) yank as JSON, `y` is Vim's yank
+                          minus the ids; `*_cell` keys move a cell at a time (`ui/gridnav`)
     codecompanion/        codecompanion (AI chat / inline / ACP agents, copilot adapter by default),
                           lazy (`:CodeCompanion*`, require from <leader>a*); blink source self-registers
     git/neogit/           neogit (status buffer <leader>gg, popups <leader>g<localleader><key>), lazy
@@ -361,7 +367,10 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   files = [ ... ]; } ];` (`ft/lua/lazydev`).
 - A global set by the config itself (`wk`, `lze`, `nixInfo`, `heirline`): its type goes in the
   module's `_meta.lua` (`---@meta`, never run), added as such a library triggered by the global's
-  name (`words`, through `pkgs.writeTextDir "lua/meta/<name>.lua"`).
+  name (`words`, through `pkgs.writeTextDir "lua/meta/<name>.lua"`). Its second line is
+  `---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field`: in
+  this repo LuaLS sees the file twice (workspace + its store copy as a library), so every
+  definition would be flagged as a duplicate. Same for a `workspace.dap.types` meta file.
 
 - Plugins are lazydev libraries automatically (`require("<pin name>")`). A plugin that sets a
   global, or is used without a `require`, adds trigger words on its spec:

@@ -1,4 +1,6 @@
 ---@meta
+---@diagnostic disable: duplicate-doc-field, duplicate-doc-alias, duplicate-set-field
+-- (this file is also loaded as its own store copy, a lazydev library: every definition twice)
 -- LuaLS types of the `heirline` global (./globals.lua), a lazydev library triggered by the
 -- word `heirline` (./default.nix). Never run. `StatusLine` comes from heirline itself (same
 -- trigger).

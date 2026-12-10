@@ -1,6 +1,7 @@
 # which-key: keymap hints popup, and what creates every keymap of this config (`wk.add`).
-# Lazy: lze loads it on DeferredUIEnter. ./init.lua (order 210, before every module that maps
-# keys) defines the `wk` global right away: `wk.add` stores its calls until which-key is set
+# Lazy: loaded first on DeferredUIEnter (its own autocmd, created before any other module's;
+# lze's `event` would load it in no particular order). ./init.lua (order 210, before every
+# module that maps keys) defines the `wk` global right away: `wk.add` stores its calls until which-key is set
 # up, then they are all applied. Keymaps therefore only exist from DeferredUIEnter on.
 # ./_meta.lua types the global for LuaLS (lazydev library on the word `wk`).
 {
