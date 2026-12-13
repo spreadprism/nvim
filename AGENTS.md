@@ -140,14 +140,12 @@ modules/
       http/gooseman/      gooseman (kulala replacement): `.http` requests through curl / grpcurl /
                           websocat, lazy (lze `ft` / `:Honk`); old kulala keymaps on <localleader>
     navigation/           one dir per plugin: hop (<M-w> / <M-;>, f F t T), tabout, marks,
-                          tmux (vim-tmux-navigator, only in tmux), herdr (only in a herdr pane, no
-                          plugin: the `herdr` global, every exchange with herdr: socket API
-                          `herdr.request`, <C-arrows> windows then panes, the pane marker of
-                          herdr's `herdr-navigator`, `herdr-popupx follow` on DirChanged),
-                          context-socket (read-only JSON socket for pi, only in herdr:
-                          `$XDG_RUNTIME_DIR/nvim-context/<session>/<workspace>/<tab>/<pane>.sock`,
-                          several per tab, + `last` links per tab and global; protocol
-                          in its init.lua / PLAN.md; `:checkhealth context-socket`; no plugin)
+                          tmux (vim-tmux-navigator, only in tmux). Not here: herdr (the `herdr`
+                          global, <C-arrows> into herdr panes) and context-socket (the read-only
+                          socket pi reads) are wrapper modules of the workbench repo
+                          (spreadprism/workbench, modules/nvim), added by the full config
+                          (nixdots, features/workbench); they use the `wk` global, `initLua`,
+                          `configFiles` and `lazydev.libraries` of this config
     dev/profile/          profile.nvim, only with `profiler = true` (nvim_dev.nix); startup hook
                           at order 1, `<leader>=p` toggle at 1000
 lua/*.lua                 (optional) inlined at order 1000, sorted by name

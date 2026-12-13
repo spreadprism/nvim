@@ -15,7 +15,7 @@ render:
 
 # run :checkhealth [pkg] headless in nvim_dev and print the report to stdout (e.g. `just checkhealth which-key`)
 checkhealth pkg="":
-  nvim_dev --headless "+checkhealth {{ pkg }}" "+lua io.stdout:write(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n') .. '\n')" "+qa!"
+  nvim_dev --headless "+checkhealth {{ pkg }}" "+lua local n = -1; vim.wait(10000, function() if vim.bo.filetype ~= 'checkhealth' then return false end; local c = vim.api.nvim_buf_line_count(0); if c > 1 and c == n then return true end; n = c end, 200)" "+lua io.stdout:write(table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\n') .. '\n')" "+qa!"
 
 # run gooseman's fake servers for test/http/*.http: HTTP echo on :18080, gRPC on :50051 (Ctrl-C stops both)
 serve:
