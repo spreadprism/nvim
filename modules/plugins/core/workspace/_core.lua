@@ -1,4 +1,4 @@
--- Workspace core (./PLAN.md), loaded by ./init.lua the first time a workspace file has to be
+-- Workspace core (./SKILL.md), loaded by ./init.lua the first time a workspace file has to be
 -- run: never at startup without one.
 --   journal      the undo function of every side effect the workspace file made, run in
 --                reverse on unload

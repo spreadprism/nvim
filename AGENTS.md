@@ -23,6 +23,8 @@ modules/
     nixInfo/              `nixInfo` global for nix values (order 100)
     lze/                  lze + lzextras lazy loader     (order 200)
     version/              commit hash as `nixInfo(nil, "info", "rev" | "shortRev")` (no init.lua)
+    agents/               `agents.skills.<name>` option: pi skills explaining parts of this config
+                          (SKILL.md + files), built into `agents.out.<name>` for pi's `skills`
   plugins/
     core/keymaps/         general keymaps via `wk.add` (order 220)
       which-key/          keymap hints popup, lazy (DeferredUIEnter); `wk` global at order 210
@@ -76,7 +78,7 @@ modules/
                           dap integration on `User DapSetup`, neotest consumer
     core/plenary/         plenary, lua library other plugins `require`; lazy (on require)
     core/workspace/       project configuration from the cwd's `.nvim.lua` (see "Workspace"): our own
-                          loader, no plugin; <leader>ww, <localleader>r / t / u (reload / trust / untrust) in a `.nvim.lua` buffer; PLAN.md = its design
+                          loader, no plugin; <leader>ww, <localleader>r / t / u (reload / trust / untrust) in a `.nvim.lua` buffer; its SKILL.md (pi skill `neovim-workspace`): writing a `.nvim.lua`, adding a tracker
     core/shada/           one shada file per global cwd (<cwd>/.nvim/shada, dir made on write), set before startup reads it,
                           switched on a global `:cd`; no plugin
     core/direnv/          the cwd's `.envrc` env applied to `vim.env` (async `direnv export json`, first
@@ -366,6 +368,11 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   (the class, `: workspace.dap.Config`, declared at the top of the enricher or a `---@meta` file).
 - Test adapters: same pattern, `neotest.adapters.<name> = { config = { ... }; };` (`<name>` =
   the adapter's lua module = its pin; `config` is passed to the adapter, `packages` go on PATH).
+- A part of the config the agent must know to *use* it from another project (writing a
+  `.nvim.lua`, ...) gets a pi skill: `agents.skills.<name> = { source = ./SKILL.md; files = { ... }; };`
+  (`neovim/agents`; frontmatter `name` = `<name>`). Type files go in as `files`, live state is
+  read through the `nvim_*` tools, project tools come from the project's flake (direnv): no
+  lists of what the build has. Other modules add their files to it (`database` -> `types/db.lua`).
 - Generated runtime files go in the config dir with `configFiles."<rel path>" = <path>;`
   (`modules/neovim/init`).
 - LuaLS libraries that are not plugins (type definitions): `lazydev.libraries = [ { path = ...;

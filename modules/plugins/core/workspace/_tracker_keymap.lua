@@ -1,4 +1,4 @@
--- Workspace tracker (./PLAN.md): the keymaps the workspace file sets are deleted on unload,
+-- Workspace tracker (./SKILL.md): the keymaps the workspace file sets are deleted on unload,
 -- and the mapping each one replaced is put back. `vim.keymap.set` ends in one of the two API
 -- functions patched here, so it is covered (as are the keymaps which-key creates for `wk.add`,
 -- plugins/core/keymaps/which-key).

@@ -1,4 +1,4 @@
--- Workspace (./PLAN.md): the cwd's `.nvim.lua` is the workspace file, plain lua that configures
+-- Workspace (./SKILL.md): the cwd's `.nvim.lua` is the workspace file, plain lua that configures
 -- nvim for the project. Started with `nvim --workspace` (`vim.g.workspace_search_up`, set by the
 -- wrapper: ./default.nix), the startup one is the nearest from the cwd upward instead (not above
 -- `~` for a cwd under it), and the global cwd becomes its root; only at startup (./_startup.lua). It is run by our own loader (./_core.lua, not

@@ -1,4 +1,4 @@
--- Workspace tracker (./PLAN.md): the user commands the workspace file creates are deleted on
+-- Workspace tracker (./SKILL.md): the user commands the workspace file creates are deleted on
 -- unload. A command it replaced is not put back.
 ---@param ws WorkspaceTracker
 return function(ws)

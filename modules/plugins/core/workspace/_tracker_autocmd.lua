@@ -1,4 +1,4 @@
--- Workspace tracker (./PLAN.md): the autocmds and augroups the workspace file creates are
+-- Workspace tracker (./SKILL.md): the autocmds and augroups the workspace file creates are
 -- deleted on unload. Their callbacks, and the functions the file schedules, run in a window:
 -- what they create in turn is recorded too.
 ---@param ws WorkspaceTracker

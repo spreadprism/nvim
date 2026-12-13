@@ -42,6 +42,8 @@
     info.database.engine = lib.getExe engine;
     # the `db` global of a workspace file
     workspace.trackers.db = ./_workspace.lua;
+    # its types for the agent writing a `.nvim.lua` (plugins/core/workspace's pi skill)
+    agents.skills.neovim-workspace.files."types/db.lua" = ./_meta.lua;
     lazydev.libraries = [
       {
         path = "${pkgs.writeTextDir "lua/workspace/db.lua" (builtins.readFile ./_meta.lua)}";

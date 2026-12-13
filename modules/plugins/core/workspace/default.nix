@@ -2,7 +2,8 @@
 # the nearest one from the cwd up to `~`, its directory becoming the cwd), run by our own
 # loader instead of 'exrc' (trusted through `:trust` all the same). Everything the file does is
 # recorded and undone before it runs again (`:WorkspaceReload`, a global `:cd`). No plugin.
-# Design and decisions: ./PLAN.md.
+# How to write a workspace file and how to extend this module: ./SKILL.md, also the pi skill
+# `neovim-workspace` (neovim/agents), with the LuaLS types of the globals under `types/`.
 #   ./init.lua       order 1000: the `workspace` global (`root`, `file`, `reload`), the triggers,
 #                    <leader>ww (open it), <localleader>r / t / u in a `.nvim.lua` buffer
 #   ./_startup.lua   order 50100, after the lze flush: runs the workspace file of the cwd
@@ -147,6 +148,16 @@
           files = [".nvim.lua"];
         }
       ];
+      # the pi skill: SKILL.md + the types of the globals and an example file
+      agents.skills.neovim-workspace = {
+        source = ./SKILL.md;
+        files =
+          {
+            "types/workspace.lua" = ./_meta.lua;
+            "example.nvim.lua" = ../../../../test/.nvim.lua;
+          }
+          // lib.mapAttrs' (name: t: lib.nameValuePair "types/dap/${name}.lua" t.meta) cfg.dap.types;
+      };
       initLua.modules.${config.nvim-lib.moduleName ./.} = {};
       initLua.content = lib.mkOrder 50100 (config.nvim-lib.inlineLua ./_startup.lua);
     };

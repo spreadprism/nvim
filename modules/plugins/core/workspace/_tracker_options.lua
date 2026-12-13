@@ -1,4 +1,4 @@
--- Workspace tracker (./PLAN.md): global options and `vim.g` variables the workspace file sets
+-- Workspace tracker (./SKILL.md): global options and `vim.g` variables the workspace file sets
 -- get their previous value back on unload.
 --
 -- Options are compared before / after the file runs instead of being intercepted: they are set
