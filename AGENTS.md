@@ -140,8 +140,13 @@ modules/
       http/gooseman/      gooseman (kulala replacement): `.http` requests through curl / grpcurl /
                           websocat, lazy (lze `ft` / `:Honk`); old kulala keymaps on <localleader>
     navigation/           one dir per plugin: hop (<M-w> / <M-;>, f F t T), tabout, marks,
-                          tmux (vim-tmux-navigator, only in tmux), herdr (<C-arrows>, only with
-                          `HERDR_ENV`; its rust helper `herdr-navigator` built by nix)
+                          tmux (vim-tmux-navigator, only in tmux), herdr (only in a herdr pane, no
+                          plugin: the `herdr` global, every exchange with herdr: socket API
+                          `herdr.request`, <C-arrows> windows then panes, the pane marker of
+                          herdr's `herdr-navigator`, `herdr-popupx follow` on DirChanged),
+                          context-socket (read-only JSON socket for pi, only in herdr:
+                          `$XDG_RUNTIME_DIR/nvim-context/<HERDR_TAB_ID>.sock` + `last` link; protocol
+                          in its init.lua / PLAN.md; `:checkhealth context-socket`; no plugin)
     dev/profile/          profile.nvim, only with `profiler = true` (nvim_dev.nix); startup hook
                           at order 1, `<leader>=p` toggle at 1000
 lua/*.lua                 (optional) inlined at order 1000, sorted by name
@@ -275,7 +280,7 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 - Pins live in `.tack/pins.toml`, locked in `.tack/pins.lock.json`. No flake.lock.
 - **Every plugin MUST be a tack pin**: never `pkgs.vimPlugins.<x>` as a spec's `data`. A plugin
   with a native part (rust / C lib, helper binary) gets a build step in its module, from the
-  same pin: see `navigation/herdr` (binary on PATH), `core/editing/blink/cmp` (rust lib linked
+  same pin (a binary goes on PATH with `runtimePkgs`): see `core/editing/blink/cmp` (rust lib linked
   into the plugin's `lib/` with `overrideAttrs` + `preInstall`), `core/editing/luasnip` (C lib).
   Only non-plugin artifacts come from nixpkgs (tools on PATH, the treesitter grammars).
 - Plugins go in the `plugins` group: one `<name>.url` line added by hand under the single

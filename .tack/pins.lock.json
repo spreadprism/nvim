@@ -17,7 +17,6 @@
     "gooseman": "github:Kalter666/gooseman.nvim",
     "grug-far": "github:MagicDuck/grug-far.nvim",
     "heirline": "github:rebelot/heirline.nvim",
-    "herdr": "github:devxplay/herdr.nvim",
     "hop": "github:smoka7/hop.nvim",
     "import-tree": "github:vic/import-tree",
     "jsregexp": "github:kmarius/jsregexp?rev=558d5b567a8a6a391ec578f3e763f43fd4126abc",
@@ -286,19 +285,6 @@
     "archive": {
       "hash": "sha256-lC4ypgITJx5awusgMXi8rfKe7eFWQxqW1cMm4xEhdjg=",
       "outHash": "sha256-5KEib9hZSkJp/2wi72sblCm6/jjvigJDGMa75+ww0U8="
-    },
-    "public": true
-  },
-  "herdr": {
-    "type": "github",
-    "owner": "devxplay",
-    "repo": "herdr.nvim",
-    "rev": "deed8496356aab90e1cc364dac4f95d898fa6067",
-    "narHash": "sha256-NmBVVbh/fqwSfKBCrB589fCbzUyEP8wEP7IxD/T5RcE=",
-    "lastModified": 1780301416,
-    "archive": {
-      "hash": "sha256-hQlAfIkaMzOjrmEKWVujBwgqmxKhH2Gs/tnmTGUSqjg=",
-      "outHash": "sha256-0XKXyP9Ec2cSMLCh0BhgMx/2hSI2yb8zBatTmyihmdI="
     },
     "public": true
   },
