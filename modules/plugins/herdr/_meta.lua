@@ -7,8 +7,10 @@
 ---@alias Herdr.Direction "left"|"down"|"up"|"right"
 
 ---@class Herdr
+---@field session string herdr session (`HERDR_SESSION`, else the name in the socket path, else `default`)
+---@field workspace string? its workspace (`HERDR_WORKSPACE_ID`, else the prefix of the tab / pane id: `w1S`)
+---@field tab string? its tab (`HERDR_TAB_ID`, e.g. `w1S:t1`)
 ---@field pane string this neovim's pane (`HERDR_PANE_ID`, e.g. `w1S:p1`)
----@field tab string? its tab (`HERDR_TAB_ID`)
 ---@field socket string herdr's API socket
 ---@field marker string the file that tells herdr's <C-arrows> this pane runs neovim
 ---@field request fun(method: string, params?: table, cb?: fun(err: string?, result: table?)) herdr's socket API (`herdr api schema --json`); `cb` on the main loop, errors notified without it

@@ -145,7 +145,8 @@ modules/
                           `herdr.request`, <C-arrows> windows then panes, the pane marker of
                           herdr's `herdr-navigator`, `herdr-popupx follow` on DirChanged),
                           context-socket (read-only JSON socket for pi, only in herdr:
-                          `$XDG_RUNTIME_DIR/nvim-context/<HERDR_TAB_ID>.sock` + `last` link; protocol
+                          `$XDG_RUNTIME_DIR/nvim-context/<session>/<workspace>/<tab>/<pane>.sock`,
+                          several per tab, + `last` links per tab and global; protocol
                           in its init.lua / PLAN.md; `:checkhealth context-socket`; no plugin)
     dev/profile/          profile.nvim, only with `profiler = true` (nvim_dev.nix); startup hook
                           at order 1, `<leader>=p` toggle at 1000
@@ -186,7 +187,8 @@ A feature is a directory with a `default.nix` and usually an `init.lua`:
 ## init.lua generation (`modules/neovim/init/default.nix`)
 
 - One init.lua, nothing `require`d from the config at startup: every source is inlined,
-  each wrapped in `do ... end` with a `-- [[ path ]]` header.
+  each wrapped in `do ... end` with a `-- [[ path ]]` header. So a module never `return`s at
+  its top level: that ends the whole init.lua (lze flush included). Guard with `if cond then ... end`.
 - A `modules/<dir>/init.lua` is inlined **only** when a module declares
   `initLua.modules."<dir>"` (`moduleName ./.` gives that key). Not declared = not added.
   A declared key without an init.lua throws.

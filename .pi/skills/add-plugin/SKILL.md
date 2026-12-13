@@ -117,7 +117,8 @@ When off, define **nothing**. Never write `enable = false` on the spec or on
 
 ### `init.lua`
 
-Plain lua, tabs. It is inlined into init.lua inside `do ... end`, so locals stay local;
+Plain lua, tabs. It is inlined into init.lua inside `do ... end` (never a top-level `return`:
+it would end all of init.lua; guard with `if cond then ... end`), so locals stay local;
 do not `return` a module and do not `require` anything from the config.
 
 Start plugin:

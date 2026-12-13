@@ -11,10 +11,11 @@ is the neovim half of that: a socket pi can read from and can do nothing else wi
 - **A dedicated socket, not neovim's RPC socket.** `$XDG_RUNTIME_DIR/nvim.<pid>.0` can run
   anything in the editor. This one is served from lua (`vim.uv` pipe) and only answers a fixed
   set of queries, so it is read-only by construction.
-- **Named after the herdr tab.** There is one neovim per herdr tab, and neovim sees its own
-  `HERDR_TAB_ID`, so the socket is `$XDG_RUNTIME_DIR/nvim-context/<tab-id>.sock`. pi opens the
-  path for its own `HERDR_TAB_ID`: no pane listing, no pids.
-- **Only inside herdr.** Without `HERDR_ENV` / `HERDR_TAB_ID` nothing is served.
+- **Named after the herdr pane.** A tab can hold several neovims, so each one serves its own
+  socket, at `$XDG_RUNTIME_DIR/nvim-context/<session>/<workspace>/<tab>/<pane>.sock` (the ids
+  of the `herdr` global, `modules/plugins/navigation/herdr`). A client finds a pane's neovim
+  from the pane id, the neovims of a tab by listing its directory: no pids.
+- **Only inside a herdr pane.** Without `HERDR_ENV` / `HERDR_PANE_ID` nothing is served.
 - **Split of work.** The serving module lives here. The client (a Go CLI and a pi skill) lives in
   the pi repo.
 
@@ -24,10 +25,11 @@ A feature module like the others (`default.nix` + `init.lua`), next to
 `modules/plugins/navigation/herdr`. No plugin pin: it is lua in this repo.
 
 - Starts on `DeferredUIEnter`, so it costs nothing at startup.
-- Creates `$XDG_RUNTIME_DIR/nvim-context/` with mode `0700`, removes a stale socket left by a
-  crashed instance, binds, and removes its socket on `VimLeavePre`.
-- A second neovim in the same tab finds the socket alive and does not serve (the first one keeps
-  it), with a notification.
+- Creates `$XDG_RUNTIME_DIR/nvim-context/<session>/<workspace>/<tab>/`, every level `0700`,
+  removes a stale socket left by a crashed instance, binds (`0600`), and removes its socket on
+  `VimLeavePre` (then the directories left empty).
+- A second neovim in the same pane (started in a `:terminal` of the first) finds the socket
+  alive and does not serve (the first one keeps it), with a notification.
 - Requests are handled with `vim.schedule`, since the pipe callbacks run outside the main loop.
 - `:checkhealth` reports the socket path and whether it is being served.
 
@@ -62,12 +64,19 @@ current window is a float (a picker). `selection` is only set while in visual mo
 
 ### Finding the socket (client side)
 
-1. `$XDG_RUNTIME_DIR/nvim-context/<HERDR_TAB_ID>.sock`: pi is a pane in neovim's tab.
-2. Else `$XDG_RUNTIME_DIR/nvim-context/last`: a symlink to the socket of the neovim that had
-   focus last (set when it starts serving and on every `FocusGained`, removed with it). Covers pi
-   in a tab of its own.
+Root: `$XDG_RUNTIME_DIR/nvim-context`. `<session>` is `HERDR_SESSION` (`default` without one),
+`<workspace>` `HERDR_WORKSPACE_ID`, `<tab>` `HERDR_TAB_ID`, `<pane>` `HERDR_PANE_ID`.
 
-The tab id is used as is, except characters outside `[A-Za-z0-9._-]`, which become `_`.
+1. A given pane: `<root>/<session>/<workspace>/<tab>/<pane>.sock` (its tab from `herdr pane get`).
+2. pi's own tab: `<root>/<session>/<workspace>/<tab>/last`, a symlink to the `<pane>.sock` of
+   the neovim of the tab that had focus last; every `*.sock` of that directory is a neovim of
+   the tab.
+3. Else `<root>/last`: a symlink (relative to the root) to the socket of the neovim that had
+   focus last anywhere. Covers pi in a tab of its own.
+
+Both links are set when a neovim starts serving and on every `FocusGained`, and removed with it
+when they still point at it. Ids are used as is, except characters outside `[A-Za-z0-9._-]`,
+which become `_` (`w1S:t1` -> `w1S_t1`).
 
 ### Resolved
 
