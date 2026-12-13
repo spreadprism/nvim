@@ -26,13 +26,22 @@ Files next to this one:
      normally that cwd.
 2. **The project**: languages, entry points (`main` packages, binaries, scripts), test layout,
    build tool (`justfile`, `Makefile`, `go.mod`, `Cargo.toml`, `pyproject.toml`),
-   `compose.yaml` / `.env` for databases. The project's tools come from its `flake.nix`
-   devShell through direnv (`.envrc`: `use flake`): see "Tools" below.
-3. **Write** only what the project needs: debug configurations for its real entry points, LSP
-   settings that differ from the defaults (build tags, env, root), connections that exist.
-   Paths from `workspace.root`, secrets from `vim.env` / files, never hard-coded when the
-   project already has them in an `.env` / `.envrc` (direnv's env is in `vim.env`).
-4. **Hand over**: the file is not trusted yet, so it does not run. Tell the user to open it and
+   `compose.yaml` / `.env` for databases, and what `flake.nix` / `.envrc` already provide.
+3. **Write the three files** of a workspace, all in the project root. Setting up a workspace
+   means all three: do not stop at `.nvim.lua` and leave the rest as a suggestion.
+   - `flake.nix`: a devShell with the project's toolchain **and** the tools neovim uses for
+     its languages: language servers, formatters / linters, debug adapter (see "Tools"
+     below). Existing one: extend its `packages`, never replace it.
+   - `.envrc`: `use flake` (plus what the project's env needs). Existing one: make sure it
+     has `use flake`. Without it, the env is a parent directory's `.envrc` (or none), not
+     this project's: never rely on that.
+   - `.nvim.lua`: only what the project needs: debug configurations for its real entry
+     points, LSP settings that differ from the defaults (build tags, env, root), connections
+     that exist. Paths from `workspace.root`, secrets from `vim.env` / files, never
+     hard-coded when the project already has them in an `.env` / `.envrc` (direnv's env is
+     in `vim.env`).
+4. **Hand over**: `direnv allow` in the project (a new or changed `.envrc` is blocked until
+   then), and the workspace file is not trusted yet, so it does not run. Tell the user to open it and
    `:WorkspaceTrust` (`<localleader>t` in the buffer), or `:WorkspaceReload` (`<localleader>r`)
    if it was already trusted and saved from neovim. Then check `nvim_plugins` `workspace`:
    `loaded`, or `failed` (the error was notified in neovim: ask for it).
@@ -125,12 +134,15 @@ Rules and gotchas:
   `program` the package directory, not a binary). Fields per type: `types/dap/<type>.lua`.
 - `db.connection(type, conn)`: `postgres`, `mysql` / `mariadb`, `sqlite` (path from the root),
   `url`; fields in `types/db.lua`. Passwords from `vim.env` when the project has an `.env`.
-- **Tools** (a language server, a debug adapter, a CLI the file calls): from the project, not
-  the neovim config. Not on PATH (`command -v <bin>` in the project's shell)? Add it to the
-  `packages` of the devShell in the project's `flake.nix` (create one with an `.envrc` holding
-  `use flake` if there is none), and tell the user to `direnv allow`. neovim applies the
-  `.envrc`'s env to `vim.env` itself (`PATH` included, reloaded when `flake.nix` changes), so
-  the servers it starts find the binary.
+- **Tools** (the toolchain, language servers, formatters / linters, a debug adapter, a CLI
+  the file calls): from the project's devShell, not the neovim config. The config ships
+  defaults for its languages (e.g. ty + ruff for python, gopls, ...), but only as a
+  fallback: the wrapper's PATH additions are suffixed, so the devShell's binary wins, pinned
+  with the project and usable from its shell / CI too. So put them in the devShell's
+  `packages` even when neovim already has them (`lsp.servers.<name>.package` in
+  `modules/plugins/ft/<lang>/` of this config says which server a language uses). neovim
+  applies the `.envrc`'s env to `vim.env` itself (`PATH` included, reloaded when `flake.nix`
+  changes), so the servers it starts find the binary.
 - Top-level `require` of a lazy plugin is fine here (the file runs after the lze flush), but it
   loads that plugin at startup: prefer doing it inside commands / keymaps / autocmds.
 - Example: `example.nvim.lua` next to this file (`test/.nvim.lua` of the config repo).

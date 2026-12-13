@@ -12,7 +12,7 @@ local skipped = {
 }
 
 -- servers whose progress is too chatty to show
-local quiet_progress = { jdtls = true, basedpyright = true }
+local quiet_progress = { jdtls = true, ty = true }
 
 -- `:!cmd` output. Neovim 0.11+ sends it as its own message kinds, which none of noice's
 -- default routes match: the output was dropped (noice issue #1239).

@@ -1,15 +1,15 @@
-# python: basedpyright (lsp: types), ruff (lsp: lint, its rules that overlap basedpyright's
-# checks off; and formatter) and the treesitter grammar. ./init.lua runs on FileType python
-# (string prefix highlight, <localleader> keymaps, see ../default.nix). Plugins: ./venv-selector,
+# python: ty (lsp: types), ruff (lsp: lint, its rules that overlap ty's checks off; and
+# formatter) and the treesitter grammar. ./init.lua runs on FileType python (string prefix
+# highlight, <localleader> keymaps, see ../default.nix). Plugins: ./venv-selector,
 # ./dap-python.
 {
   flake.wrappers.neovim = {pkgs, ...}: {
-    lsp.servers.basedpyright = {
-      package = pkgs.basedpyright;
-      config.settings.basedpyright.analysis = {
-        autoFormatStrings = true;
-        diagnosticMode = "workspace";
-      };
+    runtimePkgs = with pkgs; [
+      uv
+    ];
+    lsp.servers.ty = {
+      package = pkgs.ty;
+      config.settings.ty.diagnosticMode = "workspace";
     };
     lsp.servers.ruff = {
       package = pkgs.ruff;
@@ -18,13 +18,7 @@
         lint.ignore = [
           "F403"
           "F405"
-          "F401" # unused import (basedpyright reportUnusedImport)
-          "F841" # unused variable (reportUnusedVariable)
-          "F842" # unused annotation (annotated but never used)
-          "F811" # redefinition (reportRedeclaration / reportDuplicateImport)
-          "F821" # undefined name (reportUndefinedVariable)
-          "F822" # undefined name in __all__ (reportUnsupportedDunderAll)
-          "B018" # useless expression (reportUnusedExpression)
+          "F821" # undefined name (ty: unresolved-reference)
         ];
       };
     };
