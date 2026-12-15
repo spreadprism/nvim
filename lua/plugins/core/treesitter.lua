@@ -1,9 +1,21 @@
 local treesitter = plugin("nvim-treesitter"):event("DeferredUIEnter"):opts(false):after(function()
+	-- *.tmpl is detected as the generic `template` filetype, which has no parser
+	-- of its own; these are (almost always) Go templates.
+	vim.treesitter.language.register("gotmpl", "template")
+
 	vim.api.nvim_create_autocmd("FileType", {
-		callback = function()
-			pcall(vim.treesitter.start)
+		callback = function(args)
+			pcall(vim.treesitter.start, args.buf)
 		end,
 	})
+
+	-- this runs on DeferredUIEnter: buffers whose FileType already fired (e.g.
+	-- the file passed on the command line) missed the autocmd above
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= "" then
+			pcall(vim.treesitter.start, buf)
+		end
+	end
 
 	-- Color ONLY the string prefix letters (f, r, b, rb, ...) purple.
 	-- The python grammar's `string_start` node spans the whole `f"` opener, so

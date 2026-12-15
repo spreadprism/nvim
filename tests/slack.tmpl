@@ -1,0 +1,51 @@
+{{ define "slack.color" -}}
+{{ if eq .Status "resolved" }}good{{ else if eq .CommonLabels.severity "warning" }}warning{{ else }}danger{{ end }}
+{{- end }}
+
+{{ define "slack.title" -}}
+[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ .Alerts.Firing | len }}{{ end }}] {{ .CommonLabels.alertname }} on {{ .CommonLabels.cluster }}{{ with .CommonLabels.namespace }}/{{ . }}{{ end }}
+{{- end }}
+
+{{ define "slack.alert" -}}
+*{{ .Annotations.summary }}*{{ with .Labels.severity }} `{{ . }}`{{ end }}
+{{ with .Annotations.description }}{{ . }}
+{{ end -}}
+<{{ template "grafana.explore" . }}|Query>{{ with .Annotations.dashboard_url }} · <{{ . }}|Dashboard>{{ end }}{{ with .Annotations.runbook_url }} · <{{ . }}|Runbook>{{ end }}
+{{ end }}
+
+{{/* The title's link: the group on Grafana's Alerting > Groups page, read from the Alertmanager
+     data source (name `Alertmanager`, apps/grafana/values.yml in argo-clusters), filtered on the
+     group's labels. That page lists active alerts only: a resolved group shows empty. */}}
+{{ define "slack.titlelink" -}}
+https://grafana.eflow.dev/alerting/groups?alertmanager=Alertmanager&queryString=
+{{- range $i, $p := .GroupLabels.SortedPairs }}{{ if $i }}%2C{{ end }}{{ $p.Name }}%3D%22{{ $p.Value | urlquery }}%22{{ end }}
+{{- end }}
+
+{{/* An alert's expression in Grafana Explore, on the `thanos` data source, from an hour before it
+     fired to now, or to an hour after it resolved. The expression is cut out of the Ruler's
+     GeneratorURL (https://thanos.eflow.dev/graph?g0.expr=<expr>&g0.tab=1, already URL-encoded)
+     and escaped for the JSON string it lands in. The `panes` value is, decoded:
+     {"a":{"datasource":"thanos","queries":[{"refId":"A","datasource":{"type":"prometheus","uid":"thanos"},"expr":"<expr>"}],"range":{"from":"<from>","to":"<to>"}}} */}}
+{{ define "grafana.explore" -}}
+{{- $expr := reReplaceAll `^.*[?&]g0\.expr=([^&]*).*$` "$1" .GeneratorURL -}}
+{{- $expr = reReplaceAll `\+` "%20" $expr -}}
+{{- $expr = reReplaceAll "%5C" "%5C%5C" $expr -}}
+{{- $expr = reReplaceAll "%22" "%5C%22" $expr -}}
+{{- $expr = reReplaceAll "%0A" "%5Cn" $expr -}}
+{{- $expr = reReplaceAll "%09" "%5Ct" $expr -}}
+https://grafana.eflow.dev/explore?schemaVersion=1&orgId=1&panes=
+{{- `%7B%22a%22%3A%7B%22datasource%22%3A%22thanos%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22thanos%22%7D%2C%22expr%22%3A%22` }}
+{{- $expr }}
+{{- `%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22` }}{{ (.StartsAt.Add -3600000000000).Unix }}000
+{{- `%22%2C%22to%22%3A%22` }}{{ if eq .Status "resolved" }}{{ (.EndsAt.Add 3600000000000).Unix }}000{{ else }}now{{ end }}
+{{- `%22%7D%7D%7D` }}
+{{- end }}
+
+{{/* The firing alerts first; the resolved ones of a group still firing under their own heading. */}}
+{{ define "slack.text" -}}
+{{ range .Alerts.Firing }}{{ template "slack.alert" . }}{{ end -}}
+{{ if and .Alerts.Firing .Alerts.Resolved }}
+*Resolved*
+{{ end -}}
+{{ range .Alerts.Resolved }}{{ template "slack.alert" . }}{{ end -}}
+{{- end }}
