@@ -61,3 +61,6 @@ db.connection("mysql", {
 	db = "testdb",
 })
 db.connection("postgres", { name = "postgres-test", username = "postgres", password = "postgres" })
+
+fmt.java = false
+lint.java = false

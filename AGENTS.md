@@ -54,7 +54,9 @@ modules/
                           ./snippets (one lua file per filetype), file templates in ./templates
                           (expanded into empty buffers on BufEnter, from ./templates/files)
     core/editing/conform/ `format.formatters.<name>` option (conform name: package, filetypes,
-                          priority, config), format on save; lazy (DeferredUIEnter)
+                          priority, config), format on save: the filetype's formatters, else the
+                          LSP's (if a client can), then "*" (trim_whitespace); lazy (BufWritePre);
+                          `fmt.<ft> = false | { ... }` workspace tracker + types
     core/treesitter/      `treesitter.allGrammars` (default: all ~320) or `treesitter.grammars`:
                           parsers + queries (not plugins: from nixpkgs' nvim-treesitter, built
                           together) joined into one start plugin (`treesitter-grammars`);
@@ -95,8 +97,9 @@ modules/
                           calls `vim.lsp.enable`; nvim-lspconfig only installed if a config requires it
     diagnostics/trouble/  trouble (diagnostics list: <M-d> buffer, <M-D> all), lazy (`:Trouble`)
     diagnostics/lint/     `lint.linters.<name>` option (nvim-lint name: package, filetypes, priority,
-                          config), lint on write from the project root; lazy (DeferredUIEnter);
-                          no linter declared = no plugin
+                          config), lint on write from the project root; lazy (BufWritePost);
+                          no linter declared = no plugin; `lint.<ft> = false | { ... }`
+                          workspace tracker + types
     debugging/            dap (`dap.adapters.<name>` option: config, aliases, packages; fires
                           `User DapSetup` when loaded), dapui, virtual-text: one dir each, lazy
     database/             database workbench (PLAN.md): the dbab frontend copied in (./lua, module
@@ -260,11 +263,13 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
 
 - The cwd's `.nvim.lua` is the workspace file. `nvim --workspace` (consumed by the wrapper,
   `runShell`): at startup only, the nearest one from the cwd upward (not above `~` for a cwd
-  under it), its directory becoming the global cwd. Only that one: parents are never loaded. Plain lua using the normal API, plus four globals: `workspace` (`root`, `file`,
+  under it), its directory becoming the global cwd. Only that one: parents are never loaded. Plain lua using the normal API, plus six globals: `workspace` (`root`, `file`,
   `state`, `loaded`, `reload()`), `lsp` (`vim.lsp`, with `lsp.config` / `lsp.enable` recorded), `dap`
   (nvim-dap + `dap.config("<type>", configs)` and `dap.adapter("<name>", override)`, which do not
-  load dap) and `db` (`db.connection("mysql" | "postgres", conn)`: a dbab connection, typed per
-  database; does not load dbab).
+  load dap), `db` (`db.connection("mysql" | "postgres", conn)`: a dbab connection, typed per
+  database; does not load dbab), `fmt` and `lint` (`fmt.<ft>` / `lint.<ft> = false | { names }`:
+  what a save formats / lints for that filetype, instead of the nix formatters / linters; load
+  neither conform nor nvim-lint).
 - 'exrc' stays off: our loader runs the file only if it is trusted (`:trust`'s database, checked
   without a prompt: an untrusted file is just not run, the statusline shows it; a trusted
   file saved from nvim stays trusted) at init.lua order 50100, on `:WorkspaceReload` (<localleader>r) and when a global
@@ -273,7 +278,7 @@ removed (`modules/neovim/lze/init.lua`); register one back there before using it
   again. One tracker per kind of side effect, declared by the module that owns the feature:
   `workspace.trackers.<name> = ./_workspace.lua;` (a lua file returning `function(ws)`, API in
   `_core.lua`). Current: autocmd (+ `vim.schedule` / `defer_fn`), keymap, usercmd, options
-  (+ `vim.g`), lsp, dap, db, which-key.
+  (+ `vim.g`), lsp, dap, db, fmt, lint, which-key.
 - A call is the workspace's only when the nearest lua frame that is not neovim's runtime is the
   workspace file (or a callback it defined). What a plugin does when the file calls it is not
   recorded. A new kind of side effect (`vim.env`, highlights, ...) = a new tracker.

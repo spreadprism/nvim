@@ -1,5 +1,7 @@
 # conform: formatting, lazy: lze loads it on the first BufWritePre (or `:ConformInfo`), then it
-# formats every buffer on write (./init.lua, order 1000). Formatters are declared in nix, like
+# formats every buffer on write (./init.lua, order 1000): the filetype's own formatters, or the
+# LSP formatter when the filetype has none (and a client supports it), then the "*" ones
+# (trim_whitespace). Formatters are declared in nix, like
 # the LSP servers (plugins/diagnostics/lsp): a language module adds its own,
 #   format.formatters.stylua = {
 #     package = pkgs.stylua;   # put on PATH (optional: null = from the system / pure lua)
@@ -11,10 +13,14 @@
 # `<name>` is conform's formatter name (`lua/conform/formatters/<name>.lua`); one it doesn't
 # know needs `command` (or `format`) in its `config`. Passed to lua as
 # `nixInfo.info.format.{by_ft,formatters}`; the packages live on the conform spec.
+# A workspace file overrides them per filetype (./_workspace.lua, types in ./_meta.lua):
+#   fmt.java = false                    # no formatting on save
+#   fmt.java = { "java_fmt" }           # these instead (so no LSP formatting)
 {
   flake.wrappers.neovim = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     inherit (lib) types mkOption;
@@ -99,6 +105,24 @@
           ];
         };
         initLua.modules.${config.nvim-lib.moduleName ./.} = {};
+        # the `fmt` global of a workspace file, its types for `.nvim.lua` buffers and for
+        # the agent writing one (plugins/core/workspace's pi skill)
+        workspace.trackers.fmt = ./_workspace.lua;
+        agents.skills.neovim-workspace.files."types/fmt.lua" = ./_meta.lua;
+        lazydev.libraries = [
+          {
+            path = "${pkgs.runCommand "workspace-format-meta" {} ''
+              mkdir -p $out/lua/workspace/format
+              cp ${./_meta.lua} $out/lua/workspace/format/meta.lua
+              cp ${pkgs.writeText "names.lua" ''
+                ---@meta
+                -- generated (plugins/core/editing/conform/default.nix) from `format.formatters`
+                ---@alias workspace.format.Formatter ${lib.concatMapStringsSep "|" (n: ''"${n}"'') (builtins.attrNames enabled)}|string
+              ''} $out/lua/workspace/format/names.lua
+            ''}";
+            files = [".nvim.lua"];
+          }
+        ];
       })
     ];
   };

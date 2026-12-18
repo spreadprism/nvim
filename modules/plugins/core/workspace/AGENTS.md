@@ -17,7 +17,9 @@ Only when changing the module itself, in `modules/plugins/core/workspace/` of
 
 Trackers owned by other modules (each declared with `workspace.trackers.<name>`):
 `lsp` (`diagnostics/lsp/_workspace.lua`), `dap` (`debugging/dap/_workspace.lua`),
-`db` (`database/_workspace.lua`), `which-key` (`core/keymaps/which-key/_workspace.lua`).
+`db` (`database/_workspace.lua`), `fmt` (`core/editing/conform/_workspace.lua`),
+`lint` (`diagnostics/lint/_workspace.lua`),
+`which-key` (`core/keymaps/which-key/_workspace.lua`).
 
 ### A new kind of side effect = a new tracker
 
@@ -61,6 +63,9 @@ Tracker API (`_core.lua`, `ws`):
 - `ws.around_file(before, after)`: hooks around the file run (the options tracker diffs here).
 - `ws.after_load(fn)`: once a (re)load is over (lsp restarts dirty servers here).
 - `ws.global(name, value)`: expose a global to the file (`lsp`, `dap`, `db`).
+- `ws.ft_overrides(name, overrides, what)`: a global of per-filetype overrides
+  (`<name>.<ft> = false | { ... }`, validated, each assignment undone) stored in `overrides`,
+  read by the feature when it runs (`fmt`, `lint`).
 - `ws.notify(msg, level)`.
 
 Undos run last-first and inside `pcall`: write them to tolerate the thing being gone already.

@@ -13,10 +13,14 @@
 # `<name>` is nvim-lint's linter name (`lua/lint/linters/<name>.lua`); one it doesn't know needs
 # a full definition in its `config` (`cmd`, `parser`, ...). Passed to lua as
 # `nixInfo.info.lint.{by_ft,linters}`; the packages live on the lint spec. No linter: no plugin.
+# A workspace file overrides them per filetype (./_workspace.lua, types in ./_meta.lua):
+#   lint.java = false                  # no linting on write
+#   lint.java = { "checkstyle" }       # these instead
 {
   flake.wrappers.neovim = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     inherit (lib) types mkOption;
@@ -96,6 +100,24 @@
         ];
       };
       initLua.modules.${config.nvim-lib.moduleName ./.} = {};
+      # the `lint` global of a workspace file, its types for `.nvim.lua` buffers and for the
+      # agent writing one (plugins/core/workspace's pi skill)
+      workspace.trackers.lint = ./_workspace.lua;
+      agents.skills.neovim-workspace.files."types/lint.lua" = ./_meta.lua;
+      lazydev.libraries = [
+        {
+          path = "${pkgs.runCommand "workspace-lint-meta" {} ''
+            mkdir -p $out/lua/workspace/lint
+            cp ${./_meta.lua} $out/lua/workspace/lint/meta.lua
+            cp ${pkgs.writeText "names.lua" ''
+              ---@meta
+              -- generated (plugins/diagnostics/lint/default.nix) from `lint.linters`
+              ---@alias workspace.lint.Linter ${lib.concatMapStringsSep "|" (n: ''"${n}"'') (builtins.attrNames enabled)}|string
+            ''} $out/lua/workspace/lint/names.lua
+          ''}";
+          files = [".nvim.lua"];
+        }
+      ];
     };
   };
 }

@@ -1,5 +1,32 @@
--- Linting on write. The linters and their filetypes come from nix (`lint.linters`, ./default.nix).
+-- Linting on write. The linters and their filetypes come from nix (`lint.linters`, ./default.nix),
+-- a workspace file overrides them per filetype (`lint.<ft> = ...`, ./_workspace.lua).
 local info = nixInfo({}, "info", "lint")
+
+-- the overrides of the workspace file, by filetype: `false` (no linting) or a list of linter
+-- names (replaces nix's). Set by ./_workspace.lua, read on each write.
+---@type { overrides: table<string, false|string[]> }
+local registry = { overrides = {} }
+package.loaded["workspace-lint"] = registry
+
+--- The workspace's override of the buffer's filetype: the whole filetype, then the parts of a
+--- compound one (`a.b`) from the last. nil: none, nix's linters.
+---@param ft string
+---@return false|string[]|nil
+local function override_for(ft)
+	local overrides = registry.overrides
+	if ft == "" then
+		return nil
+	end
+	if overrides[ft] ~= nil then
+		return overrides[ft]
+	end
+	local parts = vim.split(ft, ".", { plain = true })
+	for i = #parts, 1, -1 do
+		if overrides[parts[i]] ~= nil then
+			return overrides[parts[i]]
+		end
+	end
+end
 
 --- Directory the linter should run from.
 ---
@@ -66,10 +93,32 @@ lze.load({
 		vim.api.nvim_create_autocmd("BufWritePost", {
 			group = vim.api.nvim_create_augroup("lint_on_save", { clear = true }),
 			callback = function(args)
-				local opts = { cwd = lint_root(args.buf) }
-				lint.try_lint(nil, opts)
-				if all then
-					lint.try_lint(all, opts)
+				local buf = args.buf
+				local ft = vim.bo[buf].filetype
+				local own = override_for(ft)
+				local star = registry.overrides["*"]
+				if star == nil then
+					star = all
+				end
+				-- what runs: the filetype's linters (or its override), then the "*" ones
+				local names = {}
+				if own ~= false then
+					vim.list_extend(names, own or lint._resolve_linter_by_ft(ft))
+					for _, name in ipairs(star or {}) do
+						if not vim.tbl_contains(names, name) then
+							names[#names + 1] = name
+						end
+					end
+				end
+				-- a linter that ran before an override no longer does: drop its diagnostics
+				for _, name in ipairs(vim.list_extend(vim.list_extend({}, lint._resolve_linter_by_ft(ft)), all or {})) do
+					local ns = not vim.tbl_contains(names, name) and lint.get_namespace(name)
+					if ns then
+						vim.diagnostic.reset(ns, buf)
+					end
+				end
+				if #names > 0 then
+					lint.try_lint(names, { cwd = lint_root(buf) })
 				end
 			end,
 		})

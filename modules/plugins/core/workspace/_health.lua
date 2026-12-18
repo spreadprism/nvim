@@ -33,6 +33,16 @@ wk.add({ { "<Plug>(ws-wk)", "wk", desc = "selftest" } })
 if db then
 	db.connection("postgres", { name = "ws_selftest", username = "u", password = "p" })
 end
+if fmt then
+	fmt.ws_selftest = { "trim_whitespace" }
+	fmt.ws_selftest_off = false
+	fmt.ws_selftest_off = { "twice" }
+end
+if lint then
+	lint.ws_selftest = { "selftest" }
+	lint.ws_selftest_off = false
+	lint.ws_selftest_off = { "twice" }
+end
 __ws_foreign()
 ]]
 
@@ -63,6 +73,29 @@ local function has_db_connection()
 		end
 	end
 	return false
+end
+
+--- The overrides the scratch file sets through `fmt` / `lint` (`ws.ft_overrides`).
+---@param module string the registry: "workspace-format", "workspace-lint"
+---@param first string the value of `ws_selftest`
+---@return boolean? nil when the feature (conform, nvim-lint) is not installed
+local function has_ft_overrides(module, first)
+	local registry = package.loaded[module]
+	if not registry then
+		return nil
+	end
+	local o = registry.overrides
+	return vim.deep_equal(o.ws_selftest, { first }) and vim.deep_equal(o.ws_selftest_off, { "twice" })
+end
+
+---@param module string
+---@return boolean? nil when not installed
+local function ft_overrides_gone(module)
+	local registry = package.loaded[module]
+	if not registry then
+		return nil
+	end
+	return registry.overrides.ws_selftest == nil and registry.overrides.ws_selftest_off == nil
 end
 
 ---@return boolean? nil when dap is not installed
@@ -185,6 +218,8 @@ function M.check()
 			check("dap.adapter: merged into the adapter, also one registered later", nil)
 		end
 		check("db.connection: workspace connection stored", has_db_connection())
+		check("fmt: overrides stored", has_ft_overrides("workspace-format", "trim_whitespace"))
+		check("lint: overrides stored", has_ft_overrides("workspace-lint", "selftest"))
 		local wk_entry = has_wk_entry()
 		check("wk.add: registered in which-key, keymap created", wk_entry and mapped("<Plug>(ws-wk)") == "wk")
 	end)
@@ -211,6 +246,8 @@ function M.check()
 	end
 	check("unload: dap configuration removed", gone(has_dap_config()))
 	check("unload: db connection removed", gone(has_db_connection()))
+	check("unload: fmt overrides removed", ft_overrides_gone("workspace-format"))
+	check("unload: lint overrides removed", ft_overrides_gone("workspace-lint"))
 	if adapters then
 		check("unload: dap adapter put back (the last registered)", rawget(adapters, "ws_selftest").command == "late")
 		adapters.ws_selftest = nil

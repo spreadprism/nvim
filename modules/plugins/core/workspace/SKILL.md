@@ -12,7 +12,8 @@ and **undone before it runs again**.
 Files next to this one:
 
 - `types/`: the LuaLS types of the globals: `workspace.lua` (`workspace`, `lsp`, `dap`,
-  `workspace.dap.Config`), `dap/<type>.lua` (fields per debug type), `db.lua` (connections).
+  `workspace.dap.Config`), `dap/<type>.lua` (fields per debug type), `db.lua` (connections),
+  `fmt.lua` / `lint.lua` (formatters on save / linters on write).
 - `example.nvim.lua`: a complete workspace file (the config's test sandbox).
 
 ## "setup workspace": the workflow
@@ -91,6 +92,16 @@ dap.adapter("go", { executable = { args = { "dap", "-l", "127.0.0.1:${port}", "-
 -- db: a database workbench connection (does not load the workbench)
 db.connection("postgres", { name = "local", username = "postgres", password = "postgres" })
 
+-- fmt: what a save formats, by filetype (conform names), instead of the config's
+fmt.java = false                      -- no formatting on save at all
+fmt.java = { "google-java-format" }   -- these, and no LSP formatting
+fmt.java = {}                         -- the LSP formatter (if a client can), then "*"
+fmt["*"] = false                      -- no trim_whitespace anywhere
+
+-- lint: what a write lints, by filetype (nvim-lint names), instead of the config's
+lint.java = false                     -- no linting at all
+lint.java = { "checkstyle" }          -- these instead
+
 -- wk: keymaps, as everywhere in this config
 wk.add({ { "<localleader>x", "<cmd>Something<cr>", desc = "..." } })
 ```
@@ -106,6 +117,7 @@ Automatically undone on unload (one tracker each):
 | `lsp.config` / `lsp.enable`                                        | restored, servers restarted                     |
 | `dap.config` / `dap.adapter`                                       | configurations removed, adapter override dropped |
 | `db.connection`                                                    | connection removed                              |
+| `fmt.<ft> = ...` / `lint.<ft> = ...`                               | previous value put back                         |
 
 Callbacks the file defines (autocmd callbacks, user command functions, `vim.schedule`,
 `vim.defer_fn`) run "as workspace code": what they create is recorded too.
@@ -134,6 +146,12 @@ Rules and gotchas:
   `program` the package directory, not a binary). Fields per type: `types/dap/<type>.lua`.
 - `db.connection(type, conn)`: `postgres`, `mysql` / `mariadb`, `sqlite` (path from the root),
   `url`; fields in `types/db.lua`. Passwords from `vim.env` when the project has an `.env`.
+- `fmt`: on save, a filetype runs its own formatters, or the LSP formatter when it has
+  none, then the `"*"` ones (trim_whitespace). A name must be a conform formatter whose
+  command is on PATH (the devShell): one that is missing is warned about on save.
+- `lint`: on write, a filetype's own linters, then the `"*"` ones. Names are nvim-lint
+  linters (`lua/lint/linters/<name>.lua`), their command on PATH (the devShell). The
+  diagnostics of a linter an override stops are cleared on the next write.
 - **Tools** (the toolchain, language servers, formatters / linters, a debug adapter, a CLI
   the file calls): from the project's devShell, not the neovim config. The config ships
   defaults for its languages (e.g. ty + ruff for python, gopls, ...), but only as a
@@ -166,7 +184,9 @@ Only when changing the module itself, in `modules/plugins/core/workspace/` of
 
 Trackers owned by other modules (each declared with `workspace.trackers.<name>`):
 `lsp` (`diagnostics/lsp/_workspace.lua`), `dap` (`debugging/dap/_workspace.lua`),
-`db` (`database/_workspace.lua`), `which-key` (`core/keymaps/which-key/_workspace.lua`).
+`db` (`database/_workspace.lua`), `fmt` (`core/editing/conform/_workspace.lua`),
+`lint` (`diagnostics/lint/_workspace.lua`),
+`which-key` (`core/keymaps/which-key/_workspace.lua`).
 
 ### A new kind of side effect = a new tracker
 
@@ -210,6 +230,9 @@ Tracker API (`_core.lua`, `ws`):
 - `ws.around_file(before, after)`: hooks around the file run (the options tracker diffs here).
 - `ws.after_load(fn)`: once a (re)load is over (lsp restarts dirty servers here).
 - `ws.global(name, value)`: expose a global to the file (`lsp`, `dap`, `db`).
+- `ws.ft_overrides(name, overrides, what)`: a global of per-filetype overrides
+  (`<name>.<ft> = false | { ... }`, validated, each assignment undone) stored in `overrides`,
+  read by the feature when it runs (`fmt`, `lint`).
 - `ws.notify(msg, level)`.
 
 Undos run last-first and inside `pcall`: write them to tolerate the thing being gone already.

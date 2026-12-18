@@ -199,6 +199,46 @@ function ws.global(name, value)
 	_G[name] = value
 end
 
+--- Expose a global table of overrides by filetype (`fmt`, `lint`): `<name>.<ft> = false | { ... }`
+--- sets `overrides[ft]` (a copy), `nil` removes it; each assignment is undone on unload (the
+--- previous value put back). The feature reads `overrides` when it runs.
+---@param name string the global, also the prefix of the errors
+---@param overrides table<string, false|string[]>
+---@param what string what the list holds, for the errors ("formatter names")
+function ws.ft_overrides(name, overrides, what)
+	local proxy = setmetatable({}, {
+		__index = function(_, ft)
+			return overrides[ft]
+		end,
+		__newindex = function(_, ft, value)
+			if type(ft) ~= "string" or ft == "" then
+				error(("%s: the key is a filetype (or \"*\"), got %s"):format(name, vim.inspect(ft)), 2)
+			end
+			if value ~= nil and value ~= false then
+				local ok = type(value) == "table" and (vim.islist(value) or next(value) == nil)
+				if ok then
+					for _, item in ipairs(value) do
+						ok = ok and type(item) == "string"
+					end
+				end
+				if not ok then
+					error(
+						("%s.%s: false or a list of %s, got %s"):format(name, ft, what, vim.inspect(value)),
+						2
+					)
+				end
+				value = vim.deepcopy(value)
+			end
+			local previous = overrides[ft]
+			overrides[ft] = value
+			ws.record(function()
+				overrides[ft] = previous
+			end)
+		end,
+	})
+	ws.global(name, proxy)
+end
+
 ---@param message string
 ---@param level? integer
 function ws.notify(message, level)
