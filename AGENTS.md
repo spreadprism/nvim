@@ -133,6 +133,13 @@ modules/
                           <leader>u keymaps; lazy (`:Neotest`, require)
     ft/                   per filetype: `ft/<ft>/init.lua` is the body of a `FileType <ft>`
                           autocmd (`local args = ...`, order 1000); plugins for it in `ft/<ft>/<plugin>/`
+      java/intellij-lsp/  the java / kotlin LSP (no jdtls): JetBrains' `intellij-server` as
+                          `lsp.servers.intellij`, config `lsp/intellij.lua` = ./_lsp.lua (launch via
+                          lsp-router + EULA hash, build root, init options, inlay hint settings,
+                          document version fix); no plugin. The bundle built by nix (./_server.nix,
+                          version + hashes from the intellij-lsp pin's server_bundles.lua, the pin
+                          is not installed); `intellij_lsp.region`, `intellij_lsp.license.token_file`
+                          (sops path, read at load) -> the server's `INTELLIJ_SERVER_LICENSE`
       rust/rustaceanvim/  rustaceanvim (start plugin: a filetype plugin; `vim.g.rustaceanvim`), owns
                           rust-analyzer + the rust neotest adapter
       lua/lazydev/        lazydev (lua buffers): every plugin spec is a LuaLS library, triggered by

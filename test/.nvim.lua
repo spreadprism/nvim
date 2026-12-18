@@ -21,6 +21,12 @@ dap.config("go", {
 	{ name = "fixture", program = vim.fs.joinpath(workspace.root, "go") },
 })
 
+-- the maven fixture (./java), built and run by the IntelliJ server
+dap.config("java", {
+	{ name = "java fixture", file = "java/src/main/java/dev/neonix/fixture/App.java" },
+	{ name = "java fixture (run)", file = "java/src/main/java/dev/neonix/fixture/App.java", noDebug = true },
+})
+
 -- dbab connections of the workspace (plugins/database/dbab): `:Dbab` / <leader>bb. Their
 -- databases: ./compose.yaml, started / stopped as an overseer task (<M-t> shows its output).
 local compose = vim.fs.joinpath(workspace.root, "compose.yaml")

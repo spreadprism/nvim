@@ -19,6 +19,7 @@
     "heirline": "github:rebelot/heirline.nvim",
     "hop": "github:smoka7/hop.nvim",
     "import-tree": "github:vic/import-tree",
+    "intellij-lsp": "github:JetBrains/intellij-lsp.nvim",
     "jsregexp": "github:kmarius/jsregexp?rev=558d5b567a8a6a391ec578f3e763f43fd4126abc",
     "lazydev": "github:folke/lazydev.nvim",
     "lint": "github:mfussenegger/nvim-lint",
@@ -308,6 +309,19 @@
     "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110,
+    "public": true
+  },
+  "intellij-lsp": {
+    "type": "github",
+    "owner": "JetBrains",
+    "repo": "intellij-lsp.nvim",
+    "rev": "ceed046c2e058696d20c30744bb6325cb430db3f",
+    "narHash": "sha256-6/4lm7AgBdyh+6fjzJyEx8UtYoDvZgGofHvqOBnYQhs=",
+    "lastModified": 1797602247,
+    "archive": {
+      "hash": "sha256-OJwwlhOjlFYArXHDdGMXtxSzZ4qjKYZs3H4IK3BuwL4=",
+      "outHash": "sha256-cDlibMhkXlFWTexpULpZh0j+IijYTj1EEncRibqLywQ="
+    },
     "public": true
   },
   "jsregexp": {

@@ -1,11 +1,7 @@
-# java: jdtls (lsp, nvim-lspconfig's config; the old config used nvim-jdtls) and the
-# treesitter grammar.
+# java / kotlin: the treesitter grammars. The language server is JetBrains' IntelliJ one
+# (./intellij-lsp, `lsp.servers.intellij`): no `lsp.servers.jdtls`.
 {
-  flake.wrappers.neovim = {pkgs, ...}: {
-    lsp.servers.jdtls = {
-      package = pkgs.jdt-language-server;
-      config.root_markers = ["gradlew" "mvnw" ".git" ".nvim.lua"];
-    };
-    treesitter.grammars = ["java"];
+  flake.wrappers.neovim = {
+    treesitter.grammars = ["java" "kotlin"];
   };
 }

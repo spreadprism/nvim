@@ -8,9 +8,12 @@ lze.load({
 		vim.fn.sign_define("DapBreakpointRejected", { text = "", texthl = "ErrorMsg", linehl = "", numhl = "" })
 		vim.fn.sign_define("DapBreakpointCondition", { text = "", texthl = "ErrorMsg", linehl = "", numhl = "" })
 		vim.fn.sign_define("DapLogPoint", { text = "", texthl = "DiagnosticSignInfo", linehl = "", numhl = "" })
+		-- the stopped line: an arrow over the breakpoint's dot (a sign without text leaves the column
+		-- to the one below it), and a background on the line (a linehl fg loses to treesitter's).
+		-- The glyph as an escape: a literal private-use character gets stripped by some tools.
 		vim.fn.sign_define(
 			"DapStopped",
-			{ text = "", texthl = "DapStoppedSign", linehl = "DapStoppedSign", numhl = "" }
+			{ text = "", texthl = "DapStoppedSign", linehl = "DapStoppedLine", numhl = "" }
 		)
 
 		local dap = require("dap")

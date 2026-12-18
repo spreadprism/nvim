@@ -63,7 +63,10 @@
       # the `dap` global of a workspace file, `dap.config` (plugins/core/workspace)
       workspace.trackers.dap = ./_workspace.lua;
       # the line the debugger is stopped on
-      on_highlights.DapStoppedSign.fg = "green";
+      on_highlights = {
+        DapStoppedSign.fg = "green";
+        DapStoppedLine.bg = "diff.add"; # green tint, distinct from CursorLine
+      };
       initLua.modules.${config.nvim-lib.moduleName ./.} = {};
     };
   };
