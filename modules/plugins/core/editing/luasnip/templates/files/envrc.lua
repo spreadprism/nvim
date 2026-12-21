@@ -8,6 +8,6 @@ return {
 		detect = function(path)
 			return vim.fs.basename(path) == ".envrc" and 50 or nil
 		end,
-		snippet = snippet({ trig = "tmpl.envrc.generic", hidden = true }, fmt("use devenv{}", { inode(0) })),
+		snippet = snippet({ trig = "tmpl.envrc.generic", hidden = true }, fmt("use flake{}", { inode(0) })),
 	},
 }

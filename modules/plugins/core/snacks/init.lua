@@ -64,14 +64,20 @@ vim.api.nvim_create_autocmd("User", {
 
 -- `Snacks.picker.<source>()`; the `require` loads snacks (lze `on_require`)
 ---@param source string
-local function pick(source)
+---@param opts? snacks.picker.Config|fun(): snacks.picker.Config
+local function pick(source, opts)
 	return function()
-		require("snacks").picker[source]()
+		require("snacks").picker[source](type(opts) == "function" and opts() or opts)
 	end
 end
 
+-- neovim's global cwd: snacks defaults to the window's (`getcwd(0)`, an `:lcd` / `:tcd` one)
+local function global_cwd()
+	return { cwd = vim.fn.getcwd(-1, -1) }
+end
+
 wk.add({
-	{ "<leader><leader>", pick("files"), mode = "n", desc = "Find files", hidden = true },
+	{ "<leader><leader>", pick("files", global_cwd), mode = "n", desc = "Find files", hidden = true },
 	{ "<M-g>", pick("grep"), mode = "n", desc = "Grep project" },
 	{ "<M-f>", pick("lines"), mode = "n", desc = "Find in buffer" },
 	{ "<leader>f", group = "find" },
