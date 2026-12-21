@@ -14,6 +14,25 @@ _G.direnv = { state = "none" }
 
 local enabled = vim.fn.executable("direnv") == 1
 
+-- The wrapper's PATH suffix (./default.nix). A revert of the inherited `DIRENV_DIFF` sets PATH
+-- back to the shell's, without it: put the missing entries back at the end, as the wrapper does.
+local nix_path = vim.split(nixInfo("", "info", "direnv", "path"), ":", { trimempty = true })
+
+local function restore_path()
+	local entries = vim.split(vim.env.PATH or "", ":", { trimempty = true })
+	local present = {} ---@type table<string, true>
+	for _, entry in ipairs(entries) do
+		present[entry] = true
+	end
+	for _, entry in ipairs(nix_path) do
+		if not present[entry] then
+			present[entry] = true
+			entries[#entries + 1] = entry
+		end
+	end
+	vim.env.PATH = table.concat(entries, ":")
+end
+
 -- `User DirenvState`: the state, the file, or the environment changed
 local function fire()
 	vim.api.nvim_exec_autocmds("User", { pattern = "DirenvState", modeline = false })
@@ -162,6 +181,9 @@ function direnv.reload(force)
 			local diff = decode(out.stdout)
 			for key, value in pairs(diff or {}) do
 				vim.env[key] = value ~= vim.NIL and value or nil
+			end
+			if diff and diff.PATH ~= nil then
+				restore_path()
 			end
 			if diff then
 				fire()

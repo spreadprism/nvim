@@ -7,14 +7,20 @@
 # path. The statusline icon is
 # plugins/core/ui/heirline/statusline/components/direnv.lua.
 # ./_meta.lua types the global for LuaLS (lazydev library on the word `direnv`).
+# `info.direnv.path`: the wrapper's PATH suffix (every spec's `runtimePkgs`), re-appended after
+# each export: nvim inherits the shell's `DIRENV_DIFF`, whose revert restores the shell's PATH
+# from before the wrapper suffixed it (rg / fd / LSPs gone after a reload, e.g. a nix switch
+# rewriting a watched direnvrc).
 {
   flake.wrappers.neovim = {
     config,
+    lib,
     pkgs,
     ...
   }: {
     # suffixed to PATH: a direnv of the user's (same allow database) wins
     runtimePkgs = [pkgs.direnv];
+    info.direnv.path = lib.makeBinPath (map (p: p.data or p) config.runtimePkgs);
     lazydev.libraries = [
       {
         path = "${pkgs.writeTextDir "lua/meta/direnv.lua" (builtins.readFile ./_meta.lua)}";
