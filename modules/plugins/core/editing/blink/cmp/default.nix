@@ -4,7 +4,7 @@
 # Its fuzzy matcher is a rust lib the plugin would `cargo build` / download into its own
 # (read-only) store dir: nix builds it from the same pin and puts it where blink.lib looks
 # (`lib/libblink_cmp_fuzzy.so`, on the runtimepath). Needs blink.lib (../lib).
-{
+{inputs, ...}: {
   flake.wrappers.neovim = {
     config,
     lib,
@@ -16,8 +16,11 @@
     fuzzy = pkgs.rustPlatform.buildRustPackage {
       pname = "blink-cmp-fuzzy";
       version = "0.1.0";
-      inherit src;
-      cargoLock.lockFile = "${src}/Cargo.lock";
+      # the pin's source, not the built plugin: importCargoLock reads Cargo.lock
+      # during evaluation, and reading a build output would build it then
+      # (import from derivation), failing for another platform's config
+      src = inputs."blink.cmp";
+      cargoLock.lockFile = "${inputs."blink.cmp"}/Cargo.lock";
       # build.rs runs `git rev-parse` (fails without a repo, harmlessly)
       nativeBuildInputs = [pkgs.gitMinimal];
       env = {

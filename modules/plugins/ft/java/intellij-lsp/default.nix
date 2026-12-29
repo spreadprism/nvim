@@ -44,7 +44,10 @@
       };
     };
 
-    config = {
+    # Linux only: the bundle is packaged from JetBrains' Linux archives (_server.nix);
+    # their macOS one is a .sit, not packaged yet. Elsewhere no server, and nothing
+    # of the package is evaluated
+    config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       lsp.servers.intellij = {};
       configFiles."lsp/intellij.lua" = ./_lsp.lua;
       dap.adapters.java = {
