@@ -16,7 +16,7 @@
 # nvim-lspconfig is only a source of files at build time. A few of its configs `require` it at
 # runtime (`lspconfig.util`): only when an enabled one does is the plugin installed (lazy, loaded
 # by lze `on_require`). The server packages live on the `lsp` spec (no plugin, only PATH).
-{
+{inputs, ...}: {
   flake.wrappers.neovim = {
     config,
     lib,
@@ -25,10 +25,16 @@
   }: let
     inherit (lib) types mkOption;
     lspconfig = config.nvim-lib.neovimPlugins.lspconfig;
+    # nvim-lspconfig's files read during evaluation come from the pin's source,
+    # fetched at evaluation on any platform, not from the built plugin above:
+    # reading a build output would build it mid-evaluation (import from
+    # derivation), which fails when evaluating for another platform (a darwin
+    # config on linux CI)
+    lspconfigSrc = inputs.lspconfig;
     enabled = lib.filterAttrs (_: s: s.enable) config.lsp.servers;
     # nvim-lspconfig's config for a server, null when it has none
     upstream = name: let
-      file = "${lspconfig}/lsp/${name}.lua";
+      file = "${lspconfigSrc}/lsp/${name}.lua";
     in
       if builtins.pathExists file
       then file
